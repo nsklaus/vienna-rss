@@ -1,0 +1,22 @@
+# Based upon https://github.com/github/gitignore
+
+# macOS
+.DS_Store
+.Trashes
+
+# Xcode
+build/
+Build/
+DerivedData/
+xcuserdata/
+*~.nib
+
+# SwiftPM
+.build/
+
+# Vienna
+Vienna/Localizations/
+Scripts/Resources/CS-ID.xcconfig
+
+# Jetbrains
+.idea
