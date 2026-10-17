@@ -13,13 +13,16 @@
 
 // Deal ourselves with drawing the text inside the cell
 - (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView {
-    /* if your values can be attributed strings, make them white when selected */
+    /* if your values can be attributed strings, make them white when selected.
+     * The cell's own value is left untouched so the normal colors come back
+     * as soon as the selection is no longer emphasized (e.g. contextual menu). */
+    NSAttributedString *drawnString = self.attributedStringValue;
     if (self.isHighlighted && self.backgroundStyle == NSBackgroundStyleEmphasized) {
-        NSMutableAttributedString *whiteString = self.attributedStringValue.mutableCopy;
+        NSMutableAttributedString *whiteString = drawnString.mutableCopy;
         [whiteString addAttribute:NSForegroundColorAttributeName
-                            value:[NSColor whiteColor]
+                            value:NSColor.alternateSelectedControlTextColor
                             range:NSMakeRange(0, whiteString.length) ];
-        self.attributedStringValue = whiteString;
+        drawnString = whiteString;
     }
 
     // Initialize a graphics context
@@ -30,7 +33,7 @@
     CGFloat shiftY = rect.origin.y + rect.origin.y + rect.size.height;
     CGContextTranslateCTM(context, 0, shiftY);
     CGContextScaleCTM(context, 1.0, -1.0);
-    CTFramesetterRef framesetter = CTFramesetterCreateWithAttributedString((CFAttributedStringRef)self.attributedStringValue);
+    CTFramesetterRef framesetter = CTFramesetterCreateWithAttributedString((CFAttributedStringRef)drawnString);
     CGPathRef path = CGPathCreateWithRect(rect, NULL);
     CTFrameRef frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, 0), path, NULL);
     // Do the actual drawing
