@@ -632,6 +632,7 @@ extension MainWindowController: NSToolbarDelegate {
             .next,
             .skip,
             .markAllAsRead,
+            .toggleRead,
             .refresh,
             .filter,
             .share,
@@ -782,6 +783,7 @@ private extension NSToolbarItem.Identifier {
     static let skip = NSToolbarItem.Identifier("SkipFolder")
     static let styles = NSToolbarItem.Identifier("Styles")
     static let subscribe = NSToolbarItem.Identifier("Subscribe")
+    static let toggleRead = NSToolbarItem.Identifier("ToggleRead")
 
 }
 

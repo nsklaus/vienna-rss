@@ -879,6 +879,11 @@ CA
                                         <action selector="markAllRead:" target="q9Y-IN-8s7" id="Am6-Sz-pet"/>
                                     </connections>
                                 </toolbarItem>
+                                <toolbarItem implicitItemIdentifier="5C1D8E2A-7B3F-4A96-9E0D-6F2B8C4A1E73" explicitItemIdentifier="ToggleRead" label="Toggle Read" paletteLabel="Toggle Read" toolTip="Toggle the read state of the selected articles" image="circlebadge" catalog="system" bordered="YES" sizingBehavior="auto" id="tRd-Tb-Itm" customClass="VNAToolbarItem">
+                                    <connections>
+                                        <action selector="toggleRead:" target="q9Y-IN-8s7" id="tRd-Tb-Act"/>
+                                    </connections>
+                                </toolbarItem>
                                 <toolbarItem implicitItemIdentifier="A9627EDC-4246-4CE6-B9A2-B1C43C372E58" explicitItemIdentifier="DeleteArticle" label="Delete" paletteLabel="Delete" toolTip="Delete the current article" image="DeleteTemplate" bordered="YES" sizingBehavior="auto" id="Y22-Ul-q6w" customClass="VNAToolbarItem">
                                     <connections>
                                         <action selector="delete:" target="q9Y-IN-8s7" id="K93-nE-1KC"/>
@@ -1648,6 +1653,7 @@ CA
         <image name="NextFolderTemplate" width="19" height="12"/>
         <image name="NextItemTemplate" width="18" height="12"/>
         <image name="PreviousItemTemplate" width="18" height="12"/>
+        <image name="circlebadge" catalog="system" width="15" height="15"/>
         <image name="exclamationmark.triangle.fill" catalog="system" width="17" height="15"/>
     </resources>
 </document>

@@ -1518,6 +1518,8 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     SEL action = item.action;
     if (action == @selector(goBack:)) {
         return self.canGoBack;
+    } else if (action == @selector(toggleRead:)) {
+        return self.selectedArticle && !Database.sharedManager.readOnly;
     } else if (item.action == @selector(delete:)) {
         Database *database = Database.sharedManager;
         Folder *folder = [database folderFromID:self.foldersTree.actualSelection];
