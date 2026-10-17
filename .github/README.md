@@ -18,6 +18,8 @@ Personal patches on top of upstream Vienna, kept on the `perso` branch.
 - **Double-click opens the article like ⌘O** — same behavior as Open Article Page.
 - **Mark read when opening in a browser** — a checkbox in Preferences > Advanced decides it;
   upstream tied it to the "After a short delay" setting.
+- **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
+  selected articles, like ⌘U.
 
 ## Building
 
