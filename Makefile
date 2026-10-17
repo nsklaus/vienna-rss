@@ -1,19 +1,16 @@
 PROJECT=Vienna.xcodeproj
+DERIVED=Build.noindex
+SIGNING=CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
 
-default:
-	xcodebuild -project $(PROJECT) -scheme Vienna archive
-	xcodebuild -project $(PROJECT) -target Notarization -configuration Deployment
-	xcodebuild -project $(PROJECT) -scheme Deployment
-
+# Release build: Build.noindex/Build/Products/Deployment/Vienna.app
 release:
-	xcodebuild -project $(PROJECT) -scheme Vienna archive
-	xcodebuild -project $(PROJECT) -target Notarization -configuration Deployment
-	xcodebuild -project $(PROJECT) -scheme Deployment
+	xcodebuild -project $(PROJECT) -scheme Vienna -configuration Deployment -derivedDataPath $(DERIVED) $(SIGNING) build
 
-development:
-	xcodebuild -project $(PROJECT) -scheme Vienna -configuration Development
+# Debug build: Build.noindex/Build/Products/Development/Vienna.app
+debug:
+	xcodebuild -project $(PROJECT) -scheme Vienna -configuration Development -derivedDataPath $(DERIVED) $(SIGNING) build
 
 clean:
-	xcodebuild -project $(PROJECT) -scheme Vienna -configuration Development clean
-	xcodebuild -project $(PROJECT) -scheme Vienna -configuration Deployment clean
-	rm -fr Build
+	rm -fr $(DERIVED)
+
+.PHONY: release debug clean
