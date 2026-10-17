@@ -9,10 +9,22 @@ Personal patches on top of upstream Vienna, kept on the `perso` branch.
 - **Allow hiding the preview pane in vertical layout too** — upstream only allowed it in
   horizontal layout.
 - **Unread titles in accent color, read titles dimmed** — read/unread visible at a glance; the
-  bold setting now applies to all articles. i like bold.. what can i say..
+  bold setting now applies to all articles. i like bold.. what can i say.. Selected articles
+  stay readable when the contextual menu is open.
 - **Remove single-key shortcuts** — every shortcut uses a modifier key, like standard macOS apps;
   arrows expand/collapse folders, Tab cycles panes, an article always stays selected.
 - **Menu shortcuts** — ⌘U toggles read/unread, ⇧⌘U next unread,
   ⌥⌘U first unread, ⌘O opens the article.
+- **Double-click opens the article like ⌘O** — same behavior as Open Article Page.
+- **Mark read when opening in a browser** — a checkbox in Preferences > Advanced decides it;
+  upstream tied it to the "After a short delay" setting.
 
-  
+## Building
+
+No need to open Xcode (it just has to be installed):
+
+- `make` — release build, in `Build.noindex/Build/Products/Deployment/Vienna.app`
+- `make debug` — debug build, in `Build.noindex/Build/Products/Development/Vienna.app`
+- `make clean` — removes `Build.noindex/`
+
+Builds are ad-hoc signed, and `Build.noindex/` is ignored by Spotlight.
