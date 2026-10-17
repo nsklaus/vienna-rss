@@ -61,6 +61,7 @@ extern NSString * const MAPref_ArticleListFont;
 extern NSString * const MAPref_AutoSortFoldersTree;
 extern NSString * const MAPref_CheckForUpdatedArticles;
 extern NSString * const MAPref_ShowUnreadArticlesInBold;
+extern NSString * const MAPref_MarkReadOnOpen;
 extern NSString * const MAPref_CachedFolderID;
 extern NSString * const MAPref_DefaultDatabase;
 extern NSString * const MAPref_DownloadsFolderBookmark;

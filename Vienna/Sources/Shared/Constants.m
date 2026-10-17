@@ -61,6 +61,7 @@ NSString * const MAPref_ArticleListFont = @"ArticleListFont";
 NSString * const MAPref_AutoSortFoldersTree = @"AutomaticallySortFoldersTree";
 NSString * const MAPref_CheckForUpdatedArticles = @"CheckForUpdatedArticles";
 NSString * const MAPref_ShowUnreadArticlesInBold = @"ShowUnreadArticlesInBold";
+NSString * const MAPref_MarkReadOnOpen = @"MarkReadOnOpen";
 NSString * const MAPref_CachedFolderID = @"CachedFolderID";
 NSString * const MAPref_DefaultDatabase = @"DefaultDatabase";
 NSString * const MAPref_DownloadsFolderBookmark = @"DownloadsFolderBookmark";

@@ -1646,7 +1646,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 		}
 		[self openURLs:urls inPreferredBrowser:usePreferredBrowser];
 
-        if (([Preferences standardPreferences].markReadInterval > 0.0f) && !db.readOnly) {
+        if ([[Preferences standardPreferences] boolForKey:MAPref_MarkReadOnOpen] && !db.readOnly) {
             [self.articleController markReadByArray:articlesWithLinks readFlag:YES];
         }
 	}

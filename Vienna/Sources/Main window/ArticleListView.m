@@ -337,14 +337,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 
 /* doubleClickRow
  * Handle double-click on the selected article. Open the original feed item in
- * the default browser.
+ * the default browser, the same way as the Open Article Page command.
  */
 -(IBAction)doubleClickRow:(id)sender
 {
-	NSInteger clickedRow = articleList.clickedRow;
-	if (clickedRow != -1) {
-		Article * theArticle = self.articleController.allArticles[clickedRow];
-		[self.appController openURLFromString:theArticle.link inPreferredBrowser:YES];
+	if (articleList.clickedRow != -1) {
+		[self.appController viewArticlePages:sender];
 	}
 }
 
