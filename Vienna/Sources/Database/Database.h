@@ -128,6 +128,11 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(BOOL)setParent:(NSInteger)newParentID forFolder:(NSInteger)folderId;
 -(BOOL)setFirstChild:(NSInteger)childId forFolder:(NSInteger)folderId;
 -(BOOL)setNextSibling:(NSUInteger)nextSiblingId forFolder:(NSInteger)folderId;
+// Between these calls, changes made by setParent:, setFirstChild: and setNextSibling:
+// are only applied to the cache, then written together in a single transaction
+// so that an interruption can not leave a half-updated folder order. Calls can be nested.
+-(void)beginFolderOrderChanges;
+-(BOOL)commitFolderOrderChanges;
 -(NSArray *)minimalCacheForFolder:(NSInteger)folderId;
 -(void)handleAutoSortFoldersTreeChange:(NSNotification *)notification;
 

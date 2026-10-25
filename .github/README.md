@@ -20,6 +20,10 @@ Personal patches on top of upstream Vienna, kept on the `perso` branch.
   upstream tied it to the "After a short delay" setting.
 - **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
   selected articles, like ⌘U.
+- **Folder order no longer gets scrambled** — upstream issue #1824: when the stored manual order
+  was found inconsistent at launch, Vienna fell back to a random order and saved it. Order
+  changes are now written in a single transaction, and an inconsistent order is repaired
+  (valid part kept, missing folders appended) instead of being thrown away.
 
 ## Building
 

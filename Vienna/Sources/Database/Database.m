@@ -46,6 +46,9 @@
 @property (nonatomic) NSMutableDictionary<NSNumber *, CriteriaTree *> *smartfoldersDict;
 @property (readwrite, nonatomic) BOOL readOnly;
 @property (readwrite, nonatomic) NSInteger countOfUnread;
+@property (nonatomic) NSInteger folderOrderChangesDepth;
+@property (nonatomic) NSMutableSet<NSNumber *> *pendingFolderOrderIds;
+@property (nonatomic) NSNumber *pendingFirstFolderId;
 
 - (NSString *)relocateLockedDatabase:(NSString *)path;
 - (CriteriaTree *)criteriaForFolder:(NSInteger)folderId;
@@ -75,6 +78,8 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
         _searchFolder = nil;
         _searchString = @"";
         _foldersDict = [[NSMutableDictionary alloc] init];
+        _folderOrderChangesDepth = 0;
+        _pendingFolderOrderIds = [[NSMutableSet alloc] init];
     }
     return self;
 }
@@ -259,6 +264,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     NSArray * allFolders = self.foldersDict.allKeys;
     NSUInteger count = allFolders.count;
     NSUInteger index;
+    [self beginFolderOrderChanges];
     for (index = 0u; index < count; ++index) {
         previousSibling = folderId;
         folderId = [allFolders[index] integerValue];
@@ -268,6 +274,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
             [self setNextSibling:folderId forFolder:previousSibling];
         }
     }
+    [self commitFolderOrderChanges];
     
     // If we have a DemoFeeds.plist in the resources then use it to create some initial demo
     // RSS feeds.
@@ -962,6 +969,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 		self.foldersDict[@(newItemId)] = folder;
 		
 		if (manualSort) {
+			[self beginFolderOrderChanges];
 			if (nextSibling > 0) {
 				[self setNextSibling:nextSibling forFolder:newItemId];
 			}
@@ -970,6 +978,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 			} else {
 				[self setFirstChild:newItemId forFolder:parentId];
 			}
+			[self commitFolderOrderChanges];
 		}
 
 		// Send a notification when new folders are added
@@ -1386,6 +1395,11 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 		}
 	}
 
+	if (self.folderOrderChangesDepth > 0) {
+		[self.pendingFolderOrderIds addObject:@(folderId)];
+		return YES;
+	}
+
 	// Update the database now
 	FMDatabaseQueue *queue = self.databaseQueue;
 	__block BOOL success = NO;
@@ -1408,6 +1422,20 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     if (self.readOnly) {
 		return NO;
     }
+
+	if (self.folderOrderChangesDepth > 0) {
+		if (folderId == VNAFolderTypeRoot) {
+			self.pendingFirstFolderId = @(childId);
+		} else {
+			Folder * folder = [self folderFromID:folderId];
+			if (folder == nil) {
+				return NO;
+			}
+			folder.firstChildId = childId;
+			[self.pendingFolderOrderIds addObject:@(folderId)];
+		}
+		return YES;
+	}
 	
     FMDatabaseQueue *queue = self.databaseQueue;
     __block BOOL success = NO;
@@ -1455,6 +1483,11 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 	}
 	
 	folder.nextSiblingId = nextSiblingId;
+
+	if (self.folderOrderChangesDepth > 0) {
+		[self.pendingFolderOrderIds addObject:@(folderId)];
+		return YES;
+	}
 	
     FMDatabaseQueue *queue = self.databaseQueue;
     __block BOOL success = NO;
@@ -1469,11 +1502,64 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     return success;
 }
 
+/* beginFolderOrderChanges
+ * Starts grouping the changes to the folder order, until the matching commitFolderOrderChanges.
+ */
+-(void)beginFolderOrderChanges
+{
+	self.folderOrderChangesDepth++;
+}
+
+/* commitFolderOrderChanges
+ * Writes the folder order changes grouped since the outermost beginFolderOrderChanges
+ * in a single transaction.
+ */
+-(BOOL)commitFolderOrderChanges
+{
+	NSAssert(self.folderOrderChangesDepth > 0, @"commitFolderOrderChanges without beginFolderOrderChanges");
+	if (--self.folderOrderChangesDepth > 0) {
+		return YES;
+	}
+
+	NSArray<Folder *> *folders = [self.foldersDict objectsForKeys:self.pendingFolderOrderIds.allObjects
+												   notFoundMarker:[NSNull null]];
+	NSNumber *firstFolderId = self.pendingFirstFolderId;
+	[self.pendingFolderOrderIds removeAllObjects];
+	self.pendingFirstFolderId = nil;
+
+	__block BOOL success = YES;
+	[self.databaseQueue inExclusiveTransaction:^(FMDatabase *db, BOOL *rollback) {
+		for (Folder *folder in folders) {
+			// Skip folders deleted in the meantime
+			if ((id)folder == [NSNull null]) {
+				continue;
+			}
+			success = [db executeUpdate:@"UPDATE folders SET parent_id=?, next_sibling=?, first_child=? WHERE folder_id=?",
+				@(folder.parentId), @(folder.nextSiblingId), @(folder.firstChildId), @(folder.itemId)];
+			if (!success) {
+				*rollback = YES;
+				return;
+			}
+		}
+		if (firstFolderId != nil) {
+			success = [db executeUpdate:@"UPDATE info SET first_folder=?", firstFolderId];
+			if (!success) {
+				*rollback = YES;
+			}
+		}
+	}];
+	return success;
+}
+
 /* firstFolderId
  * Returns the ID of the first folder (first child of root).
  */
 -(NSInteger)firstFolderId
 {
+	if (self.pendingFirstFolderId != nil) {
+		return self.pendingFirstFolderId.integerValue;
+	}
+
 	__block NSInteger folderId = 0;
     FMDatabaseQueue *queue = self.databaseQueue;
     [queue inDatabase:^(FMDatabase *db) {
