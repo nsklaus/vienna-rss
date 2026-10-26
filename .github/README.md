@@ -1,8 +1,8 @@
-# Vienna stuffings
+# Vienna fork
 
-Personal patches on top of upstream Vienna, kept on the `perso` branch.
+Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
 
-## Patches so far:
+## Patches:
 
 - **Show media:thumbnail at top of articles (YouTube feeds)** — Vienna didn't display the video 
   thumbnail provided by YouTube feeds; it's now shown above the article text. 
@@ -34,3 +34,6 @@ No need to open Xcode (it just has to be installed):
 - `make clean` — removes `Build.noindex/`
 
 Builds are ad-hoc signed, and `Build.noindex/` is ignored by Spotlight.
+
+![vienna1](screenshots/vienna1.png)
+![vienna2](screenshots/vienna2.png)
