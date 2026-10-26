@@ -35,5 +35,6 @@ No need to open Xcode (it just has to be installed):
 
 Builds are ad-hoc signed, and `Build.noindex/` is ignored by Spotlight.
 
-![vienna1](screenshots/vienna1.png)
-![vienna2](screenshots/vienna2.png)
+![vienna1](/screenshots/vienna1.png)
+
+![vienna2](/screenshots/vienna2.png)
