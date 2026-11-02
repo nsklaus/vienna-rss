@@ -52,7 +52,6 @@ typedef NS_ENUM(NSInteger, VNAFolderType) {
  - VNAFolderFlagError: inform the user that the feed has an error
  - VNAFolderFlagUnsubscribed: currently unsubscribed from the feed
  - VNAFolderFlagUpdating: inform the user that the folder is currently being refreshed
- - VNAFolderFlagLoadFullHTML: load article's web page rather than display feed text
  - VNAFolderFlagSyncedOK: according to available info, no fresher information is available
                           on the OpenReader server
  - VNAFolderFlagBuggySync: discrepancy has been detected between unread count on folder
@@ -64,7 +63,6 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
     VNAFolderFlagError           = 1 << 2,
     VNAFolderFlagUnsubscribed    = 1 << 3,
     VNAFolderFlagUpdating        = 1 << 4,
-    VNAFolderFlagLoadFullHTML    = 1 << 5,
     VNAFolderFlagSyncedOK        = 1 << 6,
     VNAFolderFlagBuggySync       = 1 << 7
 };
@@ -109,7 +107,6 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
 @property (nonatomic, getter=isRSSFolder, readonly) BOOL RSSFolder;
 @property (nonatomic, getter=isOpenReaderFolder, readonly) BOOL OpenReaderFolder;
 @property (nonatomic, getter=isSubscriptionFolder, readonly) BOOL subscriptionFolder;
-@property (nonatomic, readonly) BOOL loadsFullHTML;
 @property (nonatomic, getter=isUnsubscribed, readonly) BOOL unsubscribed;
 @property (nonatomic, getter=isUpdating, readonly) BOOL updating;
 @property (nonatomic, getter=isError, readonly) BOOL error;

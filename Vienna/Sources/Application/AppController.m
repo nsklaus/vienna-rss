@@ -2118,47 +2118,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	}
 }
 
-/* setLoadFullHTMLFlag
- * Sets the value of the load full HTML pages flag for the current folder selection
- * and informs interested parties.
- */
--(IBAction)setLoadFullHTMLFlag:(BOOL)loadFullHTMLPages
-{
-	NSMutableArray * selectedFolders = [NSMutableArray arrayWithArray:self.foldersTree.selectedFolders];
-	NSInteger count = selectedFolders.count;
-	NSInteger index;
-	
-	for (index = 0; index < count; ++index) {
-		Folder * folder = selectedFolders[index];
-		NSInteger folderID = folder.itemId;
-		
-		if (loadFullHTMLPages) {
-			[folder setFlag:VNAFolderFlagLoadFullHTML];
-            [db setFlag:VNAFolderFlagLoadFullHTML forFolder:folderID];
-		} else {
-			[folder clearFlag:VNAFolderFlagLoadFullHTML];
-            [db clearFlag:VNAFolderFlagLoadFullHTML forFolder:folderID];
-		}
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_LoadFullHTMLChange object:@(folderID)];
-	}
-}
-
-/* useCurrentStyleForArticles
- * Use the current style to display articles (default).
- */
--(IBAction)useCurrentStyleForArticles:(id)sender
-{
-	[self setLoadFullHTMLFlag:NO];
-}
-
-/* useWebPageForArticles
- * Use the web page at the article's link location to display articles.
- */
--(IBAction)useWebPageForArticles:(id)sender
-{
-	[self setLoadFullHTMLFlag:YES];
-}
-
 /* viewSourceHomePage
  * Display the web site associated with this feed, if there is one.
  */
@@ -2698,22 +2657,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 			} else {
 				[menuItem setTitle:NSLocalizedString(@"Unsubscribe from Feed", nil)];
 			}
-		}
-		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(useCurrentStyleForArticles:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		if (folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && !folder.loadsFullHTML) {
-			menuItem.state = NSControlStateValueOn;
-		} else {
-			menuItem.state = NSControlStateValueOff;
-		}
-		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(useWebPageForArticles:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		if (folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && folder.loadsFullHTML) {
-			menuItem.state = NSControlStateValueOn;
-		} else {
-			menuItem.state = NSControlStateValueOff;
 		}
 		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && !db.readOnly && isMainWindowVisible;
 	} else if (theAction == @selector(deleteFolder:)) {

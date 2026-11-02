@@ -28,7 +28,6 @@
 #import "StringExtensions.h"
 #import "HelperFunctions.h"
 #import "Field.h"
-#import "ProgressTextCell.h"
 #import "Article.h"
 #import "Folder.h"
 #import "EnclosureView.h"
@@ -68,7 +67,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 @property (nonatomic) NSLayoutManager *layoutManager;
 
 // MARK: ArticleView delegate
-@property (readwrite, getter=isCurrentPageFullHTML, nonatomic) BOOL currentPageFullHTML;
 
 @end
 
@@ -93,8 +91,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
     NSMutableDictionary *middleLineDict;
     NSMutableDictionary *bottomLineDict;
     NSMutableDictionary *unreadTopLineDict;
-
-    BOOL isLoadingHTMLArticle;
 }
 
 @synthesize filterBarViewController = _filterBarViewController;
@@ -107,8 +103,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		isInTableInit = NO;
 		blockSelectionHandler = NO;
 		markReadTimer = nil;
-		_currentPageFullHTML = NO;
-		isLoadingHTMLArticle = NO;
         _layoutManager = [NSLayoutManager new];
         _filterBarViewController = [VNAFilterBarViewController instantiateFromNib];
     }
@@ -132,20 +126,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
                                name:MA_Notify_ReadingPaneChange
                              object:nil];
     [notificationCenter addObserver:self
-                           selector:@selector(handleLoadFullHTMLChange:)
-                               name:MA_Notify_LoadFullHTMLChange
-                             object:nil];
-    [notificationCenter addObserver:self
                            selector:@selector(handleStyleChange:)
                                name:MA_Notify_StyleChange
                              object:nil];
     [notificationCenter addObserver:self
                            selector:@selector(handleRefreshArticle:)
                                name:MA_Notify_ArticleViewChange
-                             object:nil];
-    [notificationCenter addObserver:self
-                           selector:@selector(handleArticleViewEnded:)
-                               name:MA_Notify_ArticleViewEnded
                              object:nil];
 
     WebKitArticleTab *articleTextController = [[WebKitArticleTab alloc] init];
@@ -406,29 +392,8 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		if (showField && [articleList columnWithIdentifier:identifier]==-1) {
 			NSTableColumn * column = [[NSTableColumn alloc] initWithIdentifier:identifier];
 			
-			// Replace the normal text field cell with a progress text cell so we can
-			// display a progress indicator when loading HTML pages. NOTE: This is handled
-			// in willDisplayCell:forTableColumn:row: where it sets the inProgress flag.
-			// We need to use a different column for condensed layout vs. table layout.
-			BOOL isProgressColumn = NO;
-			if (tableLayout == VNALayoutReport && [column.identifier isEqualToString:MA_Field_Subject]) {
-				isProgressColumn = YES;
-			}
-			if (tableLayout == VNALayoutCondensed && [column.identifier isEqualToString:MA_Field_Headlines]) {
-				isProgressColumn = YES;
-			}
-			
-			if (isProgressColumn) {
-				ProgressTextCell * progressCell;
-				
-				progressCell = [[ProgressTextCell alloc] init];
-				column.dataCell = progressCell;
-			} else {
-				VNAVerticallyCenteredTextFieldCell * cell;
-
-				cell = [[VNAVerticallyCenteredTextFieldCell alloc] init];
-				column.dataCell = cell;
-			}
+			VNAVerticallyCenteredTextFieldCell * cell = [[VNAVerticallyCenteredTextFieldCell alloc] init];
+			column.dataCell = cell;
 
 			BOOL isResizable = field.customizationOptions & VNAFieldCustomizationResizing;
 			column.resizingMask = (isResizable ? NSTableColumnUserResizingMask : NSTableColumnNoResizing);
@@ -704,16 +669,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	}
 }
 
-/* handleLoadFullHTMLChange
- * Called when the user changes the folder setting to load the article in full HTML.
- */
--(void)handleLoadFullHTMLChange:(NSNotification *)note
-{
-	if (self == self.articleController.mainArticleView) {
-		[self refreshArticlePane];
-	}
-}
-
 /* handleReadingPaneChange
  * Respond to the change to the reading pane orientation.
  */
@@ -973,37 +928,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	}
 }
 
-/* handleArticleViewEnded
- * Handle the end of a load whether or not it completed and whether or not an
- * error occurred.
- */
-- (void)handleArticleViewEnded:(NSNotification *)nc
-{
-    if (nc.object == articleText) {
-        [self endMainFrameLoad];
-    }
-}
-
-/* loadArticleLink
- * Loads the specified link into the article text view. NOTE: This is done
- * via this selector method so that this is called via the event queue in
- * order to give the WebView drawing a chance to clear out the WebView
- * before this link is loaded.
- */
--(void)loadArticleLink:(NSString *) articleLink
-{
-	// Remember we're loading from HTML so the status message is set
-	// appropriately.
-    [self startMainFrameLoad];
-	
-	// Load the actual link.
-	articleText.tabUrl = cleanedUpUrlFromString(articleLink);
-    [articleText loadTab];
-
-	// We need to redraw the article list so the progress indicator is shown.
-    articleList.needsDisplay = YES;
-}
-
 /* refreshArticlePane
  * Updates the article pane for the current selected article.
  */
@@ -1012,41 +936,11 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	Article * article = self.selectedArticle;
 
 	if (article == nil) {
-		// We are not a FULL HTML page.
-		self.currentPageFullHTML = NO;
-
 		// Clear out the page.
 		[articleText setArticles:@[]];
 	} else {
-		Folder * folder = [[Database sharedManager] folderFromID:article.folderId];
-		if (folder.loadsFullHTML) {
-			if (!self.currentPageFullHTML) {
-			    // Clear out the text so the user knows something happened in response to the
-			    // click on the article.
-			    [articleText setArticles:@[]];
-			}
-
-			// Remember we have a full HTML page so we can setup the context menus
-			// appropriately.
-			self.currentPageFullHTML = YES;
-
-			// Now set the article to the URL in the RSS feed's article. NOTE: We use
-			// performSelector:withObject:afterDelay: here so that this link load gets
-			// queued up into the event loop, otherwise the WebView class won't draw the
-			// clearing of the HTML before this new link gets loaded.
-			[self performSelector: @selector(loadArticleLink:) withObject:article.link afterDelay:0.0];
-		} else {
-			// Remember we do NOT have a full HTML page so we can setup the context menus
-			// appropriately.
-			self.currentPageFullHTML = NO;
-			
-			// Remember we're NOT loading from HTML so the status message is set
-			// appropriately.
-			isLoadingHTMLArticle = NO;
-
-			// Set the article to the HTML from the RSS feed.
-			[articleText setArticles:@[article]];
-		}
+		// Set the article to the HTML from the RSS feed.
+		[articleText setArticles:@[article]];
 	}
 
 	// Show the enclosure view if the article has an enclosure.
@@ -1328,37 +1222,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	}
 }
 
-/* willDisplayCell
- * Hook before a cell is displayed to set the cell's loading HTML flag for 
- * the progress indicator.
- */
--(void)tableView:(NSTableView *)tv willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)rowIndex 
-{
-	NSString * columnIdentifer = tableColumn.identifier;	
-	BOOL isProgressColumn = NO;
-
-	// We need to use a different column for condensed layout vs. table layout.
-	if (tableLayout == VNALayoutReport && [columnIdentifer isEqualToString:MA_Field_Subject]) {
-		isProgressColumn = YES;
-	} else if (tableLayout == VNALayoutCondensed && [columnIdentifer isEqualToString:MA_Field_Headlines]) {
-		isProgressColumn = YES;
-	}
-	
-	if (isProgressColumn) {
-		ProgressTextCell * realCell = (ProgressTextCell *)cell;
-		
-		// Set the in-progress flag as appropriate so the progress indicator gets
-		// displayed and removed as needed.
-		if ([realCell respondsToSelector:@selector(setInProgress:forRow:)]) {
-			if (rowIndex == tv.selectedRow && isLoadingHTMLArticle) {
-				[realCell setInProgress:YES forRow:rowIndex];
-			} else {
-				[realCell setInProgress:NO forRow:rowIndex];
-			}
-		}
-	}
-}
-
 // This is the common pasteboard code for an article item
 - (id<NSPasteboardWriting>)pasteboardWriterForIndex:(NSUInteger)msgIndex
 {
@@ -1497,21 +1360,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 // MARK: ArticleView delegate
 
 @synthesize error;
-
-- (void)startMainFrameLoad
-{
-    isLoadingHTMLArticle = YES;
-}
-
-/// Handle the end of a load whether or not it completed and whether or not an
-/// error occurred.
-- (void)endMainFrameLoad
-{
-    if (isLoadingHTMLArticle) {
-        isLoadingHTMLArticle = NO;
-        articleList.needsDisplay = YES;
-    }
-}
 
 // MARK: - NSMenuDelegate
 

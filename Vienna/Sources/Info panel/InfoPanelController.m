@@ -37,7 +37,6 @@
 @property (weak, nonatomic) IBOutlet NSTextField * folderSize;
 @property (weak, nonatomic) IBOutlet NSTextField * folderUnread;
 @property (weak, nonatomic) IBOutlet NSButton * isSubscribed;
-@property (weak, nonatomic) IBOutlet NSButton * loadFullHTML;
 @property (weak, nonatomic) IBOutlet NSTextField * folderDescription;
 @property (weak, nonatomic) IBOutlet NSButton * validateButton;
 @property (nonatomic) NSInteger infoFolderId;
@@ -122,7 +121,6 @@
 	self.folderSize.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u articles", nil), (unsigned int)MAX(0, [folder countOfCachedArticles])];
 	self.folderUnread.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u unread", nil), (unsigned int)folder.unreadCount];
 	self.isSubscribed.state = (folder.flags & VNAFolderFlagUnsubscribed) ? NSControlStateValueOff : NSControlStateValueOn;
-	self.loadFullHTML.state = (folder.flags & VNAFolderFlagLoadFullHTML) ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
 /* urlFieldChanged
@@ -144,20 +142,6 @@
     } else {
 		[[Database sharedManager] setFlag:VNAFolderFlagUnsubscribed forFolder:self.infoFolderId];
     }
-}
-
-/* loadFullHTMLChanged
- * Called when the loadFullHTML button is changed.
- */
--(IBAction)loadFullHTMLChanged:(id)sender
-{
-    if (self.loadFullHTML.state == NSControlStateValueOn) {
-        [[Database sharedManager] setFlag:VNAFolderFlagLoadFullHTML forFolder:self.infoFolderId];
-    } else {
-		[[Database sharedManager] clearFlag:VNAFolderFlagLoadFullHTML forFolder:self.infoFolderId];
-    }
-	[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_LoadFullHTMLChange
-                                                        object:@(self.infoFolderId)];
 }
 
 /* handleUrlTextDidChange [delegate]

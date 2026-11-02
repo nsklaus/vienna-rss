@@ -24,10 +24,6 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol ArticleViewDelegate <NSObject>
 
 @property (nullable) NSError *error;
-@property (getter=isCurrentPageFullHTML, readonly) BOOL currentPageFullHTML;
-
-- (void)startMainFrameLoad;
-- (void)endMainFrameLoad;
 
 @end
 

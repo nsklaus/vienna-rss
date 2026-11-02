@@ -603,17 +603,6 @@ CA
                                                 <action selector="unsubscribeFeed:" target="Ady-hI-5gd" id="XJs-2M-kEa"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="1414"/>
-                                        <menuItem title="Use Current Style for Articles" id="1413">
-                                            <connections>
-                                                <action selector="useCurrentStyleForArticles:" target="Ady-hI-5gd" id="3kT-yl-Dii"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Use Web Page for Articles" id="1415">
-                                            <connections>
-                                                <action selector="useWebPageForArticles:" target="Ady-hI-5gd" id="nQY-bA-CAo"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="1412"/>
                                         <menuItem title="Skip Folder" keyEquivalent="S" id="1186">
                                             <connections>

@@ -385,13 +385,6 @@
 
 // MARK: - VNAFolderFlag methods
 
-/* loadsFullHTML
- * Returns YES if this folder loads the full HTML articles instead of the feed text.
- */
--(BOOL)loadsFullHTML{
-	return (self.flags & VNAFolderFlagLoadFullHTML);
-}
-
 -(BOOL)isUnsubscribed {
     return (self.flags & VNAFolderFlagUnsubscribed);
 }

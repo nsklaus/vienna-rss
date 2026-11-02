@@ -122,7 +122,6 @@
 		435028AB165DE9E00018EDB7 /* NewGroupFolder.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502876165DE9DF0018EDB7 /* NewGroupFolder.m */; };
 		435028AC165DE9E00018EDB7 /* NewSubscription.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502878165DE9DF0018EDB7 /* NewSubscription.m */; };
 		435028AD165DE9E00018EDB7 /* PluginManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350287A165DE9DF0018EDB7 /* PluginManager.m */; };
-		435028AE165DE9E00018EDB7 /* ProgressTextCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350287C165DE9DF0018EDB7 /* ProgressTextCell.m */; };
 		435028AF165DE9E00018EDB7 /* RefreshManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350287E165DE9DF0018EDB7 /* RefreshManager.m */; };
 		435028B0165DE9E00018EDB7 /* SmartFolder.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502880165DE9DF0018EDB7 /* SmartFolder.m */; };
 		435028B1165DE9E00018EDB7 /* SearchMethod.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502882165DE9DF0018EDB7 /* SearchMethod.m */; };
@@ -431,8 +430,6 @@
 		43502878165DE9DF0018EDB7 /* NewSubscription.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NewSubscription.m; sourceTree = "<group>"; };
 		43502879165DE9DF0018EDB7 /* PluginManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PluginManager.h; sourceTree = "<group>"; };
 		4350287A165DE9DF0018EDB7 /* PluginManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PluginManager.m; sourceTree = "<group>"; };
-		4350287B165DE9DF0018EDB7 /* ProgressTextCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ProgressTextCell.h; sourceTree = "<group>"; };
-		4350287C165DE9DF0018EDB7 /* ProgressTextCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ProgressTextCell.m; sourceTree = "<group>"; };
 		4350287D165DE9DF0018EDB7 /* RefreshManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RefreshManager.h; sourceTree = "<group>"; };
 		4350287E165DE9DF0018EDB7 /* RefreshManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RefreshManager.m; sourceTree = "<group>"; };
 		4350287F165DE9DF0018EDB7 /* SmartFolder.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SmartFolder.h; sourceTree = "<group>"; };
@@ -937,8 +934,6 @@
 				F6F844E92F0C6EBF00A8D8D6 /* TableHeaderCell.m */,
 				3A7BD0DB1989AC7700E9444B /* VNAVerticallyCenteredTextFieldCell.h */,
 				3A7BD0DC1989AC7700E9444B /* VNAVerticallyCenteredTextFieldCell.m */,
-				4350287B165DE9DF0018EDB7 /* ProgressTextCell.h */,
-				4350287C165DE9DF0018EDB7 /* ProgressTextCell.m */,
 				43502885165DE9DF0018EDB7 /* EnclosureView.h */,
 				43502886165DE9DF0018EDB7 /* EnclosureView.m */,
 			);
@@ -1995,7 +1990,6 @@
 				F6A243E12C69E534000A006F /* Article+Tags.m in Sources */,
 				435028AD165DE9E00018EDB7 /* PluginManager.m in Sources */,
 				B81B536425565CD700C65459 /* Constants.swift in Sources */,
-				435028AE165DE9E00018EDB7 /* ProgressTextCell.m in Sources */,
 				793C95331C42A0DD00984D4E /* FoldersFilterable.m in Sources */,
 				F6F2029F2D19DD3A004BB948 /* SubscribeViewController.m in Sources */,
 				F6F844EA2F0C6EBF00A8D8D6 /* TableHeaderCell.m in Sources */,
