@@ -24,6 +24,8 @@ Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
   was found inconsistent at launch, Vienna fell back to a random order and saved it. Order
   changes are now written in a single transaction, and an inconsistent order is repaired
   (valid part kept, missing folders appended) instead of being thrown away.
+- **Single article in the preview pane** — with several articles selected, the preview shows only
+  the last one selected instead of stacking them all; commands still apply to the whole selection.
 
 ## Building
 

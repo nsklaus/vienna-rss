@@ -1005,22 +1005,21 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 }
 
 /* refreshArticlePane
- * Updates the article pane for the current selected articles.
+ * Updates the article pane for the current selected article.
  */
 -(void)refreshArticlePane
 {
-	NSArray * msgArray = self.markedArticleRange;
+	Article * article = self.selectedArticle;
 
-	if (msgArray.count == 0) {
+	if (article == nil) {
 		// We are not a FULL HTML page.
 		self.currentPageFullHTML = NO;
 
 		// Clear out the page.
 		[articleText setArticles:@[]];
 	} else {
-		Article * firstArticle = msgArray[0];
-		Folder * folder = [[Database sharedManager] folderFromID:firstArticle.folderId];
-		if (folder.loadsFullHTML && msgArray.count == 1) {
+		Folder * folder = [[Database sharedManager] folderFromID:article.folderId];
+		if (folder.loadsFullHTML) {
 			if (!self.currentPageFullHTML) {
 			    // Clear out the text so the user knows something happened in response to the
 			    // click on the article.
@@ -1035,7 +1034,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 			// performSelector:withObject:afterDelay: here so that this link load gets
 			// queued up into the event loop, otherwise the WebView class won't draw the
 			// clearing of the HTML before this new link gets loaded.
-			[self performSelector: @selector(loadArticleLink:) withObject:firstArticle.link afterDelay:0.0];
+			[self performSelector: @selector(loadArticleLink:) withObject:article.link afterDelay:0.0];
 		} else {
 			// Remember we do NOT have a full HTML page so we can setup the context menus
 			// appropriately.
@@ -1046,22 +1045,16 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 			isLoadingHTMLArticle = NO;
 
 			// Set the article to the HTML from the RSS feed.
-			[articleText setArticles:msgArray];
+			[articleText setArticles:@[article]];
 		}
 	}
-	
-	// Show the enclosure view if just one article is selected and it has an
-	// enclosure.
-	if (msgArray.count != 1) {
+
+	// Show the enclosure view if the article has an enclosure.
+	if (!article.hasEnclosure) {
 		[self hideEnclosureView];
 	} else {
-		Article * oneArticle = msgArray[0];
-		if (!oneArticle.hasEnclosure) {
-			[self hideEnclosureView];
-		} else {
-			[self showEnclosureView];
-			[self.enclosureView setEnclosureFile:oneArticle.enclosure];
-		}
+		[self showEnclosureView];
+		[self.enclosureView setEnclosureFile:article.enclosure];
 	}
 }
 
@@ -1284,6 +1277,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
  */
 -(void)tableViewSelectionDidChange:(NSNotification *)aNotification
 {
+	// The article pane already shows the current article: nothing to refresh.
+	Article * article = self.selectedArticle;
+	if (article != nil && articleText.articles.firstObject == article) {
+		return;
+	}
+
 	[markReadTimer invalidate];
 	markReadTimer = nil;
 
