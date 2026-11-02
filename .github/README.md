@@ -26,6 +26,8 @@ Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
   (valid part kept, missing folders appended) instead of being thrown away.
 - **Single article in the preview pane** — with several articles selected, the preview shows only
   the last one selected instead of stacking them all; commands still apply to the whole selection.
+- **No Share plugins** — Mastodon, Buffer, Evernote, Facebook, Hootsuite, Instapaper, Pinboard,
+  Wallabag and X are gone.
 
 ## Building
 
