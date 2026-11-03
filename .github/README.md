@@ -1,6 +1,6 @@
 # Vienna fork
 
-Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
+modified Vienna.. removing useless stuff, tweaking here and there.
 
 ## Patches:
 
