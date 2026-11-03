@@ -32,7 +32,7 @@ Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
 - **No internal browser** — no tabs, no address bar: the preview is a plain web view, and every link
   opens in the default browser.
 - **No JavaScript** — always off for article content; the setting and `script.js` styles are gone.
-- **No Unified layout** — only the Report and Condensed layouts remain.
+- **No Unified layout** — only the Horizontal and Vertical layouts remain.
 - **Default style only** — the other styles, the Style menu and the toolbar button are gone.
 - **Images fit the preview pane** — they shrink when the pane is too narrow or too short, and never
   grow past their own size.
