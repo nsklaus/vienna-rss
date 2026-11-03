@@ -27,7 +27,6 @@
 -(IBAction)changeCheckOnStartUp:(id)sender;
 -(IBAction)selectDefaultLinksHandler:(id)sender;
 -(IBAction)changeOpenLinksInBackground:(id)sender;
--(IBAction)changeOpenLinksInExternalBrowser:(id)sender;
 -(IBAction)changeExpireDuration:(id)sender;
 -(IBAction)changeDownloadFolder:(id)sender;
 -(IBAction)changeNewArticlesNotificationBounce:(id)sender;

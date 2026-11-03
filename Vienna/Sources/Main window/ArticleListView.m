@@ -46,7 +46,7 @@ static CGFloat const VNAMinimumArticleListViewWidth = 200.0;
 
 static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverContext;
 
-@interface ArticleListView ()
+@interface ArticleListView () <CustomWKHoverUIDelegate>
 
 @property (weak, nonatomic) IBOutlet NSStackView *contentStackView;
 @property (nonatomic) IBOutlet EnclosureView *enclosureView;
@@ -64,15 +64,14 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 -(void)setOrientation:(NSInteger)newLayout;
 
 @property NSView *articleTextView;
+@property (nonatomic) OverlayStatusBar *statusBar;
 @property (nonatomic) NSLayoutManager *layoutManager;
-
-// MARK: ArticleView delegate
 
 @end
 
 @implementation ArticleListView {
     IBOutlet MessageListView *articleList;
-    NSObject<ArticleContentView, Tab> *articleText;
+    WebKitArticleView *articleText;
     IBOutlet NSSplitView *splitView2;
 
     NSInteger tableLayout;
@@ -134,9 +133,9 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
                                name:MA_Notify_ArticleViewChange
                              object:nil];
 
-    WebKitArticleTab *articleTextController = [[WebKitArticleTab alloc] init];
-    articleText = articleTextController;
-    self.articleTextView = articleTextController.view;
+    articleText = [[WebKitArticleView alloc] initWithFrame:NSZeroRect];
+    articleText.hoverUiDelegate = self;
+    self.articleTextView = articleText;
 
     [self.contentStackView addView:self.articleTextView inGravity:NSStackViewGravityTop];
 
@@ -182,6 +181,10 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	isAppInitialising = NO;
 
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
+    [userDefaults addObserver:self
+                   forKeyPath:MAPref_ShowStatusBar
+                      options:NSKeyValueObservingOptionInitial
+                      context:VNAArticleListViewObserverContext];
     [userDefaults addObserver:self
                    forKeyPath:MAPref_ShowEnclosureBar
                       options:NSKeyValueObservingOptionNew
@@ -261,21 +264,9 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	[articleListMenu addItemWithTitle:NSLocalizedString(@"Open Subscription Home Page", @"Title of a menu item")
 							   action:@selector(viewSourceHomePage:)
 						keyEquivalent:@""];
-	NSMenuItem *openFeedInBrowser = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open Subscription Home Page in External Browser", @"Title of a menu item")
-															   action:@selector(viewSourceHomePageInAlternateBrowser:)
-														keyEquivalent:@""];
-    openFeedInBrowser.keyEquivalentModifierMask = NSEventModifierFlagOption;
-	openFeedInBrowser.alternate = YES;
-	[articleListMenu addItem:openFeedInBrowser];
 	[articleListMenu addItemWithTitle:NSLocalizedString(@"Open Article Page", @"Title of a menu item")
 							   action:@selector(viewArticlePages:)
 						keyEquivalent:@""];
-	NSMenuItem *openItemInBrowser = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open Article Page in External Browser", @"Title of a menu item")
-															   action:@selector(viewArticlePagesInAlternateBrowser:)
-														keyEquivalent:@""];
-    openItemInBrowser.keyEquivalentModifierMask = NSEventModifierFlagOption;
-	openItemInBrowser.alternate = YES;
-	[articleListMenu addItem:openItemInBrowser];
 
 	articleListMenu.delegate = self;
 	articleList.menu = articleListMenu;
@@ -655,7 +646,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
  */
 -(void)printDocument:(id)sender
 {
-    [articleText printDocument:sender];
+    [articleText print:sender];
 }
 
 /* handleArticleListFontChange
@@ -1314,6 +1305,9 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	[[NSNotificationCenter defaultCenter] removeObserver:self];
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [userDefaults removeObserver:self
+                      forKeyPath:MAPref_ShowStatusBar
+                         context:VNAArticleListViewObserverContext];
+    [userDefaults removeObserver:self
                       forKeyPath:MAPref_ShowEnclosureBar
                          context:VNAArticleListViewObserverContext];
     [userDefaults removeObserver:self
@@ -1337,6 +1331,18 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
         return;
     }
 
+    if ([keyPath isEqualToString:MAPref_ShowStatusBar]) {
+        BOOL isStatusBarShown = [Preferences standardPreferences].showStatusBar;
+        if (isStatusBarShown && !self.statusBar) {
+            self.statusBar = [OverlayStatusBar new];
+            [self.articleTextView addSubview:self.statusBar];
+        } else if (!isStatusBarShown && self.statusBar) {
+            [self.statusBar removeFromSuperview];
+            self.statusBar = nil;
+        }
+        return;
+    }
+
     if ([keyPath isEqualToString:MAPref_ShowEnclosureBar]) {
         NSNumber *showEnclosureBar = change[NSKeyValueChangeNewKey];
         if (showEnclosureBar.boolValue) {
@@ -1355,6 +1361,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
     }
 
     //TODO
+}
+
+// MARK: CustomWKHoverUIDelegate
+
+-(void)hoveredWithLink:(NSString *)link {
+    self.statusBar.label = link;
 }
 
 // MARK: ArticleView delegate

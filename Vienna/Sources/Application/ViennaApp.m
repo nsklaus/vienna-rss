@@ -206,18 +206,6 @@
 	return nil;
 }
 
-/* handleNewTab
- * Open a new tab with the specified URL
- */
--(id)handleNewTab:(NSScriptCommand *)cmd
-{
-	NSDictionary * args = cmd.evaluatedArguments;
-	NSURL * urlToLoad = cleanedUpUrlFromString(args[@"URL"]);
-
-	[((AppController*)self.delegate).browser createNewTab:urlToLoad inBackground:NO load:YES];
-	return nil;
-}
-
 /* resetFolderSort
  * Reset the folder sort order.
  */
@@ -277,36 +265,6 @@
     return appController.currentTextSelection;
 }
 
--(NSString *)documentHTMLSource
-{
-	id<Tab> activeBrowserTab = ((AppController*)self.delegate).browser.activeTab;
-
-	if (activeBrowserTab != nil) {
-        return activeBrowserTab.html;
-	}
-	return @"";
-}
-
--(NSString *)documentTabURL
-{
-    id<Tab> activeBrowserTab = ((AppController*)self.delegate).browser.activeTab;
-	if (activeBrowserTab) {
-		return activeBrowserTab.tabUrl.absoluteString;
-	} else {
-		return @"";
-    }
-}
-
--(NSString *)documentTabTitle
-{
-    id<Tab> activeBrowserTab = ((AppController*)self.delegate).browser.activeTab;
-	if (activeBrowserTab) {
-		return activeBrowserTab.title;
-	} else {
-		return @"";
-    }
-}
-
 /* currentArticle
  * Retrieves the current article.
  */
@@ -342,7 +300,6 @@
 -(NSInteger)filterMode					{ return [Preferences standardPreferences].filterMode; }
 -(BOOL)refreshOnStartup				{ return [Preferences standardPreferences].refreshOnStartup; }
 -(BOOL)checkForNewOnStartup			{ return self.sparkleUpdaterController.updater.automaticallyChecksForUpdates; }
--(BOOL)openLinksInVienna			{ return [Preferences standardPreferences].openLinksInVienna; }
 -(BOOL)openLinksInBackground		{ return [Preferences standardPreferences].openLinksInBackground; }
 -(NSInteger)minimumFontSize				{ return [Preferences standardPreferences].minimumFontSize; }
 -(BOOL)enableMinimumFontSize		{ return [Preferences standardPreferences].enableMinimumFontSize; }
@@ -359,7 +316,6 @@
 -(void)setRefreshOnStartup:(BOOL)flag				{ [Preferences standardPreferences].refreshOnStartup = flag; }
 -(void)setFilterMode:(NSInteger)newMode					{ [Preferences standardPreferences].filterMode = newMode; }
 -(void)setCheckForNewOnStartup:(BOOL)flag			{ self.sparkleUpdaterController.updater.automaticallyChecksForUpdates = flag; }
--(void)setOpenLinksInVienna:(BOOL)flag				{ [Preferences standardPreferences].openLinksInVienna = flag; }
 -(void)setOpenLinksInBackground:(BOOL)flag			{ [Preferences standardPreferences].openLinksInBackground = flag; }
 -(void)setMinimumFontSize:(NSInteger)newSize				{ [Preferences standardPreferences].minimumFontSize = newSize; }
 -(void)setEnableMinimumFontSize:(BOOL)flag			{ [Preferences standardPreferences].enableMinimumFontSize = flag; }

@@ -42,31 +42,13 @@ class WebKitContextMenuCustomizer: BrowserContextMenuDelegate {
         for index in (0...(menuItems.count - 1)).reversed() {
             let id = menuItems[index].identifier
             if id == .WKMenuItemOpenLinkInNewWindow {
-                // replace "Open Link in New Window" with open link in New Tab
-                menuItems[index].title = NSLocalizedString("Open Link in New Tab", comment: "")
+                // replace "Open Link in New Window" with open link in the default browser
+                let defaultBrowser = getDefaultBrowser() ?? NSLocalizedString("External Browser", comment: "")
+                menuItems[index].title = String(format: NSLocalizedString("Open Link in %@", comment: ""), defaultBrowser)
+                menuItems[index].identifier = .WKMenuItemOpenLinkInSystemBrowser
                 menuItems[index].target = nil
                 menuItems[index].representedObject = url
                 menuItems[index].action = #selector(processMenuItem(_:))
-
-                // add some menu items
-                let openInBackgroundTitle = NSLocalizedString("Open Link in Background", comment: "")
-                let openInBackgroundItem = NSMenuItem(title: openInBackgroundTitle, action: #selector(processMenuItem(_:)), keyEquivalent: "")
-                openInBackgroundItem.identifier = .WKMenuItemOpenLinkInBackground
-                openInBackgroundItem.representedObject = url
-                let openInBackground = Preferences.standard.openLinksInBackground
-                if openInBackground {
-                    menuItems.insert(openInBackgroundItem, at: index)
-                } else {
-                    menuItems.insert(openInBackgroundItem, at: menuItems.index(after: index))
-                }
-
-                let defaultBrowser = getDefaultBrowser() ?? NSLocalizedString("External Browser", comment: "")
-                let openInExternalBrowserTitle = String(format: NSLocalizedString("Open Link in %@", comment: ""), defaultBrowser)
-                let openInDefaultBrowserItem = NSMenuItem(title: openInExternalBrowserTitle,
-                                                          action: #selector(processMenuItem(_:)), keyEquivalent: "")
-                openInDefaultBrowserItem.identifier = .WKMenuItemOpenLinkInSystemBrowser
-                openInDefaultBrowserItem.representedObject = url
-                menuItems.insert(openInDefaultBrowserItem, at: menuItems.index(after: index + 1))
             }
 
             if id == .WKMenuItemDownloadLinkedFile {

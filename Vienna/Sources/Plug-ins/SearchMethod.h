@@ -34,7 +34,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (class, readonly, nonatomic) SearchMethod *allArticlesSearchMethod;
 
 /// SearchMethod that only works when the active view is a web pane.
-@property (class, readonly, nonatomic) SearchMethod *currentWebPageSearchMethod;
 
 /// The standard SearchMethod "Search For Folders".
 @property (class, readonly, nonatomic) SearchMethod *searchForFoldersMethod;

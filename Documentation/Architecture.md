@@ -23,7 +23,7 @@ Vienna is designed for **power users** — such as developers, researchers, cont
 | **Language** | Objective-C (Core Logic), Swift (UI & Modern Extensions) |
 | **Database** | SQLite (via FMDB) |
 | **Rendering Engine** | WebKit (`WKWebView`) |
-| **Frameworks** | MMTabBarView (Tabs), Sparkle (Updates) |
+| **Frameworks** | Sparkle (Updates) |
 
 ---
 ## ⚙ Key Architectural Patterns

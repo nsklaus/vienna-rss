@@ -102,36 +102,9 @@ CA
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="576"/>
-                                        <menuItem title="Open Web Location…" keyEquivalent="l" id="1101">
-                                            <connections>
-                                                <action selector="openWebLocation:" target="Ady-hI-5gd" id="c2j-R2-mtx"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Open New Tab" keyEquivalent="t" id="1214">
-                                            <connections>
-                                                <action selector="newTab:" target="Ady-hI-5gd" id="joQ-qq-nUH"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Reopen Last Closed Tab" keyEquivalent="T" id="Qlz-BL-rsc">
-                                            <connections>
-                                                <action selector="reopenLastClosedTab:" target="Ady-hI-5gd" id="d9h-AV-d1p"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="1102"/>
-                                        <menuItem title="Close Window" id="935">
+                                        <menuItem title="Close Window" keyEquivalent="w" id="935">
                                             <connections>
                                                 <action selector="performClose:" target="Ady-hI-5gd" id="1393"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Close Tab" id="1023">
-                                            <connections>
-                                                <action selector="closeActiveTab:" target="Ady-hI-5gd" id="pfp-12-YWv"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Close All Tabs" alternate="YES" id="1036">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="closeAllTabs:" target="Ady-hI-5gd" id="Qet-88-kSV"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="289"/>
@@ -522,18 +495,6 @@ CA
                                                 <binding destination="6A7-UP-2hS" name="value" keyPath="values.ShowEnclosureBar" id="LCx-JV-B8N"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="XJ7-to-sLq"/>
-                                        <menuItem title="Stop Reloading Page" keyEquivalent="." id="1027">
-                                            <connections>
-                                                <action selector="stopReloadingPage:" target="Ady-hI-5gd" id="8co-E2-z9R"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Reload Page" keyEquivalent="r" id="1025">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES"/>
-                                            <connections>
-                                                <action selector="reloadPage:" target="Ady-hI-5gd" id="2Pe-tj-QfU"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="1088"/>
                                         <menuItem title="Actual Size" keyEquivalent="0" id="OiG-oc-aVj">
                                             <attributedString key="userComments">
@@ -626,12 +587,6 @@ CA
                                                 <action selector="viewSourceHomePage:" target="Ady-hI-5gd" id="rHQ-Zu-nhC"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Open Subscription Home Page in External Browser" alternate="YES" id="1192">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES"/>
-                                            <connections>
-                                                <action selector="viewSourceHomePageInAlternateBrowser:" target="Ady-hI-5gd" id="6Jp-ae-p6L"/>
-                                            </connections>
-                                        </menuItem>
                                     </items>
                                 </menu>
                             </menuItem>
@@ -668,12 +623,6 @@ CA
                                         <menuItem title="Open Article Page" keyEquivalent="o" id="1040">
                                             <connections>
                                                 <action selector="viewArticlePages:" target="Ady-hI-5gd" id="ChF-ZC-cmD"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Open Article Page in External Browser" alternate="YES" keyEquivalent="o" id="1067">
-                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
-                                            <connections>
-                                                <action selector="viewArticlePagesInAlternateBrowser:" target="Ady-hI-5gd" id="ypC-pj-XY6"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem title="Download Enclosure" id="1216">
@@ -721,24 +670,6 @@ CA
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="92"/>
-                                        <menuItem title="Article List" keyEquivalent="y" id="Rs9-r3-soc">
-                                            <connections>
-                                                <action selector="viewArticlesTab:" target="Ady-hI-5gd" id="p4V-jV-gaL"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Previous Tab" keyEquivalent="⇥" id="1008">
-                                            <modifierMask key="keyEquivalentModifierMask" shift="YES" control="YES"/>
-                                            <connections>
-                                                <action selector="selectPreviousTab:" target="Ady-hI-5gd" id="k5L-ag-kk0"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Next Tab" keyEquivalent="⇥" id="1009">
-                                            <modifierMask key="keyEquivalentModifierMask" control="YES"/>
-                                            <connections>
-                                                <action selector="selectNextTab:" target="Ady-hI-5gd" id="Nax-N4-rt0"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="1077"/>
                                         <menuItem title="Activity Window" keyEquivalent="0" id="402">
                                             <connections>
                                                 <segue destination="syU-vb-zNa" kind="show" identifier="OrderFrontActivityPanel" id="cd6-VH-psO"/>
@@ -798,9 +729,6 @@ CA
                 <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
                 <customObject id="Voe-Tx-rLC" customClass="AppController">
                     <connections>
-                        <outlet property="closeAllTabsItem" destination="1036" id="1038"/>
-                        <outlet property="closeTabItem" destination="1023" id="1035"/>
-                        <outlet property="closeWindowItem" destination="935" id="1034"/>
                         <outlet property="columnsMenu" destination="442" id="1050"/>
                         <outlet property="sortByMenu" destination="387" id="1054"/>
                     </connections>
@@ -970,12 +898,6 @@ CA
                                 <action selector="viewSourceHomePage:" target="raK-bg-5Pk" id="7Wc-Qn-N0n"/>
                             </connections>
                         </menuItem>
-                        <menuItem title="Open Subscription Home Page in External Browser" alternate="YES" id="ZVp-Nv-0jh">
-                            <modifierMask key="keyEquivalentModifierMask" option="YES"/>
-                            <connections>
-                                <action selector="viewSourceHomePageInAlternateBrowser:" target="raK-bg-5Pk" id="E0v-KS-lTV"/>
-                            </connections>
-                        </menuItem>
                         <menuItem title="Get Info" id="Y0d-K7-46f">
                             <modifierMask key="keyEquivalentModifierMask"/>
                             <connections>
@@ -1072,13 +994,10 @@ CA
                                             <segue destination="C0H-AQ-FJ5" kind="embed" id="pKu-f5-RD8"/>
                                         </connections>
                                     </containerView>
-                                    <containerView fixedFrame="YES" id="gP0-fy-wka">
+                                    <customView fixedFrame="YES" id="gP0-fy-wka">
                                         <rect key="frame" x="289" y="0.0" width="653" height="603"/>
                                         <autoresizingMask key="autoresizingMask"/>
-                                        <connections>
-                                            <segue destination="Ej7-dL-hvm" kind="embed" id="9aQ-Iy-a7l"/>
-                                        </connections>
-                                    </containerView>
+                                    </customView>
                                 </subviews>
                                 <holdingPriorities>
                                     <real value="251"/>
@@ -1131,6 +1050,7 @@ CA
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="articleContainerView" destination="gP0-fy-wka" id="vNa-aC-v01"/>
                         <outlet property="articleListView" destination="971" id="5Rl-oX-hZF"/>
                         <outlet property="splitView" destination="993" id="fju-O0-6u8"/>
                         <outlet property="statusBar" destination="659-iz-w4S" id="IhE-z9-14H"/>
@@ -1513,12 +1433,6 @@ CA
                                 <action selector="viewSourceHomePage:" target="qsb-EY-cZA" id="70r-c1-5hf"/>
                             </connections>
                         </menuItem>
-                        <menuItem title="Open Subscription Home Page in External Browser" alternate="YES" id="gCt-tf-kmv">
-                            <modifierMask key="keyEquivalentModifierMask" option="YES"/>
-                            <connections>
-                                <action selector="viewSourceHomePageInAlternateBrowser:" target="qsb-EY-cZA" id="Tlk-yR-61C"/>
-                            </connections>
-                        </menuItem>
                         <menuItem title="Get Info" id="MMp-XG-ASM">
                             <modifierMask key="keyEquivalentModifierMask"/>
                             <connections>
@@ -1564,49 +1478,6 @@ CA
                 </visualEffectView>
             </objects>
             <point key="canvasLocation" x="-360" y="2250"/>
-        </scene>
-        <!--Tabbed Browser View Controller-->
-        <scene sceneID="OSI-ht-EUK">
-            <objects>
-                <viewController id="Ej7-dL-hvm" customClass="TabbedBrowserViewController" customModule="Vienna" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" id="WPI-9b-TEM">
-                        <rect key="frame" x="0.0" y="0.0" width="653" height="603"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <subviews>
-                            <customView verticalHuggingPriority="300" placeholderIntrinsicWidth="infinite" placeholderIntrinsicHeight="28" translatesAutoresizingMaskIntoConstraints="NO" id="NQ9-WY-Cbm" customClass="MMTabBarView">
-                                <rect key="frame" x="0.0" y="575" width="653" height="28"/>
-                                <connections>
-                                    <outlet property="delegate" destination="Ej7-dL-hvm" id="N7U-Ul-9ts"/>
-                                    <outlet property="partnerView" destination="tnb-vE-K05" id="jY2-p6-YWx"/>
-                                    <outlet property="tabView" destination="tnb-vE-K05" id="vze-g7-tre"/>
-                                </connections>
-                            </customView>
-                            <tabView horizontalCompressionResistancePriority="751" type="noTabsNoBorder" translatesAutoresizingMaskIntoConstraints="NO" id="tnb-vE-K05">
-                                <rect key="frame" x="0.0" y="0.0" width="653" height="575"/>
-                                <font key="font" metaFont="system"/>
-                                <connections>
-                                    <outlet property="delegate" destination="NQ9-WY-Cbm" id="uzD-eS-JMk"/>
-                                </connections>
-                            </tabView>
-                        </subviews>
-                        <constraints>
-                            <constraint firstItem="tnb-vE-K05" firstAttribute="top" secondItem="NQ9-WY-Cbm" secondAttribute="bottom" id="D9r-Eh-NO9"/>
-                            <constraint firstItem="NQ9-WY-Cbm" firstAttribute="top" secondItem="WPI-9b-TEM" secondAttribute="top" id="N8S-uy-S4O"/>
-                            <constraint firstItem="tnb-vE-K05" firstAttribute="leading" secondItem="WPI-9b-TEM" secondAttribute="leading" id="NiK-bN-uiv"/>
-                            <constraint firstAttribute="trailing" secondItem="NQ9-WY-Cbm" secondAttribute="trailing" id="Qn4-O6-CN4"/>
-                            <constraint firstItem="NQ9-WY-Cbm" firstAttribute="leading" secondItem="WPI-9b-TEM" secondAttribute="leading" id="im4-Wa-YbC"/>
-                            <constraint firstAttribute="bottom" secondItem="tnb-vE-K05" secondAttribute="bottom" id="shx-LQ-GFs"/>
-                            <constraint firstAttribute="trailing" secondItem="tnb-vE-K05" secondAttribute="trailing" id="tNZ-Qs-8Ep"/>
-                        </constraints>
-                    </view>
-                    <connections>
-                        <outlet property="tabBar" destination="NQ9-WY-Cbm" id="5Xp-PN-vrk"/>
-                        <outlet property="tabView" destination="tnb-vE-K05" id="2Rj-AU-rjY"/>
-                    </connections>
-                </viewController>
-                <customObject id="hng-4V-cU6" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="174" y="2250"/>
         </scene>
         <!--Preferences-->
         <scene sceneID="TRG-yU-6gM">

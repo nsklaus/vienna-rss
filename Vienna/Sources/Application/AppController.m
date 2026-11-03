@@ -66,10 +66,8 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 @interface AppController () <InfoPanelControllerDelegate, ActivityPanelControllerDelegate, NSMenuItemValidation, NSToolbarItemValidation>
 
 -(void)installScriptsFolderWatcher;
--(void)handleTabChange:(NSNotification *)nc;
 -(void)handleFolderSelection:(NSNotification *)nc;
 -(void)handleCheckFrequencyChange:(NSNotification *)nc;
--(void)handleDidBecomeKeyWindow:(NSNotification *)nc;
 -(void)handleShowAppInStatusBar:(NSNotification *)nc;
 -(void)setAppStatusBarIcon;
 -(void)showAppInStatusBar;
@@ -80,8 +78,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 -(BOOL)installFilename:(NSString *)srcFile toPath:(NSString *)path;
 -(void)runAppleScript:(NSString *)scriptName;
 -(void)sendBlogEvent:(NSString *)externalEditorBundleIdentifier title:(NSString *)title url:(NSString *)url body:(NSString *)body author:(NSString *)author guid:(NSString *)guid;
--(void)updateSearchPlaceholderAndSearchMethod;
--(void)updateCloseCommands;
+-(void)updateSearchPlaceholder;
 -(IBAction)cancelAllRefreshesToolbar:(id)sender;
 
 @property (nonatomic) VNADispatchTimer *refreshTimer;
@@ -95,9 +92,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 @end
 
 @implementation AppController {
-    IBOutlet NSMenuItem *closeTabItem;
-    IBOutlet NSMenuItem *closeAllTabsItem;
-    IBOutlet NSMenuItem *closeWindowItem;
     IBOutlet NSMenuItem *sortByMenu;
     IBOutlet NSMenuItem *columnsMenu;
 
@@ -176,7 +170,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 		}
 		[self.articleController selectFolderAndArticle:previousFolderId guid:previousArticleGuid];
 
-		[self.mainWindow makeFirstResponder:(previousArticleGuid != nil) ? ((NSView<BaseView> *)self.browser.primaryTab.view).mainView : self.foldersTree.mainView];
+		[self.mainWindow makeFirstResponder:(previousArticleGuid != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
 
         // 300s (5m) is the minimum refresh frequency.
         if (prefs.refreshFrequency >= 300) {
@@ -236,8 +230,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
     self.mainWindowController = VNAMainWindowController.sharedWindowController;
 	self.mainWindow = self.mainWindowController.window;
 
-	self.browser = self.mainWindowController.browser;
-
     self.foldersTree = self.mainWindowController.foldersTree;
     self.foldersTree.controller = self;
 
@@ -252,9 +244,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 	[nc addObserver:self selector:@selector(handleCheckFrequencyChange:) name:MA_Notify_CheckFrequencyChange object:nil];
 	[nc addObserver:self selector:@selector(handleEditFolder:) name:MA_Notify_EditFolder object:nil];
 	[nc addObserver:self selector:@selector(handleRefreshStatusChange:) name:MA_Notify_RefreshStatus object:nil];
-	[nc addObserver:self selector:@selector(handleTabChange:) name:MA_Notify_TabChanged object:nil];
-	[nc addObserver:self selector:@selector(handleTabCountChange:) name:MA_Notify_TabCountChanged object:nil];
-	[nc addObserver:self selector:@selector(handleDidBecomeKeyWindow:) name:NSWindowDidBecomeKeyNotification object:nil];
 	[nc addObserver:self selector:@selector(handleShowAppInStatusBar:) name:MA_Notify_ShowAppInStatusBarChanged object:nil];
 	[nc addObserver:self selector:@selector(handleUpdateUnreadCount:) name:MA_Notify_FoldersUpdated object:nil];
 	//Open Reader Notifications
@@ -310,11 +299,8 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 		[self installScriptsFolderWatcher];
 	}
 	
-	// Fix up the Close commands
-	[self updateCloseCommands];
-	
 	// Hook up the key sequence properly now that all NIBs are loaded.
-	self.foldersTree.mainView.nextKeyView = ((NSView<BaseView> *)self.browser.primaryTab.view).mainView;
+	self.foldersTree.mainView.nextKeyView = self.articleController.mainArticleView.mainView;
 
     // Initial call needed to have NWPathMonitor completely set up
     (void)VNANetworkIsReachable();
@@ -448,9 +434,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 	if (didCompleteInitialisation) {
 		// Put back the original app icon
 		[NSApp.dockTile setBadgeLabel:nil];
-		
-		// Save the open tabs
-		[self.browser saveOpenTabs];
 		
 		// Remember the article list column position, sizes, etc.
 		[self.articleController saveTableSettings];
@@ -598,7 +581,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 
     NSArray *builtInSearchMethods = @[
         SearchMethod.allArticlesSearchMethod,
-        SearchMethod.currentWebPageSearchMethod,
         SearchMethod.searchForFoldersMethod
     ];
 
@@ -715,84 +697,23 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)openURLInDefaultBrowser:(NSURL *)url
 {
-	[self openURLsInDefaultBrowser:@[url]];
-    
-}
-
-- (IBAction)newTab:(id)sender
-{
-    (void)[self.browser createNewTab:nil inBackground:NO load:NO];
-}
-
-/* openWebLocation
- * Puts the focus in the address bar of the web browser tab. If one isn't open,
- * we create an empty one.
- */
--(IBAction)openWebLocation:(id)sender
-{
-	id<Tab> activeBrowserTab = self.browser.activeTab;
-
-    [self showMainWindow:self];
-	if (!activeBrowserTab) {
-		(void)[self.browser createNewTab:nil inBackground:NO load:NO];
-    } else {
-        [self.browser.activeTab activateAddressBar];
+	if (url == nil) {
+		NSLog(@"Called openURLInDefaultBrowser: with nil url.");
+		return;
 	}
+	[self openURLsInDefaultBrowser:@[url]];
 }
 
 /* openURLFromString
- * Open a URL in either the internal Vienna browser or an external browser depending on
- * whatever the user has opted for.
+ * Open a URL given as a string in the default system browser.
  */
--(void)openURLFromString:(NSString *)urlString inPreferredBrowser:(BOOL)openInPreferredBrowserFlag
+-(void)openURLFromString:(NSString *)urlString
 {
 	NSURL * theURL = [NSURL URLWithString:urlString];
 	if (theURL == nil) {
 		theURL = cleanedUpUrlFromString(urlString);
 	}
-	[self openURL:theURL inPreferredBrowser:openInPreferredBrowserFlag];
-}
-
-/** openURLs
- * Open an array of URLs in either the internal Vienna browser or an external browser depending on
- * whatever the user has opted for.
- */
--(void)openURLs:(NSArray *)urls inPreferredBrowser:(BOOL)openInPreferredBrowserFlag
-{
-	Preferences * prefs = [Preferences standardPreferences];
-	BOOL openURLInVienna = prefs.openLinksInVienna;
-	if (!openInPreferredBrowserFlag) {
-		openURLInVienna = (!openURLInVienna);
-	}
-	if (openURLInVienna) {
-		BOOL openInBackground = prefs.openLinksInBackground;
-        if ([NSEvent modifierFlags] & NSEventModifierFlagShift) {
-            openInBackground = !openInBackground;
-        }
-
-        for (NSURL * url in urls) {
-			(void)[self.browser createNewTab:url inBackground:openInBackground load:true];
-        }
-        NSView *mainView = ((NSView<BaseView> *)self.browser.primaryTab.view).mainView;
-        if ([mainView.window isEqual:self.mainWindow]) {
-            [self.mainWindow makeFirstResponder:mainView];
-        }
-	} else {
-		[self openURLsInDefaultBrowser:urls];
-	}
-}
-
-/* openURL
- * Open a URL in either the internal Vienna browser or an external browser depending on
- * whatever the user has opted for.
- */
--(void)openURL:(NSURL *)url inPreferredBrowser:(BOOL)openInPreferredBrowserFlag
-{
-	if (url == nil) {
-		NSLog(@"Called openURL:inPreferredBrowser: with nil url.");
-		return;
-	}
-	[self openURLs:@[url] inPreferredBrowser:openInPreferredBrowserFlag];
+	[self openURLInDefaultBrowser:theURL];
 }
 
 /* openVienna
@@ -1214,11 +1135,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(IBAction)printDocument:(id)sender
 {
-    id<Tab> activeBrowserTab = self.browser.activeTab;
-
-    if (activeBrowserTab) {
-        [activeBrowserTab printDocument:sender];
-    }
+    [(id)self.articleController.mainArticleView printDocument:sender];
 }
 
 /* folders
@@ -1248,14 +1165,9 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 
 -(NSString *)currentTextSelection
 {
-    id<Tab> activeBrowserTab = self.browser.activeTab;
-    if (activeBrowserTab) {
-        return activeBrowserTab.selectedText;
-    } else {
-        id target = [NSApp targetForAction:@selector(selectedText)];
-        if (target) {
-            return [target selectedText];
-        }
+    id target = [NSApp targetForAction:@selector(selectedText)];
+    if (target) {
+        return [target selectedText];
     }
     return @"";
 }
@@ -1266,27 +1178,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 -(void)selectFolder:(NSInteger)folderId
 {
 	[self.foldersTree selectFolder:folderId];
-}
-
-/* updateCloseCommands
- * Update the keystrokes assigned to the Close Tab and Close Window
- * commands depending on whether any tabs are opened.
- */
--(void)updateCloseCommands
-{
-	if (self.browser.browserTabCount <= 1 || !self.mainWindow.keyWindow) {
-		closeTabItem.keyEquivalent = @"";
-		closeAllTabsItem.keyEquivalent = @"";
-		closeWindowItem.keyEquivalent = @"w";
-        closeWindowItem.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-	} else {
-		closeTabItem.keyEquivalent = @"w";
-        closeTabItem.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-		closeAllTabsItem.keyEquivalent = @"w";
-        closeAllTabsItem.keyEquivalentModifierMask = NSEventModifierFlagCommand|NSEventModifierFlagOption;
-		closeWindowItem.keyEquivalent = @"W";
-        closeWindowItem.keyEquivalentModifierMask = NSEventModifierFlagCommand;
-	}
 }
 
 /* showAppInStatusBar
@@ -1417,11 +1308,9 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 	
 	// Call through the controller to display the new folder.
 	[self.articleController displayFolder:treeNode.nodeId];
-	[self updateSearchPlaceholderAndSearchMethod];
+	[self updateSearchPlaceholder];
 	
-	// Make sure article viewer is active
-	// and an adequate responder exists
-	[self.browser switchToPrimaryTab];
+	// Make sure an adequate responder exists
 	if ([self.mainWindow.firstResponder isEqualTo:self.mainWindow]) {
 		[self.mainWindow makeFirstResponder:self.foldersTree.mainView];
 	}
@@ -1448,14 +1337,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
             }];
         }
     }
-}
-
-/* handleDidBecomeKeyWindow
- * Called when a window becomes the key window.
- */
--(void)handleDidBecomeKeyWindow:(NSNotification *)nc
-{
-	[self updateCloseCommands];
 }
 
 /* handleShowAppInStatusBar
@@ -1507,33 +1388,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 {
 	NSMenuItem * menuItem = (NSMenuItem *)sender;
 	[Preferences standardPreferences].displayStyle = menuItem.title;
-}
-
-/* handleTabChange
- * Handle a change in the active tab field.
- */
--(void)handleTabChange:(NSNotification *)nc
-{
-	id<Tab> activeBrowserTab = self.browser.activeTab;
-	if (activeBrowserTab == nil) {
-		//we are in the article view
-		if (self.selectedArticle == nil) {
-			[self.mainWindow makeFirstResponder:self.foldersTree.mainView];
-		} else {
-			[self.mainWindow makeFirstResponder:((NSView<BaseView> *)self.browser.primaryTab.view).mainView];
-		}
-	} else {
-		[activeBrowserTab activateWebView];
-	}
-	[self updateSearchPlaceholderAndSearchMethod];
-}
-
-/* handleTabCountChange
- * Handle a change in the number of tabs.
- */
-- (void)handleTabCountChange:(NSNotification *)nc
-{
-	[self updateCloseCommands];	
 }
 
 /* handleRefreshStatusChange
@@ -1621,10 +1475,10 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     [self openURLInDefaultBrowser:[NSURL URLWithString:urlString]];
 }
 
-/* viewArticlePages inPreferredBrowser
- * Display the selected articles in a browser.
+/* viewArticlePages
+ * Display the selected articles in the default browser.
  */
--(void)viewArticlePages:(id)sender inPreferredBrowser:(BOOL)usePreferredBrowser
+-(IBAction)viewArticlePages:(id)sender
 {
 	NSArray * articleArray = self.articleController.markedArticleRange;
 	Article * currentArticle;
@@ -1644,28 +1498,12 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
                 [urls addObject:theURL];
             }
 		}
-		[self openURLs:urls inPreferredBrowser:usePreferredBrowser];
+		[self openURLsInDefaultBrowser:urls];
 
         if ([[Preferences standardPreferences] boolForKey:MAPref_MarkReadOnOpen] && !db.readOnly) {
             [self.articleController markReadByArray:articlesWithLinks readFlag:YES];
         }
 	}
-}
-
-/* viewArticlePages
- * Display the selected articles in the default browser.
- */
--(IBAction)viewArticlePages:(id)sender
-{
-	[self viewArticlePages:sender inPreferredBrowser:YES];
-}
-
-/* viewArticlePagesInAlternateBrowser
- * Display the selected articles in the alternate browser.
- */
--(IBAction)viewArticlePagesInAlternateBrowser:(id)sender
-{
-	[self viewArticlePages:sender inPreferredBrowser:NO];
 }
 
 /* localPerformFindPanelAction
@@ -1687,8 +1525,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 			break;
 			
 		default:
-            [self.browser.activeTab searchFor:self.toolbarSearchField.stringValue
-                                       action:action];
 			break;
 	}
 }
@@ -1729,7 +1565,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 
     // Tab / Shift-Tab: cycle the focus through subscriptions, articles and preview
     BOOL otherModifiers = flags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption);
-    if ((keyChar == NSTabCharacter || keyChar == NSBackTabCharacter) && !otherModifiers && self.browser.activeTab == nil) {
+    if ((keyChar == NSTabCharacter || keyChar == NSBackTabCharacter) && !otherModifiers) {
         NSView *folders = self.foldersTree.mainView;
         NSView *articles = self.articleController.mainArticleView.mainView;
         NSView *previewContainer = nil;
@@ -1824,7 +1660,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	// If the folder already exists, just select it.
 	Folder * folder = [db folderFromFeedURL:urlString];
 	if (folder != nil) {
-		[self.browser switchToPrimaryTab];
 		[self.foldersTree selectFolder:folder.itemId];
 		return;
 	}
@@ -1893,12 +1728,11 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)viewFirstUnread:(id)sender
 {
-	[self.browser switchToPrimaryTab];
 	if (db.countOfUnread > 0) {
-		[self.mainWindow makeFirstResponder:((NSView<BaseView> *)self.browser.primaryTab.view).mainView];
+		[self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
 		[self.articleController displayFirstUnread];
 	} else {
-		[self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? ((NSView<BaseView> *)self.browser.primaryTab.view).mainView : self.foldersTree.mainView];
+		[self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
 	}
 }
 
@@ -1907,12 +1741,11 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)viewNextUnread:(id)sender
 {
-	[self.browser switchToPrimaryTab];
 	if (db.countOfUnread > 0) {
-		[self.mainWindow makeFirstResponder:((NSView<BaseView> *)self.browser.primaryTab.view).mainView];
+		[self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
 		[self.articleController displayNextUnread];
 	} else {
-		[self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? ((NSView<BaseView> *)self.browser.primaryTab.view).mainView : self.foldersTree.mainView];
+		[self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
 	}
 }
 
@@ -2126,19 +1959,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	Article * thisArticle = self.selectedArticle;
 	Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
 	if (thisArticle || folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
-		[self openURLFromString:folder.homePage inPreferredBrowser:YES];
-	}
-}
-
-/* viewSourceHomePageInAlternateBrowser
- * Display the web site associated with this feed, if there is one, in non-preferred browser.
- */
--(IBAction)viewSourceHomePageInAlternateBrowser:(id)sender
-{
-	Article * thisArticle = self.selectedArticle;
-	Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
-	if (thisArticle || folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
-		[self openURLFromString:folder.homePage inPreferredBrowser:NO];
+		[self openURLFromString:folder.homePage];
 	}
 }
 
@@ -2149,90 +1970,12 @@ static NSView *VNAFirstFocusableView(NSView *view)
     [self openURLInDefaultBrowser:[NSURL URLWithString:urlString]];
 }
 
-#pragma mark Tabs
-
-/* articlesTab
- * Go straight back to the articles tab
- */
--(void)viewArticlesTab:(id)sender
-{
-	[self.browser switchToPrimaryTab];
-}
-
-/* closeAllTabs
- * Closes all tab windows.
- */
--(IBAction)closeAllTabs:(id)sender
-{
-    [self.browser closeAllTabs];
-}
-
-/* reopenLastClosedTab
- * Reopens the most recently closed tab (cmd+shift+t).
- */
-- (IBAction)reopenLastClosedTab:(id)sender
-{
-    [self.browser reopenLastClosedTab];
-}
-
-/* closeTab
- * Close the active tab unless it's the primary view.
- */
--(IBAction)closeActiveTab:(id)sender
-{
-	[self.browser closeActiveTab];
-}
-
-/* reloadPage
- * Reload the web page.
- */
--(IBAction)reloadPage:(id)sender
-{
-    [self.browser.activeTab reloadTab];
-}
-
-/* stopReloadingPage
- * Cancel current reloading of a web page.
- */
--(IBAction)stopReloadingPage:(id)sender
-{
-    [self.browser.activeTab stopLoadingTab];
-}
-
 /* updateSearchPlaceholder
- * Update the search placeholder string in the search field depending on the view in
- * the active tab.
+ * Update the search placeholder string in the search field.
  */
--(void)updateSearchPlaceholderAndSearchMethod
+-(void)updateSearchPlaceholder
 {
-	id<Tab> activeBrowserTab = self.browser.activeTab;
-	Preferences * prefs = [Preferences standardPreferences];
-	
-	// START of rather verbose implementation of switching between "Search all articles" and "Search current web page".
-	if (activeBrowserTab) {
-		// If the current view is a browser view and "Search all articles" is the current SearchMethod, switch to "Search current webpage"
-		if ([prefs.searchMethod.displayName isEqualToString:[SearchMethod allArticlesSearchMethod].displayName]) {
-			for (NSMenuItem * menuItem in ((NSSearchFieldCell *)self.toolbarSearchField.cell).searchMenuTemplate.itemArray) {
-				if ([[menuItem.representedObject displayName] isEqualToString:[SearchMethod currentWebPageSearchMethod].displayName]) {
-                    self.toolbarSearchField.placeholderString = [SearchMethod currentWebPageSearchMethod].displayName;
-					[Preferences standardPreferences].searchMethod = menuItem.representedObject;
-				}
-			}
-		}
-	} else {
-		// If the current view is anything else "Search current webpage" is active, switch to "Search all articles".
-		if ([prefs.searchMethod.displayName isEqualToString:[SearchMethod currentWebPageSearchMethod].displayName]) {
-			for (NSMenuItem * menuItem in ((NSSearchFieldCell *)self.toolbarSearchField.cell).searchMenuTemplate.itemArray) {
-				if ([[menuItem.representedObject displayName] isEqualToString:[SearchMethod allArticlesSearchMethod].displayName]) {
-                    self.toolbarSearchField.placeholderString = [SearchMethod allArticlesSearchMethod].displayName;
-					[Preferences standardPreferences].searchMethod = menuItem.representedObject;
-				}
-			}
-		} else {
-            self.toolbarSearchField.placeholderString = prefs.searchMethod.displayName;
-		}
-	// END of switching between "Search all articles" and "Search current web page".
-	}
+	self.toolbarSearchField.placeholderString = [Preferences standardPreferences].searchMethod.displayName;
 }
 
 #pragma mark Searching
@@ -2318,21 +2061,9 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(void)performWebSearch:(SearchMethod *)searchMethod
 {
-	(void)[self.browser createNewTab:[searchMethod queryURLforSearchString:searchString] inBackground:NO load:true];
+	[self openURLInDefaultBrowser:[searchMethod queryURLforSearchString:searchString]];
 }
 
-/* performWebPageSearch
- * Performs a search for searchString within the currently displayed web page in our bult-in browser.
- */
--(void)performWebPageSearch
-{
-	id<Tab> activeBrowserTab = self.browser.activeTab;
-	if (activeBrowserTab) {
-        [activeBrowserTab searchFor:self.searchString
-                             action:NSFindPanelActionSetFindString];
-	}
-}	
-	
 /* searchArticlesWithString
  * Do the actual article search. The database is called to set the search string
  * and then we make sure the search folder is selected so that the subsequent
@@ -2347,7 +2078,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
         } else {
 			[self.articleController reloadArrayOfArticles];
         }
-        [self.browser switchToPrimaryTab];
 	}
 }
 
@@ -2479,17 +2209,10 @@ static NSView *VNAFirstFocusableView(NSView *view)
         }];
     }
 	
-	// If the active tab is a web view, blog the URL
-    id<Tab> activeBrowserTab = self.browser.activeTab;
-    if (activeBrowserTab) {
-        //is browser tab
-        [self sendBlogEvent:externalEditorBundleIdentifier title:activeBrowserTab.title url:activeBrowserTab.tabUrl.absoluteString body:self.currentTextSelection author:@"" guid:@""];
-    } else {
-		// Get the currently selected articles from the ArticleView and iterate over them.
-        for (Article * currentArticle in self.articleController.markedArticleRange) {
-			[self sendBlogEvent:externalEditorBundleIdentifier title:currentArticle.title url:currentArticle.link body:self.currentTextSelection author:currentArticle.author guid:currentArticle.guid];
-        }
-	}
+	// Get the currently selected articles from the ArticleView and iterate over them.
+    for (Article * currentArticle in self.articleController.markedArticleRange) {
+		[self sendBlogEvent:externalEditorBundleIdentifier title:currentArticle.title url:currentArticle.link body:self.currentTextSelection author:currentArticle.author guid:currentArticle.guid];
+    }
 }
 
 /* sendBlogEvent
@@ -2544,7 +2267,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 -(BOOL)validateCommonToolbarAndMenuItems:(SEL)theAction validateFlag:(BOOL *)validateFlag
 {
 	BOOL isMainWindowVisible = self.mainWindow.visible;
-	BOOL isAnyArticleView = self.browser.activeTab == nil;
 	
 	*validateFlag = NO;
     
@@ -2562,7 +2284,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		return YES;
 	}
 	if (theAction == @selector(skipFolder:)) {
-		*validateFlag = !db.readOnly && isAnyArticleView && isMainWindowVisible && db.countOfUnread > 0;
+		*validateFlag = !db.readOnly && isMainWindowVisible && db.countOfUnread > 0;
 		return YES;
 	}
 	if (theAction == @selector(getInfo:)) {
@@ -2574,10 +2296,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		VNAFolderType folderType = folder.type;
 		*validateFlag = (folderType == VNAFolderTypeRSS || folderType == VNAFolderTypeOpenReader) && isMainWindowVisible;
-		return YES;
-	}
-	if (theAction == @selector(viewArticlesTab:)) {
-		*validateFlag = !isAnyArticleView;
 		return YES;
 	}
 	if (theAction == @selector(viewNextUnread:)) {
@@ -2621,8 +2339,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 {
 	SEL	theAction = menuItem.action;
 	BOOL isMainWindowVisible = self.mainWindow.visible;
-	BOOL isAnyArticleView = self.browser.activeTab == nil;
-	BOOL isArticleView = self.browser.activeTab == nil;
 	BOOL flag;
 	
 	if ([self validateCommonToolbarAndMenuItems:theAction validateFlag:&flag]) {
@@ -2632,23 +2348,19 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		if (!isMainWindowVisible) {
 			return NO;
 		}
-		if (isAnyArticleView) {
-			return self.selectedArticle != nil;
-		} else {
-			return !self.browser.activeTab.isLoading;
-		}
+		return self.selectedArticle != nil;
 	} else if (theAction == @selector(newGroupFolder:)) {
 		return !db.readOnly && isMainWindowVisible;
 	} else if (theAction == @selector(makeTextStandardSize:)) {
-        return self.browser.activeTab != nil;
+        return NO;
 	} else if (theAction == @selector(makeTextLarger:)) {
-        return self.browser.activeTab != nil;
+        return NO;
 	} else if (theAction == @selector(makeTextSmaller:)) {
-        return self.browser.activeTab != nil;
+        return NO;
 	} else if (theAction == @selector(doSelectStyle:)) {
 		NSString * styleName = menuItem.title;
 		menuItem.state = [styleName isEqualToString:[Preferences standardPreferences].displayStyle] ? NSControlStateValueOn : NSControlStateValueOff;
-		return isMainWindowVisible && isAnyArticleView;
+		return isMainWindowVisible;
 	} else if (theAction == @selector(unsubscribeFeed:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		if (folder) {
@@ -2689,50 +2401,12 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		Article * thisArticle = self.selectedArticle;
 		Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
 		return folder && (thisArticle || folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && (folder.homePage && !folder.homePage.vna_isBlank && isMainWindowVisible);
-    } else if (theAction == @selector(viewSourceHomePageInAlternateBrowser:)) {
-        if (Preferences.standardPreferences.openLinksInVienna) {
-            NSString *defaultWebBrowserName = getDefaultBrowser();
-            if (defaultWebBrowserName) {
-                menuItem.title = [NSString stringWithFormat:NSLocalizedString(@"Open Subscription Home Page in %@",
-                                                                              @"Title of a menu item. The variable is the web browser name."),
-                                                            defaultWebBrowserName];
-            } else {
-                menuItem.title = NSLocalizedString(@"Open Subscription Home Page in External Browser",
-                                                   @"Title of a menu item");
-            }
-        } else {
-            menuItem.title = NSLocalizedString(@"Open Subscription Home Page in Vienna",
-                                               @"Title of a menu item");
-        }
-        Article *selectedArticle = self.selectedArticle;
-        Folder *currentFolder = (selectedArticle) ? [db folderFromID:selectedArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
-        return currentFolder && (selectedArticle || currentFolder.type == VNAFolderTypeRSS || currentFolder.type == VNAFolderTypeOpenReader) && (currentFolder.homePage && !currentFolder.homePage.vna_isBlank && isMainWindowVisible);
 	} else if (theAction == @selector(viewArticlePages:)) {
 		Article * thisArticle = self.selectedArticle;
 		if (thisArticle != nil) {
 			return (thisArticle.link && !thisArticle.link.vna_isBlank && isMainWindowVisible);
 		}
 		return NO;
-    } else if (theAction == @selector(viewArticlePagesInAlternateBrowser:)) {
-        if (Preferences.standardPreferences.openLinksInVienna) {
-            NSString *defaultWebBrowserName = getDefaultBrowser();
-            if (defaultWebBrowserName) {
-                menuItem.title = [NSString stringWithFormat:NSLocalizedString(@"Open Article Page in %@",
-                                                                              @"Title of a menu item. The variable is the web browser name."),
-                                                            defaultWebBrowserName];
-            } else {
-                menuItem.title = NSLocalizedString(@"Open Article Page in External Browser",
-                                                   @"Title of a menu item");
-            }
-        } else {
-            menuItem.title = NSLocalizedString(@"Open Article Page in Vienna",
-                                               @"Title of a menu item");
-        }
-        Article *selectedArticle = self.selectedArticle;
-        if (selectedArticle) {
-            return (selectedArticle.link && !selectedArticle.link.vna_isBlank && isMainWindowVisible);
-        }
-        return NO;
 	} else if (theAction == @selector(exportSubscriptions:)) {
 		return isMainWindowVisible;
 	} else if (theAction == @selector(reindexDatabase:)) {
@@ -2740,16 +2414,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	} else if (theAction == @selector(editFolder:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		return folder && (folder.type == VNAFolderTypeSmart || folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(closeActiveTab:)) {
-		return isMainWindowVisible && !isArticleView;
-	} else if (theAction == @selector(closeAllTabs:)) {
-		return isMainWindowVisible && self.browser.browserTabCount > 1;
-	} else if (theAction == @selector(reopenLastClosedTab:)) {
-		return isMainWindowVisible && self.browser.hasClosedTabs;
-	} else if (theAction == @selector(reloadPage:)) {
-		return !isAnyArticleView;
-	} else if (theAction == @selector(stopReloadingPage:)) {
-		return self.browser.activeTab.isLoading;
 	} else if (theAction == @selector(keepFoldersArranged:)) {
 		Preferences * prefs = [Preferences standardPreferences];
 		menuItem.state = (prefs.self.foldersTreeSortMethod == menuItem.tag) ? NSControlStateValueOn : NSControlStateValueOff;
@@ -2778,7 +2442,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 // This delegate method is called when the user clicks on the validate button
 // on the info panel.
 - (void)infoPanelControllerWillOpenURL:(nonnull NSURL *)url {
-    [self openURL:url inPreferredBrowser:YES];
+    [self openURLInDefaultBrowser:url];
 }
 
 #pragma mark Activity panel

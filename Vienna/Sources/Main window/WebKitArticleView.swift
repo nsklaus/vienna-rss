@@ -53,6 +53,7 @@ class WebKitArticleView: CustomWKWebView, ArticleContentView, WKNavigationDelega
         }
         allowsBackForwardNavigationGestures = false
         contextMenuProvider = self
+        navigationDelegate = self
     }
 
     @objc
@@ -119,6 +120,27 @@ class WebKitArticleView: CustomWKWebView, ArticleContentView, WKNavigationDelega
         }
     }
 
+    // MARK: WKNavigationDelegate
+
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+        switch navigationAction.navigationType {
+        case .linkActivated:
+            // prevent navigation to links opened through click
+            decisionHandler(.cancel)
+            if let url = navigationAction.request.url {
+                NSApp.appController.openURL(inDefaultBrowser: url)
+            }
+        case .backForward:
+            decisionHandler(.cancel)
+        default:
+            decisionHandler(.allow)
+        }
+    }
+
     // MARK: CustomWKUIDelegate
 
     func contextMenuItemsFor(purpose: WKWebViewContextMenuContext, existingMenuItems: [NSMenuItem]) -> [NSMenuItem] {
@@ -149,11 +171,7 @@ class WebKitArticleView: CustomWKWebView, ArticleContentView, WKNavigationDelega
             return
         }
         switch menuItem.identifier {
-        case NSUserInterfaceItemIdentifier.WKMenuItemOpenLinkInBackground:
-            NSApp.appController.browser.createNewTab(url, inBackground: true, load: true)
-        case NSUserInterfaceItemIdentifier.WKMenuItemOpenLinkInNewWindow, NSUserInterfaceItemIdentifier.WKMenuItemOpenImageInNewWindow, NSUserInterfaceItemIdentifier.WKMenuItemOpenMediaInNewWindow:
-            NSApp.appController.browser.createNewTab(url, inBackground: false, load: true)
-        case NSUserInterfaceItemIdentifier.WKMenuItemOpenLinkInSystemBrowser:
+        case NSUserInterfaceItemIdentifier.WKMenuItemOpenLinkInSystemBrowser, NSUserInterfaceItemIdentifier.WKMenuItemOpenLinkInNewWindow, NSUserInterfaceItemIdentifier.WKMenuItemOpenImageInNewWindow, NSUserInterfaceItemIdentifier.WKMenuItemOpenMediaInNewWindow:
             NSApp.appController.openURL(inDefaultBrowser: url)
         case NSUserInterfaceItemIdentifier.WKMenuItemDownloadImage, NSUserInterfaceItemIdentifier.WKMenuItemDownloadMedia, NSUserInterfaceItemIdentifier.WKMenuItemDownloadLinkedFile:
             DownloadManager.shared.downloadFile(fromURL: url.absoluteString)

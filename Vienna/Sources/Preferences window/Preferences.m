@@ -63,7 +63,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     BOOL refreshOnStartup;
     BOOL alwaysAcceptBetas;
     BOOL enableMinimumFontSize;
-    BOOL openLinksInVienna;
     BOOL openLinksInBackground;
     BOOL hasPrefs;
     BOOL showFolderImages;
@@ -128,7 +127,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 		newArticlesNotification = [self integerForKey:MAPref_NewArticlesNotification];
 		enableMinimumFontSize = [self boolForKey:MAPref_UseMinimumFontSize];
 		autoExpireDuration = [self integerForKey:MAPref_AutoExpireDuration];
-		openLinksInVienna = [self boolForKey:MAPref_OpenLinksInVienna];
 		openLinksInBackground = [self boolForKey:MAPref_OpenLinksInBackground];
 		displayStyle = [userPrefs stringForKey:MAPref_ActiveStyleName];
 		textSizeMultiplier = [userPrefs doubleForKey:MAPref_ActiveTextSizeMultiplier];
@@ -225,7 +223,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	defaultValues[MAPref_AutoSortFoldersTree] = [NSNumber numberWithInt:VNAFolderSortManual];
 	defaultValues[MAPref_ShowFolderImages] = boolYes;
 	defaultValues[MAPref_UseJavaScript] = boolYes;
-	defaultValues[MAPref_OpenLinksInVienna] = boolYes;
 	defaultValues[MAPref_OpenLinksInBackground] = boolYes;
 	defaultValues[MAPref_ShowAppInStatusBar] = boolNo;
 	defaultValues[MAPref_ShowStatusBar] = boolYes;
@@ -737,28 +734,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	if (filterMode != newMode) {
 		filterMode = newMode;
 		[self setInteger:filterMode forKey:MAPref_FilterMode];
-	}
-}
-
-/* openLinksInVienna
- * Returns whether or not URL links clicked in Vienna should be opened in Vienna's own browser or
- * in an the default external Browser (Safari or FireFox, etc).
- */
--(BOOL)openLinksInVienna
-{
-	return openLinksInVienna;
-}
-
-/* setOpenLinksInVienna
- * Changes whether or not links clicked in Vienna are opened in Vienna or the default system
- * browser, then sends a notification that the preferences have changed.
- */
--(void)setOpenLinksInVienna:(BOOL)flag
-{
-	if (openLinksInVienna != flag) {
-		openLinksInVienna = flag;
-		[self setBool:flag forKey:MAPref_OpenLinksInVienna];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
 	}
 }
 

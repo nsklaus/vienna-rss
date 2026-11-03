@@ -46,7 +46,6 @@
 -(id)handleNewSubscription:(NSScriptCommand *)cmd;
 
 // New tab
--(id)handleNewTab:(NSScriptCommand *)cmd;
 
 // Compact database
 -(id)handleCompactDatabase:(NSScriptCommand *)cmd;
@@ -63,9 +62,6 @@
 @property (nonatomic, getter=isRefreshing, readonly) BOOL refreshing;
 @property (nonatomic, readonly) NSInteger totalUnreadCount;
 @property (readonly, nonatomic) NSString *currentTextSelection;
-@property (readonly, nonatomic) NSString *documentHTMLSource;
-@property (readonly, nonatomic) NSString *documentTabURL;
-@property (readonly, nonatomic) NSString *documentTabTitle;
 
 // Change folder selection
 @property (nonatomic) Folder *currentFolder;
@@ -79,7 +75,6 @@
 @property (readonly, nonatomic) BOOL readingPaneOnRight;
 @property (nonatomic) BOOL refreshOnStartup;
 @property (nonatomic) BOOL checkForNewOnStartup;
-@property (nonatomic) BOOL openLinksInVienna;
 @property (nonatomic) BOOL openLinksInBackground;
 @property (nonatomic) NSInteger minimumFontSize;
 @property (nonatomic) BOOL enableMinimumFontSize;

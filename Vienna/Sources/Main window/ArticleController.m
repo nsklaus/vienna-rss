@@ -202,18 +202,18 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 	}
     [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ArticleViewChange object:nil];
 
+    // Show the view of the current layout in the main window.
+    [self.containerView.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
+    self.view.frame = self.containerView.bounds;
+    self.view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [self.containerView addSubview:self.view];
+
     self.foldersTree.mainView.nextKeyView = self.mainArticleView.mainView;
     if (self.selectedArticle == nil) {
         [self.view.window makeFirstResponder:self.foldersTree.mainView];
     } else {
         [self.view.window makeFirstResponder:self.mainArticleView];
     }
-
-    // TODO: Refactor
-    NSTabViewItem *primaryTab = [[NSTabViewItem alloc] initWithIdentifier:@"Articles"];
-    primaryTab.label = NSLocalizedString(@"Articles", nil);
-    primaryTab.viewController = self;
-    APPCONTROLLER.browser.primaryTab = primaryTab;
 }
 
 /* currentFolderId

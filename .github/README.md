@@ -29,6 +29,8 @@ Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
 - **No Share plugins** — Mastodon, Buffer, Evernote, Facebook, Hootsuite, Instapaper, Pinboard,
   Wallabag and X are gone.
 - **No full HTML mode** — the preview always shows the feed's content, never the article's web page.
+- **No internal browser** — no tabs, no address bar: the preview is a plain web view, and every link
+  opens in the default browser.
 
 ## Building
 

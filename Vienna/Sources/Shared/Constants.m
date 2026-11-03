@@ -51,8 +51,6 @@ NSNotificationName const MA_Notify_ShowAppInStatusBarChanged = @"MA_Notify_ShowA
 NSNotificationName const MA_Notify_ShowFolderImages = @"MA_Notify_ShowFolderImages";
 NSNotificationName const MA_Notify_StyleChange = @"MA_Notify_StyleChange";
 NSNotificationName const MA_Notify_SyncOpenReaderChange = @"MA_Notify_SyncOpenReaderChange";
-NSNotificationName const MA_Notify_TabChanged = @"MA_Notify_TabChanged";
-NSNotificationName const MA_Notify_TabCountChanged = @"MA_Notify_TabCountChanged";
 NSNotificationName const MA_Notify_UseJavaScriptChange = @"MA_Notify_UseJavaScriptChange";
 
 NSString * const MAPref_ArticleListFont = @"ArticleListFont";
@@ -72,7 +70,6 @@ NSString * const MAPref_ActiveTextSizeMultiplier = @"TextSizeMultiplier";
 NSString * const MAPref_FolderStates = @"FolderStates";
 NSString * const MAPref_BacktrackQueueSize = @"BacktrackQueueSize";
 NSString * const MAPref_MarkReadInterval = @"MarkReadInterval";
-NSString * const MAPref_OpenLinksInVienna = @"OpenLinksInVienna";
 NSString * const MAPref_OpenLinksInBackground = @"OpenLinksInBackground";
 NSString * const MAPref_MinimumFontSize = @"MinimumFontSize";
 NSString * const MAPref_UseMinimumFontSize = @"UseMinimumFontSize";

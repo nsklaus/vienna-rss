@@ -57,19 +57,6 @@ static NSString * const VNACodingKeyQueryString = @"searchQueryString";
     return method;
 }
 
-+ (SearchMethod *)currentWebPageSearchMethod
-{
-    static SearchMethod *method;
-    if (!method) {
-        method = [SearchMethod new];
-        method.displayName = NSLocalizedString(@"Search current web page",
-                                               @"Placeholder title of a search "
-                                                "field");
-        method.handler = @selector(performWebPageSearch);
-    }
-    return method;
-}
-
 + (SearchMethod *)searchForFoldersMethod
 {
     static SearchMethod *method;

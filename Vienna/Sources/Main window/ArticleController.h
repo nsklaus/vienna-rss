@@ -40,6 +40,7 @@
 @interface ArticleController : NSViewController <NSMenuItemValidation,
                                                  NSToolbarItemValidation>
 
+@property (nonatomic) NSView *containerView;
 @property (nonatomic) FoldersTree * foldersTree;
 @property (nonatomic) ArticleListView *articleListView;
 @property (nonatomic) UnifiedDisplayView *unifiedListView;

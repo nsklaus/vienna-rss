@@ -46,7 +46,6 @@
     IBOutlet NSPopUpButton *expireDuration;
     IBOutlet NSButton *checkOnStartUp;
     IBOutlet NSButton *openLinksInBackground;
-    IBOutlet NSButton *openLinksInExternalBrowser;
     IBOutlet NSButton *showAppInMenuBar;
     IBOutlet NSPopUpButton *downloadFolder;
     IBOutlet NSButtonCell *newArticlesNotificationBounceButton;
@@ -131,7 +130,6 @@
     openLinksInBackground.state = prefs.openLinksInBackground ? NSControlStateValueOn : NSControlStateValueOff;
     
     // Set whether links are opened in the external browser
-    openLinksInExternalBrowser.state = prefs.openLinksInVienna ? NSControlStateValueOff : NSControlStateValueOn;
     
     // Set mark read behaviour
     markReadAfterNext.state = prefs.markReadInterval == 0 ? NSControlStateValueOn : NSControlStateValueOff;
@@ -267,15 +265,6 @@
 -(IBAction)changeMarkUpdatedAsNew:(id)sender
 {
     [Preferences standardPreferences].markUpdatedAsNew = [sender state] == NSControlStateValueOn;
-}
-
-/* changeOpenLinksInExternalBrowser
- * Sets whether Vienna opens new links in the browser view or in
- * the user's current default browser application.
- */
--(IBAction)changeOpenLinksInExternalBrowser:(id)sender
-{
-    [Preferences standardPreferences].openLinksInVienna = [sender state] == NSControlStateValueOff;
 }
 
 /* changeDownloadFolder

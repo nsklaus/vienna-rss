@@ -33,7 +33,6 @@ final class MainWindowController: NSWindowController {
     @IBOutlet private var styleToolbarItemMenu: NSMenu!
 
     @objc private(set) var foldersTree: FoldersTree?
-    @objc private(set) var browser: (any Browser & NSViewController)?
     @objc weak var articleController: ArticleController?
 
     // MARK: Initialization
@@ -50,13 +49,10 @@ final class MainWindowController: NSWindowController {
 
         if let mainWindowViewController = contentViewController as? MainWindowViewController {
             foldersTree = mainWindowViewController.foldersTree
-            browser = mainWindowViewController.browser
             articleController = mainWindowViewController.articleController
             statusBar = mainWindowViewController.statusBar
             statusLabel = mainWindowViewController.statusLabel
         }
-
-        (self.browser as? any RSSSource)?.rssSubscriber = self
 
         statusBarState(disclosed: Preferences.standard.showStatusBar, animate: false)
     }
@@ -164,39 +160,28 @@ final class MainWindowController: NSWindowController {
     // MARK: Sharing services
 
     private var hasShareableItems: Bool {
-        if let activeTab = browser?.activeTab {
-            return activeTab.tabUrl != nil
-        } else {
-            return articleController?.selectedArticle != nil
-        }
+        return articleController?.selectedArticle != nil
     }
 
     var shareableItemsSubject = String()
 
     private var shareableItems: [any NSPasteboardWriting] {
         var items = [any NSPasteboardWriting]()
-        if let activeTab = browser?.activeTab, let url = activeTab.tabUrl {
-            items.append(url as NSURL)
-            let title = activeTab.title ?? NSLocalizedString("URL", comment: "URL")
-            items.append(title as NSString)
-            shareableItemsSubject = title
-        } else {
-            if let pboardItems = articleController?.itemsForMarkedRange as? [NSPasteboardItem]
-            {
-                for pboardItem in pboardItems {
-                    if let urlString = pboardItem.string(forType: .URL), let url = URL(string: urlString)
-                    {
-                        items.append(url as NSURL)
-                    }
-                    if let text = pboardItem.string(forType: .string) {
-                        items.append(text as NSString)
-                    }
+        if let pboardItems = articleController?.itemsForMarkedRange as? [NSPasteboardItem]
+        {
+            for pboardItem in pboardItems {
+                if let urlString = pboardItem.string(forType: .URL), let url = URL(string: urlString)
+                {
+                    items.append(url as NSURL)
                 }
-                if pboardItems.count == 1 {
-                    shareableItemsSubject = pboardItems[0].string(forType: .urlName) ?? ""
-                } else {
-                    shareableItemsSubject = String(format: NSLocalizedString("%u articles", comment: ""), pboardItems.count)
+                if let text = pboardItem.string(forType: .string) {
+                    items.append(text as NSString)
                 }
+            }
+            if pboardItems.count == 1 {
+                shareableItemsSubject = pboardItems[0].string(forType: .urlName) ?? ""
+            } else {
+                shareableItemsSubject = String(format: NSLocalizedString("%u articles", comment: ""), pboardItems.count)
             }
         }
         return items
@@ -278,8 +263,7 @@ final class MainWindowController: NSWindowController {
     // MARK: Responder chain
 
     override func supplementalTarget(forAction action: Selector, sender: Any?) -> Any? {
-        if let browser, let articleController,
-            browser.activeTab == nil && articleController.responds(to: action)
+        if let articleController, articleController.responds(to: action)
         {
             return articleController
         }
@@ -735,22 +719,6 @@ extension MainWindowController: NSSharingServicePickerDelegate {
         return self
     }
 
-}
-
-// MARK: - Rss subscriber
-
-extension MainWindowController: RSSSubscriber {
-
-    func isInterestedIn(_ url: URL) -> Bool {
-        // TODO: check whether we already subscribed to feed
-        return true
-    }
-
-    func subscribeToRSS(_ urls: [URL]) {
-        // TODO : if there are multiple feeds, we should put up an UI inviting the user to pick one, as also mentioned in SubscriptionModel.m verifiedFeedURLFromURL method
-        // TODO : allow user to select a folder instead of assuming current location (see #1163)
-        NSApp.appController.createSubscriptionInCurrentLocation(for: urls[0])
-    }
 }
 
 // MARK: - UserDefaults

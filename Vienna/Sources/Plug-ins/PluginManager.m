@@ -298,14 +298,8 @@ static NSString * const VNAPluginsDirectoryName = @"Plugins";
  */
 -(BOOL)validateToolbarItem:(NSToolbarItem *)toolbarItem
 {
-    id<Tab> activeBrowserTab = APPCONTROLLER.browser.activeTab;
-
-    if (activeBrowserTab) {
-        return ((activeBrowserTab.tabUrl != nil) && NSApp.active);
-    } else {
-        Article * thisArticle = APPCONTROLLER.selectedArticle;
-        return (thisArticle != nil && NSApp.active);
-    }
+    Article * thisArticle = APPCONTROLLER.selectedArticle;
+    return (thisArticle != nil && NSApp.active);
 }
 
 /* validateMenuItem
@@ -313,14 +307,8 @@ static NSString * const VNAPluginsDirectoryName = @"Plugins";
  */
 -(BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
-    id<Tab> activeBrowserTab = APPCONTROLLER.browser.activeTab;
-
-    if (activeBrowserTab) {
-        return ((activeBrowserTab.tabUrl != nil) && NSApp.active);
-    } else {
-        Article * thisArticle = APPCONTROLLER.selectedArticle;
-        return (thisArticle != nil && NSApp.active);
-    }
+    Article * thisArticle = APPCONTROLLER.selectedArticle;
+    return (thisArticle != nil && NSApp.active);
 }
 
 /* pluginInvocator
@@ -343,24 +331,16 @@ static NSString * const VNAPluginsDirectoryName = @"Plugins";
 		if ([plugin isKindOfClass:[VNALinkPlugin class]]) {
 			VNALinkPlugin *linkPlugin = (VNALinkPlugin *)plugin;
 			NSMutableString *urlString = [linkPlugin.queryString mutableCopy];
-            id<Tab> activeBrowserTab = APPCONTROLLER.browser.activeTab;
 
-			// ...and do the following in case the user is currently looking at a website.
-			if (activeBrowserTab) {
-				[urlString vna_replaceString:@"$ArticleTitle$" withString:activeBrowserTab.title];
-				[urlString vna_replaceString:@"$ArticleLink$" withString:[NSString vna_stringByCleaningURLString:activeBrowserTab.tabUrl.absoluteString]];
-			// In case the user is currently looking at an article:
-			} else {
-				// We can only work on one article, so ignore selection range.
-				Article * currentMessage = APPCONTROLLER.selectedArticle;
-				[urlString vna_replaceString:@"$ArticleTitle$" withString: currentMessage.title];
-                [urlString vna_replaceString:@"$ArticleLink$" withString:[NSString vna_stringByCleaningURLString:currentMessage.link]];
-			}
+			// We can only work on one article, so ignore selection range.
+			Article * currentMessage = APPCONTROLLER.selectedArticle;
+			[urlString vna_replaceString:@"$ArticleTitle$" withString: currentMessage.title];
+			[urlString vna_replaceString:@"$ArticleLink$" withString:[NSString vna_stringByCleaningURLString:currentMessage.link]];
 						
 			if (urlString != nil) {
 				NSURL * urlToLoad = cleanedUpUrlFromString(urlString);				
 				if (urlToLoad != nil) {
-					(void)[APPCONTROLLER.browser createNewTab:urlToLoad inBackground:NO load:true];
+					[APPCONTROLLER openURLInDefaultBrowser:urlToLoad];
 				}
 			} else {
 				// TODO: Implement real error-handling. Don't know how to go about it, yet.

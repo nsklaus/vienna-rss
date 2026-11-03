@@ -24,8 +24,8 @@ final class MainWindowViewController: NSViewController {
 
     @IBOutlet private var splitView: NSSplitView!
     private(set) var foldersTree: FoldersTree?
-    private(set) var browser: (any Browser & NSViewController)?
     private(set) var articleController = ArticleController()
+    @IBOutlet private var articleContainerView: NSView!
     @IBOutlet private(set) var articleListView: ArticleListView!
     @IBOutlet private(set) var unifiedDisplayView: UnifiedDisplayView!
     @IBOutlet private(set) var statusBar: DisclosureView!
@@ -38,6 +38,7 @@ final class MainWindowViewController: NSViewController {
         // cf. https://stackoverflow.com/q/16587058
         splitView.autosaveName = "VNASplitView"
 
+        articleController.containerView = articleContainerView
         articleController.articleListView = articleListView
         articleController.unifiedListView = unifiedDisplayView
         articleListView.appController = NSApp.appController
@@ -60,8 +61,6 @@ final class MainWindowViewController: NSViewController {
         let destinationController = segue.destinationController
         if let foldersTree = destinationController as? FoldersTree {
             self.foldersTree = foldersTree
-        } else if let browser = destinationController as? TabbedBrowserViewController {
-            self.browser = browser
         }
     }
 

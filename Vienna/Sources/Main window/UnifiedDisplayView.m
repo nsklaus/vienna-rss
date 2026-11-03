@@ -126,21 +126,9 @@ static void *VNAUnifiedDisplayViewObserverContext = &VNAUnifiedDisplayViewObserv
 	[articleListMenu addItemWithTitle:NSLocalizedString(@"Open Subscription Home Page", @"Title of a menu item")
 							   action:@selector(viewSourceHomePage:)
 						keyEquivalent:@""];
-	NSMenuItem *openFeedInBrowser = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open Subscription Home Page in External Browser", @"Title of a menu item")
-															   action:@selector(viewSourceHomePageInAlternateBrowser:)
-														keyEquivalent:@""];
-    openFeedInBrowser.keyEquivalentModifierMask = NSEventModifierFlagOption;
-	openFeedInBrowser.alternate = YES;
-	[articleListMenu addItem:openFeedInBrowser];
 	[articleListMenu addItemWithTitle:NSLocalizedString(@"Open Article Page", @"Title of a menu item")
 							   action:@selector(viewArticlePages:)
 						keyEquivalent:@""];
-	NSMenuItem *openItemInBrowser = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open Article Page in External Browser", @"Title of a menu item")
-															   action:@selector(viewArticlePagesInAlternateBrowser:)
-														keyEquivalent:@""];
-    openItemInBrowser.keyEquivalentModifierMask = NSEventModifierFlagOption;
-	openItemInBrowser.alternate = YES;
-	[articleListMenu addItem:openItemInBrowser];
 
 	articleListMenu.delegate = self;
 	articleList.menu = articleListMenu;

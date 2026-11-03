@@ -647,7 +647,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 	if (node.folder.type == VNAFolderTypeRSS || node.folder.type == VNAFolderTypeOpenReader) {
 		NSString * urlString = node.folder.homePage;
         if (urlString && !urlString.vna_isBlank) {
-			[APPCONTROLLER openURLFromString:urlString inPreferredBrowser:YES];
+			[APPCONTROLLER openURLFromString:urlString];
         }
 	} else if (node.folder.type == VNAFolderTypeSmart) {
 		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_EditFolder object:node];
@@ -805,15 +805,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         cellView.textField.editable = YES;
 		[self.outlineView editColumn:columnIndex row:rowIndex withEvent:nil select:YES];
 	}
-}
-
-/* folderViewWillBecomeFirstResponder
- * When outline view becomes first responder, bring the article view to the front,
- * and prevent immediate folder renaming.
- */
--(void)folderViewWillBecomeFirstResponder
-{
-	[self.controller.browser switchToPrimaryTab];
 }
 
 // This is the common pasteboard code for a TreeNode item

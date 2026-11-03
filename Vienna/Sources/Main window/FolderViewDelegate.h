@@ -25,7 +25,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (BOOL)copyTableSelection:(NSArray *)items toPasteboard:(NSPasteboard *)pboard;
 - (BOOL)canDeleteFolderAtRow:(NSInteger)row;
-- (void)folderViewWillBecomeFirstResponder;
 
 @end
 

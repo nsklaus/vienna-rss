@@ -42,10 +42,10 @@ class CustomWKWebView: WKWebView {
         }
     }
 
-    var canScrollDown: Bool {
+    @objc var canScrollDown: Bool {
         evaluateScrollPossibilities().scrollDownPossible
     }
-    var canScrollUp: Bool {
+    @objc var canScrollUp: Bool {
         evaluateScrollPossibilities().scrollUpPossible
     }
     @objc var selectedText: String {

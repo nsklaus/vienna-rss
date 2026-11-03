@@ -35,7 +35,6 @@
 }
 
 @property (nonatomic) PluginManager *pluginManager;
-@property (nonatomic, weak) id<Browser> browser;
 @property (weak, nonatomic) FoldersTree *foldersTree;
 @property (readonly, nonatomic) NSMenu *searchFieldMenu;
 
@@ -47,7 +46,6 @@
 -(IBAction)markAllSubscriptionsRead:(id)sender;
 -(IBAction)renameFolder:(id)sender;
 -(IBAction)viewFirstUnread:(id)sender;
--(IBAction)viewArticlesTab:(id)sender;
 -(IBAction)viewNextUnread:(id)sender;
 -(IBAction)printDocument:(id)sender;
 -(IBAction)newSmartFolder:(id)sender;
@@ -56,12 +54,10 @@
 -(IBAction)editFolder:(id)sender;
 -(IBAction)openHomePage:(id)sender;
 -(IBAction)viewArticlePages:(id)sender;
--(IBAction)viewArticlePagesInAlternateBrowser:(id)sender;
 -(IBAction)doSelectScript:(id)sender;
 -(IBAction)doSelectStyle:(id)sender;
 -(IBAction)doOpenScriptsFolder:(id)sender;
 -(IBAction)viewSourceHomePage:(id)sender;
--(IBAction)viewSourceHomePageInAlternateBrowser:(id)sender;
 -(IBAction)emptyTrash:(id)sender;
 -(IBAction)refreshAllFolderIcons:(id)sender;
 -(IBAction)refreshSelectedSubscriptions:(id)sender;
@@ -71,13 +67,7 @@
 -(IBAction)cancelAllRefreshes:(id)sender;
 -(IBAction)openStylesPage:(id)sender;
 -(IBAction)showMainWindow:(id)sender;
--(IBAction)closeActiveTab:(id)sender;
--(IBAction)closeAllTabs:(id)sender;
-- (IBAction)reopenLastClosedTab:(id)sender;
--(IBAction)reloadPage:(id)sender;
--(IBAction)stopReloadingPage:(id)sender;
 -(IBAction)skipFolder:(id)sender;
--(IBAction)openWebLocation:(id)sender;
 -(IBAction)getInfo:(id)sender;
 -(IBAction)unsubscribeFeed:(id)sender;
 -(IBAction)keyboardShortcutsHelp:(id)sender;
@@ -90,8 +80,7 @@
 
 // Public functions
 -(void)showUnreadCountOnApplicationIconAndWindowTitle;
--(void)openURLFromString:(NSString *)urlString inPreferredBrowser:(BOOL)openInPreferredBrowserFlag;
--(void)openURL:(NSURL *)url inPreferredBrowser:(BOOL)openInPreferredBrowserFlag;
+-(void)openURLFromString:(NSString *)urlString;
 -(BOOL)handleKeyDown:(NSEvent *)event;
 -(void)openURLInDefaultBrowser:(NSURL *)url;
 -(void)handleRSSLink:(NSString *)linkPath;
@@ -112,7 +101,6 @@
 -(void)blogWithExternalEditor:(NSString *)externalEditorBundleIdentifier;
 -(void)performWebSearch:(SearchMethod *)searchMethod;
 -(void)performAllArticlesSearch;
--(void)performWebPageSearch;
 -(void)searchArticlesWithString:(NSString *)searchString;
 
 @end

@@ -10,15 +10,6 @@
       }
     },
     {
-      "identity" : "mmtabbarview",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ViennaRSS/MMTabBarView",
-      "state" : {
-        "branch" : "v/1.5.4",
-        "revision" : "3ad4bb0feb4a51d447591be132a25df153d5afc0"
-      }
-    },
-    {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sparkle-project/Sparkle",

@@ -51,8 +51,6 @@ extern NSNotificationName const MA_Notify_ShowAppInStatusBarChanged;
 extern NSNotificationName const MA_Notify_ShowFolderImages;
 extern NSNotificationName const MA_Notify_StyleChange NS_SWIFT_NAME(styleChanged);
 extern NSNotificationName const MA_Notify_SyncOpenReaderChange; // Unused
-extern NSNotificationName const MA_Notify_TabChanged NS_SWIFT_NAME(tabChanged);
-extern NSNotificationName const MA_Notify_TabCountChanged NS_SWIFT_NAME(tabCountChanged);
 extern NSNotificationName const MA_Notify_UseJavaScriptChange; // Unused
 
 extern NSString * const MAPref_ArticleListFont;
@@ -72,7 +70,6 @@ extern NSString * const MAPref_ActiveTextSizeMultiplier;
 extern NSString * const MAPref_FolderStates;
 extern NSString * const MAPref_BacktrackQueueSize;
 extern NSString * const MAPref_MarkReadInterval;
-extern NSString * const MAPref_OpenLinksInVienna;
 extern NSString * const MAPref_OpenLinksInBackground;
 extern NSString * const MAPref_MinimumFontSize;
 extern NSString * const MAPref_UseMinimumFontSize;

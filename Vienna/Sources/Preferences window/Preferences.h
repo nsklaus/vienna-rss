@@ -73,7 +73,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL alwaysAcceptBetas;
 
 // Opening URL links in Vienna
-@property (nonatomic) BOOL openLinksInVienna;
 
 // Opening URL links in background
 @property (nonatomic) BOOL openLinksInBackground;

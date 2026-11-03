@@ -56,15 +56,6 @@ VNAFeedListRowHeight const VNAFeedListRowHeightMedium = 28.0;
 
 // MARK: Overrides
 
-/* becomeFirstResponder
- * Let the delegate prepare for the outline view to become first responder.
- */
-- (BOOL)becomeFirstResponder
-{
-    [self.delegate folderViewWillBecomeFirstResponder];
-    return [super becomeFirstResponder];
-}
-
 - (BOOL)validateProposedFirstResponder:(NSResponder *)responder
                               forEvent:(NSEvent *)event
 {

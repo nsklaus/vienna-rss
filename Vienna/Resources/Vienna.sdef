@@ -219,15 +219,6 @@
 			<property type="text" name="display style" code="dpSY" description="The current display style for articles">
 				<cocoa key="displayStyle"/>
 			</property>
-			<property type="text" name="documentHTMLSource" code="dSdS" access="r" description="The source of the currently open tab">
-				<cocoa key="documentHTMLSource"/>
-			</property>
-			<property type="text" name="documentTabTitle" code="dSmT" access="r" description="The title of the currently open tab">
-				<cocoa key="documentTabTitle"/>
-			</property>
-			<property type="text" name="documentTabURL" code="dSmU" access="r" description="The URL of the currently open tab">
-				<cocoa key="documentTabURL"/>
-			</property>
 			<property type="boolean" name="enable minimum font size" code="enMF" description="Enable minimum font size">
 				<cocoa key="enableMinimumFontSize"/>
 			</property>
@@ -257,9 +248,6 @@
 			<property type="boolean" name="open links in background" code="opLB" description="Whether the default browser is activated when Vienna opens new links">
 				<cocoa key="openLinksInBackground"/>
 			</property>
-			<property type="boolean" name="open links in Vienna" code="opLV" description="Whether links are opened in the Vienna browser or the default system browser">
-				<cocoa key="openLinksInVienna"/>
-			</property>
 			<property type="boolean" name="reading pane on right" code="rpRI" access="r" description="Whether the reading pane is to the right of the article list">
 				<cocoa key="readingPaneOnRight"/>
 			</property>
@@ -283,9 +271,6 @@
 			</responds-to>
 			<responds-to command="create new subscription">
 				<cocoa method="handleNewSubscription:"/>
-			</responds-to>
-			<responds-to command="open new tab">
-				<cocoa method="handleNewTab:"/>
 			</responds-to>
 			<responds-to command="empty trash">
 				<cocoa method="handleEmptyTrash:"/>
@@ -409,12 +394,6 @@
 			</parameter>
 			<parameter type="folder" name="under" code="unFL" optional="yes" description="Optional folder under which the subscription will be created">
 				<cocoa key="UnderFolder"/>
-			</parameter>
-		</command>
-		<command name="open new tab" code="VnnanwTb" description="Open a new tab with the specified URL">
-			<cocoa name="NewTab"/>
-			<parameter type="text" name="for" code="urlT" description="The URL of the new tab">
-				<cocoa key="URL"/>
 			</parameter>
 		</command>
 		<command name="empty trash" code="VnnaVnET" description="Empty the trash">
