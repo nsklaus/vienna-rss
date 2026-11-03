@@ -88,13 +88,11 @@ class CustomWKWebView: WKWebView {
 
     private let usesMinimumFontSizeObservation: NSKeyValueObservation
     private let minimumFontSizeObservation: NSKeyValueObservation
-    private var useJavaScriptObservation: NSKeyValueObservation?
 
     override init(frame: CGRect = .zero, configuration: WKWebViewConfiguration = WKWebViewConfiguration()) {
 
         // preferences
         let prefs = configuration.preferences
-        prefs.javaScriptCanOpenWindowsAutomatically = true
 
         if #available(macOS 12.3, *) {
             prefs.isElementFullscreenEnabled = true
@@ -120,15 +118,11 @@ class CustomWKWebView: WKWebView {
                 prefs.minimumFontSize = CGFloat(preferences.minimumFontSize)
             }
 
-        useJavaScriptObservation = Preferences.standard.observe(\.useJavaScript, options: [.initial, .new]) { _, change  in
-            guard let newValue = change.newValue else {
-                return
-            }
-            if #available(macOS 11, *) {
-                configuration.defaultWebpagePreferences.allowsContentJavaScript = newValue
-            } else if configuration.responds(to: #selector(setter: WKWebViewConfiguration._allowsJavaScriptMarkup)) {
-                configuration._allowsJavaScriptMarkup = newValue
-            }
+        // the articles never need the JavaScript of their content
+        if #available(macOS 11, *) {
+            configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        } else if configuration.responds(to: #selector(setter: WKWebViewConfiguration._allowsJavaScriptMarkup)) {
+            configuration._allowsJavaScriptMarkup = false
         }
 
         // user scripts (user content controller)

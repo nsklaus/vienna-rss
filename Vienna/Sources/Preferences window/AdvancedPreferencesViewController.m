@@ -21,26 +21,8 @@
 #import "AdvancedPreferencesViewController.h"
 #import "Preferences.h"
 
-@interface AdvancedPreferencesViewController ()
-
-@property (weak, nonatomic) IBOutlet NSTextField *javaScriptNoticeTextField;
-
-@end
-
 @implementation AdvancedPreferencesViewController {
-    IBOutlet NSButton *useJavaScriptButton;
     IBOutlet NSPopUpButton *concurrentDownloads;
-}
-
-- (void)viewDidLoad {
-    [super viewDidLoad];
-
-    // WKWebViewConfiguration._allowsJavaScriptMarkup may require a restart.
-    // This is only necessary for versions older than macOS 11, because the
-    // latter use WKWebpagePreferences.allowsContentJavaScript instead.
-    if (@available(macOS 11, *)) {
-        [self.javaScriptNoticeTextField removeFromSuperview];
-    }
 }
 
 - (void)viewWillAppear {
@@ -66,18 +48,7 @@
 {
     Preferences * prefs = [Preferences standardPreferences];
 
-    useJavaScriptButton.state = prefs.useJavaScript ? NSControlStateValueOn : NSControlStateValueOff;
-
     [concurrentDownloads selectItemWithTitle:[NSString stringWithFormat:@"%lu",(unsigned long)prefs.concurrentDownloads]];
-}
-
-/* changeUseJavaScript
- * Toggle whether or not the webkit should use JavaScript.
- */
--(IBAction)changeUseJavaScript:(id)sender
-{
-    BOOL useJavaScript = [sender state] == NSControlStateValueOn;
-    [Preferences standardPreferences].useJavaScript = useJavaScript;
 }
 
 -(IBAction)changeConcurrentDownloads:(id)sender {

@@ -82,7 +82,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL enableMinimumFontSize;
 
 // JavaScript settings
-@property (nonatomic) BOOL useJavaScript;
 
 // Refresh frequency
 @property (nonatomic) NSInteger refreshFrequency;

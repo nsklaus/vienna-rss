@@ -23,7 +23,6 @@
 @interface AdvancedPreferencesViewController : NSViewController
 
 // Action functions
--(IBAction)changeUseJavaScript:(id)sender;
 -(IBAction)changeConcurrentDownloads:(id)sender;
 -(IBAction)showAdvancedHelp:(id)sender;
 

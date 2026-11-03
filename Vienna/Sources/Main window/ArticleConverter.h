@@ -27,7 +27,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property NSString * htmlTemplate;
 @property NSString * cssStylesheet;
-@property NSString * jsScript;
 
 -(NSString *)expandTagsOfArticle:(Article *)theArticle intoTemplate:(NSString *)theString withConditional:(BOOL)cond;
 

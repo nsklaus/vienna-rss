@@ -51,7 +51,6 @@ NSNotificationName const MA_Notify_ShowAppInStatusBarChanged = @"MA_Notify_ShowA
 NSNotificationName const MA_Notify_ShowFolderImages = @"MA_Notify_ShowFolderImages";
 NSNotificationName const MA_Notify_StyleChange = @"MA_Notify_StyleChange";
 NSNotificationName const MA_Notify_SyncOpenReaderChange = @"MA_Notify_SyncOpenReaderChange";
-NSNotificationName const MA_Notify_UseJavaScriptChange = @"MA_Notify_UseJavaScriptChange";
 
 NSString * const MAPref_ArticleListFont = @"ArticleListFont";
 NSString * const MAPref_AutoSortFoldersTree = @"AutomaticallySortFoldersTree";
@@ -76,7 +75,6 @@ NSString * const MAPref_UseMinimumFontSize = @"UseMinimumFontSize";
 NSString * const MAPref_AutoExpireDuration = @"AutoExpireFrequency";
 NSString * const MAPref_DownloadItemList = @"DownloadItemsList";
 NSString * const MAPref_ShowFolderImages = @"ShowFolderImages";
-NSString * const MAPref_UseJavaScript = @"UseJavaScript";
 NSString * const MAPref_CachedArticleGUID = @"CachedArticleGUID";
 NSString * const MAPref_ArticleListSortOrders = @"ArticleListSortOrders";
 NSString * const MAPref_FilterMode = @"FilterMode";

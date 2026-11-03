@@ -51,7 +51,6 @@ extern NSNotificationName const MA_Notify_ShowAppInStatusBarChanged;
 extern NSNotificationName const MA_Notify_ShowFolderImages;
 extern NSNotificationName const MA_Notify_StyleChange NS_SWIFT_NAME(styleChanged);
 extern NSNotificationName const MA_Notify_SyncOpenReaderChange; // Unused
-extern NSNotificationName const MA_Notify_UseJavaScriptChange; // Unused
 
 extern NSString * const MAPref_ArticleListFont;
 extern NSString * const MAPref_AutoSortFoldersTree;
@@ -76,7 +75,6 @@ extern NSString * const MAPref_UseMinimumFontSize;
 extern NSString * const MAPref_AutoExpireDuration;
 extern NSString * const MAPref_DownloadItemList;
 extern NSString * const MAPref_ShowFolderImages;
-extern NSString * const MAPref_UseJavaScript;
 extern NSString * const MAPref_CachedArticleGUID;
 extern NSString * const MAPref_ArticleListSortOrders;
 extern NSString * const MAPref_FilterMode;

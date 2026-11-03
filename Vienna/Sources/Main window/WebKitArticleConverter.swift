@@ -68,8 +68,6 @@ class WebKitArticleConverter: ArticleConverter {
         }
         let cssUrl = targetDirectory.appendingPathComponent("stylesheet.css")
         self.cssStylesheet = FileManager.default.fileExists(atPath: cssUrl.path) ? cssUrl.absoluteString : ""
-        let jsUrl = targetDirectory.appendingPathComponent("script.js")
-        self.jsScript = FileManager.default.fileExists(atPath: jsUrl.path) ? jsUrl.absoluteString : ""
     }
 
     private func emptyLocalDataCache() {

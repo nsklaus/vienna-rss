@@ -25,7 +25,7 @@
 
 @implementation ArticleConverter
 
-@synthesize htmlTemplate, cssStylesheet, jsScript;
+@synthesize htmlTemplate, cssStylesheet;
 
 - (instancetype)init
 {
@@ -99,11 +99,6 @@
         [htmlText appendString:@"<link rel=\"stylesheet\" type=\"text/css\" href=\""];
         [htmlText appendString:self.cssStylesheet];
         [htmlText appendString:@"\">"];
-    }
-    if (self.jsScript != nil && self.jsScript.length != 0) {
-        [htmlText appendString:@"<script type=\"text/javascript\" src=\""];
-        [htmlText appendString:self.jsScript];
-        [htmlText appendString:@"\"></script>"];
     }
     [htmlText appendString:@"<meta http-equiv=\"Pragma\" content=\"no-cache\">"];
     [htmlText appendString:@"</head><body>"];
