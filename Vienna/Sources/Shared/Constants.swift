@@ -36,7 +36,6 @@ enum Refresh: Int {
 enum Layout: Int {
     case report = 1
     case condensed = 2
-    case unified = 3
 }
 
 /// Folders tree sort method

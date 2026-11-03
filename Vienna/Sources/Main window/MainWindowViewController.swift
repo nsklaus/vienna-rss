@@ -27,7 +27,6 @@ final class MainWindowViewController: NSViewController {
     private(set) var articleController = ArticleController()
     @IBOutlet private var articleContainerView: NSView!
     @IBOutlet private(set) var articleListView: ArticleListView!
-    @IBOutlet private(set) var unifiedDisplayView: UnifiedDisplayView!
     @IBOutlet private(set) var statusBar: DisclosureView!
     @IBOutlet private(set) var statusLabel: NSTextField!
 
@@ -40,17 +39,13 @@ final class MainWindowViewController: NSViewController {
 
         articleController.containerView = articleContainerView
         articleController.articleListView = articleListView
-        articleController.unifiedListView = unifiedDisplayView
         articleListView.appController = NSApp.appController
-        unifiedDisplayView.appController = NSApp.appController
         articleListView.articleController = articleController
-        unifiedDisplayView.articleController = articleController
 
         // awakeFromNib() is unreliable, because it may be called twice during
         // Storyboard instantiation. Until these classes are embedded in their
         // own view controllers, we have to initiate post-init setup here.
         articleListView.initialiseArticleView()
-        unifiedDisplayView.initTableView()
     }
 
     // MARK: NSSeguePerforming

@@ -28,7 +28,6 @@ NSNotificationName const MA_Notify_ArticleListStateChange = @"MA_Notify_ArticleL
 NSNotificationName const MA_Notify_ArticleViewChange = @"MA_Notify_ArticleViewChange";
 NSNotificationName const MA_Notify_AutoSortFoldersTreeChange = @"MA_Notify_AutoSortFoldersTreeChange";
 NSNotificationName const MA_Notify_CancelAuthenticationForFolder = @"MA_Notify_CancelAuthenticationForFolder";
-NSNotificationName const MA_Notify_CellResize = @"MA_Notify_CellResize";
 NSNotificationName const MA_Notify_CheckFrequencyChange = @"MA_Notify_CheckFrequencyChange";
 NSNotificationName const MA_Notify_ConcurrentDownloadsChange = @"MA_Notify_ConcurrentDownloadsChange";
 NSNotificationName const MA_Notify_DownloadCompleted = @"MA_Notify_DownloadCompleted";

@@ -81,7 +81,6 @@
 		2FEA5829291FD511008C42D3 /* Criteria+NSPredicate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FEA5828291FD511008C42D3 /* Criteria+NSPredicate.swift */; };
 		37C650801816EBAD3C0D9DBF /* NSURL+CaminoExtensions.m in Sources */ = {isa = PBXBuildFile; fileRef = 37C65C3C01B0F8EE0C0E5A52 /* NSURL+CaminoExtensions.m */; };
 		3A171C00210B551B00B80FBB /* TRVSURLSessionOperation.m in Sources */ = {isa = PBXBuildFile; fileRef = 3A171BF1210B551B00B80FBB /* TRVSURLSessionOperation.m */; settings = {COMPILER_FLAGS = "-Wno-extra-semi-stmt -Wno-completion-handler -Wno-idiomatic-parentheses -Xclang -analyzer-tidy-checker=-readability-braces-around-statements"; }; };
-		3A4DBEC71733C207006DD2AB /* ArticleCellView.m in Sources */ = {isa = PBXBuildFile; fileRef = 3A4DBEC61733C206006DD2AB /* ArticleCellView.m */; };
 		3A500122259A63CB00AA6AAD /* ArticleConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC4A1BE25852C0E005FF227 /* ArticleConverter.swift */; };
 		3A500129259A640D00AA6AAD /* ArticleStyleLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F2280372271B18A005D1023 /* ArticleStyleLoader.swift */; };
 		3A50014E259AA2BE00AA6AAD /* WebKitArticleConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC4A18F257CF775005FF227 /* WebKitArticleConverter.swift */; };
@@ -117,7 +116,6 @@
 		435028B2165DE9E00018EDB7 /* SearchPanel.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502884165DE9DF0018EDB7 /* SearchPanel.m */; };
 		435028B3165DE9E00018EDB7 /* EnclosureView.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502886165DE9DF0018EDB7 /* EnclosureView.m */; };
 		435028B6165DE9E00018EDB7 /* TreeNode.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350288C165DE9DF0018EDB7 /* TreeNode.m */; };
-		435028B7165DE9E00018EDB7 /* UnifiedDisplayView.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350288E165DE9DF0018EDB7 /* UnifiedDisplayView.m */; };
 		435028B8165DE9E00018EDB7 /* URLHandlerCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502890165DE9DF0018EDB7 /* URLHandlerCommand.m */; };
 		435028B9165DE9E00018EDB7 /* ViennaApp.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502892165DE9DF0018EDB7 /* ViennaApp.m */; };
 		43BA97FE1664804E00B95F35 /* DSClickableURLTextField.m in Sources */ = {isa = PBXBuildFile; fileRef = B2E09F2C111192B7003B530A /* DSClickableURLTextField.m */; settings = {COMPILER_FLAGS = "-Xclang -analyzer-tidy-checker=-readability-braces-around-statements"; }; };
@@ -343,8 +341,6 @@
 		3A23F13315276935008AF863 /* NSNotificationAdditions.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NSNotificationAdditions.h; sourceTree = "<group>"; };
 		3A243F6430139039000B8D82 /* Architecture.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = Architecture.md; path = Documentation/Architecture.md; sourceTree = SOURCE_ROOT; };
 		3A3F3A043013CDFC00197437 /* Plugins.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = Plugins.md; path = Documentation/Plugins.md; sourceTree = SOURCE_ROOT; };
-		3A4DBEC51733C206006DD2AB /* ArticleCellView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ArticleCellView.h; sourceTree = "<group>"; };
-		3A4DBEC61733C206006DD2AB /* ArticleCellView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ArticleCellView.m; sourceTree = "<group>"; };
 		3A5482F7168F5F4800887F91 /* Sparkle-setup.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "Sparkle-setup.sh"; sourceTree = "<group>"; };
 		3A58F4562E2247880066C871 /* DS_Store */ = {isa = PBXFileReference; lastKnownFileType = file; path = DS_Store; sourceTree = "<group>"; };
 		3A58F4592E227EC30066C871 /* DMGBackground.psd */ = {isa = PBXFileReference; lastKnownFileType = file; path = DMGBackground.psd; sourceTree = "<group>"; };
@@ -419,8 +415,6 @@
 		43502886165DE9DF0018EDB7 /* EnclosureView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = EnclosureView.m; sourceTree = "<group>"; };
 		4350288B165DE9DF0018EDB7 /* TreeNode.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TreeNode.h; sourceTree = "<group>"; };
 		4350288C165DE9DF0018EDB7 /* TreeNode.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TreeNode.m; sourceTree = "<group>"; };
-		4350288D165DE9DF0018EDB7 /* UnifiedDisplayView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = UnifiedDisplayView.h; sourceTree = "<group>"; };
-		4350288E165DE9DF0018EDB7 /* UnifiedDisplayView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = UnifiedDisplayView.m; sourceTree = "<group>"; };
 		4350288F165DE9DF0018EDB7 /* URLHandlerCommand.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = URLHandlerCommand.h; sourceTree = "<group>"; };
 		43502890165DE9DF0018EDB7 /* URLHandlerCommand.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = URLHandlerCommand.m; sourceTree = "<group>"; };
 		43502891165DE9DF0018EDB7 /* ViennaApp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ViennaApp.h; sourceTree = "<group>"; };
@@ -906,17 +900,6 @@
 			name = "Split layouts";
 			sourceTree = "<group>";
 		};
-		F612499E2E08B4A50004045A /* Unified layout */ = {
-			isa = PBXGroup;
-			children = (
-				4350288D165DE9DF0018EDB7 /* UnifiedDisplayView.h */,
-				4350288E165DE9DF0018EDB7 /* UnifiedDisplayView.m */,
-				3A4DBEC51733C206006DD2AB /* ArticleCellView.h */,
-				3A4DBEC61733C206006DD2AB /* ArticleCellView.m */,
-			);
-			name = "Unified layout";
-			sourceTree = "<group>";
-		};
 		F6256C122960D037003131AA /* JSON Feed */ = {
 			isa = PBXGroup;
 			children = (
@@ -1093,7 +1076,6 @@
 				AA26F4D70604927300FE7994 /* BackTrackArray.h */,
 				AA26F4D80604927300FE7994 /* BackTrackArray.m */,
 				F612499D2E08B4410004045A /* Split layouts */,
-				F612499E2E08B4A50004045A /* Unified layout */,
 				2F2280362271B065005D1023 /* Article content */,
 				F61901842E0F16B000A7A200 /* FilterBarViewController.h */,
 				F61901852E0F16B000A7A200 /* FilterBarViewController.m */,
@@ -1963,7 +1945,6 @@
 				F6CAA59D2C5D88DE00590858 /* SearchPlugin.m in Sources */,
 				3AC411A526BBFDFD004A8700 /* WebKitArticleView.swift in Sources */,
 				2FA946C52517D8D8006134C5 /* CustomWKUIDelegate.swift in Sources */,
-				435028B7165DE9E00018EDB7 /* UnifiedDisplayView.m in Sources */,
 				435028B8165DE9E00018EDB7 /* URLHandlerCommand.m in Sources */,
 				2F3EC7E9296B2E9F00C5F403 /* Criteria+SQL.swift in Sources */,
 				3A171C00210B551B00B80FBB /* TRVSURLSessionOperation.m in Sources */,
@@ -1975,7 +1956,6 @@
 				F6B7F9CF2E22E7BE005ADB06 /* DownloadViewController.m in Sources */,
 				43BA97FE1664804E00B95F35 /* DSClickableURLTextField.m in Sources */,
 				F69140E41E71B94200D51BFF /* AppController+Notifications.m in Sources */,
-				3A4DBEC71733C207006DD2AB /* ArticleCellView.m in Sources */,
 				F69743E92ADAC497006C5BBC /* UserNotificationCenter.swift in Sources */,
 				37C650801816EBAD3C0D9DBF /* NSURL+CaminoExtensions.m in Sources */,
 			);

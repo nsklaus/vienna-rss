@@ -28,7 +28,6 @@ extern NSNotificationName const MA_Notify_ArticleListStateChange;
 extern NSNotificationName const MA_Notify_ArticleViewChange;
 extern NSNotificationName const MA_Notify_AutoSortFoldersTreeChange;
 extern NSNotificationName const MA_Notify_CancelAuthenticationForFolder;
-extern NSNotificationName const MA_Notify_CellResize;
 extern NSNotificationName const MA_Notify_CheckFrequencyChange;
 extern NSNotificationName const MA_Notify_ConcurrentDownloadsChange;
 extern NSNotificationName const MA_Notify_DownloadCompleted;

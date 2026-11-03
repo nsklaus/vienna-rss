@@ -1568,11 +1568,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
     if ((keyChar == NSTabCharacter || keyChar == NSBackTabCharacter) && !otherModifiers) {
         NSView *folders = self.foldersTree.mainView;
         NSView *articles = self.articleController.mainArticleView.mainView;
-        NSView *previewContainer = nil;
-        NSView<ArticleBaseView> *mainArticleView = self.articleController.mainArticleView;
-        if ([mainArticleView isKindOfClass:[ArticleListView class]]) {
-            previewContainer = [(ArticleListView *)mainArticleView previewView];
-        }
+        NSView *previewContainer = [(ArticleListView *)self.articleController.mainArticleView previewView];
         NSView *preview = VNAFirstFocusableView(previewContainer);
 
         NSMutableArray<NSView *> *panes = [NSMutableArray arrayWithObjects:folders, articles, nil];

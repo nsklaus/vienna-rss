@@ -30,7 +30,6 @@
 #import "ArticleRef.h"
 #import "OpenReader.h"
 #import "ArticleListView.h"
-#import "UnifiedDisplayView.h"
 #import "FoldersTree.h"
 #import "Article.h"
 #import "Folder.h"
@@ -178,18 +177,8 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 {
 	Article * currentSelectedArticle = self.selectedArticle;
 
-	switch (newLayout) {
-		case VNALayoutReport:
-		case VNALayoutCondensed:
-			self.mainArticleView = self.articleListView;
-			self.filterBarViewController = self.articleListView.filterBarViewController;
-			break;
-
-		case VNALayoutUnified:
-			self.mainArticleView = self.unifiedListView;
-			self.filterBarViewController = self.unifiedListView.filterBarViewController;
-			break;
-	}
+	self.mainArticleView = self.articleListView;
+	self.filterBarViewController = self.articleListView.filterBarViewController;
 
     [self setFilterBarState:Preferences.standardPreferences.showFilterBar
               withAnimation:NO];
@@ -1107,15 +1096,6 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     [self.mainArticleView refreshFolder:VNARefreshRedrawList];
 }
 
-/* unifiedLayout
- * Switch to unified layout.
- */
-- (IBAction)unifiedLayout:(id)sender
-{
-    [self setLayout:VNALayoutUnified];
-    [self.mainArticleView refreshFolder:VNARefreshRedrawList];
-}
-
 /* markAsRead
  * Mark read the selected articles
  */
@@ -1445,10 +1425,6 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     } else if (action == @selector(condensedLayout:)) {
         VNALayout layout = Preferences.standardPreferences.layout;
         menuItem.state = (layout == VNALayoutCondensed) ? NSControlStateValueOn : NSControlStateValueOff;
-        return YES;
-    } else if (action == @selector(unifiedLayout:)) {
-        VNALayout layout = Preferences.standardPreferences.layout;
-        menuItem.state = (layout == VNALayoutUnified) ? NSControlStateValueOn : NSControlStateValueOff;
         return YES;
     } else if (action == @selector(changeFiltering:)) {
         VNAFilterMode filterMode = Preferences.standardPreferences.filterMode;

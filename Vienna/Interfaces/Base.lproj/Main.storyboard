@@ -388,12 +388,6 @@ CA
                                                             <action selector="condensedLayout:" target="Ady-hI-5gd" id="ioq-M7-LK7"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Unified" keyEquivalent="3" id="1160">
-                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
-                                                        <connections>
-                                                            <action selector="unifiedLayout:" target="Ady-hI-5gd" id="dF4-n7-MJd"/>
-                                                        </connections>
-                                                    </menuItem>
                                                 </items>
                                             </menu>
                                         </menuItem>
@@ -1055,7 +1049,6 @@ CA
                         <outlet property="splitView" destination="993" id="fju-O0-6u8"/>
                         <outlet property="statusBar" destination="659-iz-w4S" id="IhE-z9-14H"/>
                         <outlet property="statusLabel" destination="917" id="fAO-Dl-mjx"/>
-                        <outlet property="unifiedDisplayView" destination="1148" id="H4N-ly-UbU"/>
                     </connections>
                 </viewController>
                 <customObject id="raK-bg-5Pk" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -1115,54 +1108,6 @@ CA
                         <outlet property="contentStackView" destination="rHW-hk-9Of" id="oce-W6-yQd"/>
                         <outlet property="enclosureView" destination="1288" id="1296"/>
                         <outlet property="splitView2" destination="972" id="998"/>
-                    </connections>
-                </customView>
-                <customView id="1148" customClass="UnifiedDisplayView">
-                    <rect key="frame" x="0.0" y="0.0" width="701" height="677"/>
-                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                    <subviews>
-                        <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="19" horizontalPageScroll="10" verticalLineScroll="19" verticalPageScroll="10" usesPredominantAxisScrolling="NO" id="lQ8-bu-Pg4">
-                            <rect key="frame" x="0.0" y="0.0" width="701" height="677"/>
-                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                            <clipView key="contentView" id="emU-La-Fur">
-                                <rect key="frame" x="0.0" y="0.0" width="701" height="677"/>
-                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <subviews>
-                                    <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" tableStyle="fullWidth" columnReordering="NO" columnResizing="NO" multipleSelection="NO" autosaveColumns="NO" rowSizeStyle="automatic" viewBased="YES" id="NgO-hM-mCz" customClass="MessageListView">
-                                        <rect key="frame" x="0.0" y="0.0" width="701" height="677"/>
-                                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                        <size key="intercellSpacing" width="3" height="2"/>
-                                        <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
-                                        <tableColumns>
-                                            <tableColumn identifier="ArticleCellView" width="658" minWidth="40" maxWidth="65535" id="8CZ-rM-yXF">
-                                                <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left">
-                                                    <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
-                                                    <color key="backgroundColor" name="headerColor" catalog="System" colorSpace="catalog"/>
-                                                </tableHeaderCell>
-                                                <textFieldCell key="dataCell" selectable="YES" editable="YES" alignment="left" id="vZe-8N-E3r">
-                                                    <font key="font" metaFont="system"/>
-                                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                    <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                </textFieldCell>
-                                                <tableColumnResizingMask key="resizingMask" resizeWithTable="YES"/>
-                                            </tableColumn>
-                                        </tableColumns>
-                                    </tableView>
-                                </subviews>
-                            </clipView>
-                            <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="S05-md-m5A">
-                                <rect key="frame" x="1" y="660" width="679" height="16"/>
-                                <autoresizingMask key="autoresizingMask"/>
-                            </scroller>
-                            <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="NO" id="fza-gl-TLT">
-                                <rect key="frame" x="224" y="17" width="15" height="102"/>
-                                <autoresizingMask key="autoresizingMask"/>
-                            </scroller>
-                        </scrollView>
-                    </subviews>
-                    <connections>
-                        <outlet property="articleList" destination="NgO-hM-mCz" id="x5w-1V-UjV"/>
                     </connections>
                 </customView>
                 <customView translatesAutoresizingMaskIntoConstraints="NO" id="1288" customClass="EnclosureView">

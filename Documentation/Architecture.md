@@ -42,7 +42,7 @@ For an in-depth understanding of how raw feeds are acquired, managed through con
 For viewing articles expected by the user, the data flow summary is as follows:
 1.  **Request:** A View Controller initiates a request for articles from `ArticleController`, a service layer specifically dedicated to managing the business logic around fetching, filtering, sorting, and organizing articles displayed within a list view. It decouples list management from display components and centralizes article-specific state management away from the View Controller.
 2.  **Process:** The service layer (and dependencies like `ArticleConverter`) fetches/computes the necessary data.
-3.  **Display:** The View Controller observes this model change and instructs the specific View (`UnifiedDisplayView` or `WebKitArticleView`) to redraw itself based on the received model state.
+3.  **Display:** The View Controller observes this model change and instructs the specific View (`WebKitArticleView`) to redraw itself based on the received model state.
 4.  **Update:** After successful user interaction, the Model data is updated by `ArticleController`.
 
 
@@ -50,7 +50,7 @@ For viewing articles expected by the user, the data flow summary is as follows:
 *   **Active Subscribers:** The UI components (`ArticleList`, `FolderView`) are observers listening for notifications like `MA_Notify_FoldersUpdated`.
 *   **Component Breakdown:**
     *   **Folder List Pane:** A recursive tree structure (`FoldersTree`) allowing for nested organization.
-    *   **Article List Pane:** Supports multiple layout modes: *Split Layout*, *Unified Layout*.
+    *   **Article List Pane:** Supports multiple layout modes: *Report Layout*, *Condensed Layout*.
     *   **Browser Module:** A dedicated `WKWebView` based explorer for deep dives into individual articles.
 
 ---

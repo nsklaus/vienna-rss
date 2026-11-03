@@ -27,7 +27,6 @@
 @class ArticleListView;
 @class BackTrackArray;
 @class FoldersTree;
-@class UnifiedDisplayView;
 
 /* ArticleController
  * The ArticleController contains the controlling logic for the article view that is
@@ -43,7 +42,6 @@
 @property (nonatomic) NSView *containerView;
 @property (nonatomic) FoldersTree * foldersTree;
 @property (nonatomic) ArticleListView *articleListView;
-@property (nonatomic) UnifiedDisplayView *unifiedListView;
 @property (nonatomic) NSView<ArticleBaseView> * mainArticleView;
 @property (nonatomic, copy) NSArray * currentArrayOfArticles;
 @property (nonatomic, copy) NSArray * folderArrayOfArticles;
@@ -82,7 +80,6 @@
 
 - (IBAction)reportLayout:(id)sender;
 - (IBAction)condensedLayout:(id)sender;
-- (IBAction)unifiedLayout:(id)sender;
 
 - (IBAction)toggleColumnVisibility:(NSMenuItem *)sender;
 - (IBAction)changeSortColumn:(NSMenuItem *)sender;
