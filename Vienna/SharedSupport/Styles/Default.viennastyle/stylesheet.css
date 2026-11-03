@@ -111,6 +111,13 @@ embed, video {
   max-width: 100% !important;
 }
 
+/* keep images within the height of the pane too, without distorting them */
+img {
+  max-height: 100vh !important;
+  object-fit: contain;
+  object-position: left top;
+}
+
 /* specific direction for code */
 code, pre {
   direction: ltr;
