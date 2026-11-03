@@ -31,15 +31,6 @@
 
 #pragma mark - Vienna Preferences
 
-/* showAdvancedHelp
- * Displays the Help page for the Advanced settings.
- */
--(IBAction)showAdvancedHelp:(id)sender
-{
-    NSString *helpBook = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleHelpBookName"];
-    [[NSHelpManager sharedHelpManager] openHelpAnchor:@"AdvancedSettingsSection" inBook:helpBook];
-}
-
 
 /* initializePreferences
  * Set the preference settings from the user defaults.

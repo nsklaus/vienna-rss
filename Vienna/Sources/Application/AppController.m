@@ -1085,15 +1085,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     }];
 }
 
-/* keyboardShortcutsHelp
- * Display the Keyboard Shortcuts help page.
- */
--(IBAction)keyboardShortcutsHelp:(id)sender
-{
-    NSString *helpBook = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleHelpBookName"];
-    [[NSHelpManager sharedHelpManager] openHelpAnchor:@"KeyboardSection" inBook:helpBook];
-}
-
 /* printDocument
  * Print the selected articles in the article window.
  */

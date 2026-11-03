@@ -24,6 +24,5 @@
 
 // Action functions
 -(IBAction)changeConcurrentDownloads:(id)sender;
--(IBAction)showAdvancedHelp:(id)sender;
 
 @end

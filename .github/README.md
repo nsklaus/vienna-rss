@@ -34,6 +34,9 @@ Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
 - **No JavaScript** — always off for article content; the setting and `script.js` styles are gone.
 - **No Unified layout** — only the Report and Condensed layouts remain.
 - **Default style only** — the other styles, the Style menu and the toolbar button are gone.
+- **Images fit the preview pane** — they shrink when the pane is too narrow or too short, and never
+  grow past their own size.
+- **No built-in help** — the Help menu only keeps the link to the web site.
 
 ## Building
 

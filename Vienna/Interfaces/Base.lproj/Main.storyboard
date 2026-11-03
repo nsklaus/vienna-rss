@@ -679,17 +679,6 @@ CA
                             <menuItem title="Help" id="103">
                                 <menu key="submenu" title="Help" id="106">
                                     <items>
-                                        <menuItem title="Vienna Help" keyEquivalent="?" id="111">
-                                            <connections>
-                                                <action selector="showHelp:" target="Ady-hI-5gd" id="122"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem title="Keyboard Shortcuts" id="1146">
-                                            <connections>
-                                                <action selector="keyboardShortcutsHelp:" target="Ady-hI-5gd" id="3jK-u8-f0Y"/>
-                                            </connections>
-                                        </menuItem>
-                                        <menuItem isSeparatorItem="YES" id="931"/>
                                         <menuItem title="Vienna Web Site" id="929">
                                             <connections>
                                                 <action selector="openHomePage:" target="Ady-hI-5gd" id="QcX-Jg-MIJ"/>
