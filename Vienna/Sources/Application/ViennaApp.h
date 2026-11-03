@@ -28,7 +28,6 @@
 @interface ViennaApp : NSApplication
 
 @property (nonatomic) IBOutlet NSMenu *articleMenu;
-@property (nonatomic) IBOutlet NSMenu *styleMenu;
 
 // Refresh commands
 -(id)handleRefreshAllSubscriptions:(NSScriptCommand *)cmd;
@@ -79,7 +78,6 @@
 @property (nonatomic) NSInteger minimumFontSize;
 @property (nonatomic) BOOL enableMinimumFontSize;
 @property (nonatomic) NSInteger refreshFrequency;
-@property (nonatomic, copy) NSString *displayStyle;
 @property (nonatomic) VNAFeedListSizeMode feedListSizeMode;
 @property (nonatomic, copy) NSString *articleListFontName;
 @property (nonatomic) NSInteger articleListFontSize;

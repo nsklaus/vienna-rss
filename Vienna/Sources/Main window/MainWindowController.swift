@@ -30,7 +30,6 @@ final class MainWindowController: NSWindowController {
     @IBOutlet private var subscribeToolbarItemMenu: NSMenu!
     @IBOutlet private var actionToolbarItemMenu: NSMenu!
     @IBOutlet private var filterToolbarItemMenu: NSMenu!
-    @IBOutlet private var styleToolbarItemMenu: NSMenu!
 
     @objc private(set) var foldersTree: FoldersTree?
     @objc weak var articleController: ArticleController?
@@ -578,34 +577,6 @@ extension MainWindowController: NSToolbarDelegate {
             return item
         }
 
-        if itemIdentifier == .styles {
-            let item = NSMenuToolbarItem(itemIdentifier: itemIdentifier)
-            item.menu = styleToolbarItemMenu
-            if #available(macOS 11, *) {
-                item.image = NSImage(
-                    systemSymbolName: "paintbrush",
-                    accessibilityDescription: nil
-                )
-            } else {
-                item.image = NSImage(resource: .styleTemplate)
-            }
-            item.label = NSLocalizedString(
-                "style.toolbarItem.label",
-                value: "Style",
-                comment: "Toolbar item label"
-            )
-            item.paletteLabel = NSLocalizedString(
-                "style.toolbarItem.paletteLabel",
-                value: "Style",
-                comment: "Toolbar item palette label"
-            )
-            item.toolTip = NSLocalizedString(
-                "Display the list of available styles",
-                comment: "Toolbar item tooltip"
-            )
-            return item
-        }
-
         return pluginManager?.toolbarItem(forIdentifier: itemIdentifier.rawValue)
     }
 
@@ -626,7 +597,6 @@ extension MainWindowController: NSToolbarDelegate {
             .emptyTrash,
             .getInfo,
             .action,
-            .styles,
             .search
         ]
 
@@ -658,32 +628,6 @@ extension MainWindowController: NSToolbarDelegate {
         identifiers += [.flexibleSpace, .search]
 
         return identifiers
-    }
-
-}
-
-// MARK: - Menu delegate
-
-extension MainWindowController: NSMenuDelegate {
-
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        guard menu.identifier == .stylesMenu else {
-            return
-        }
-
-        for menuItem in menu.items where menuItem.action == #selector(AppController.doSelectStyle(_:)) {
-            menu.removeItem(menuItem)
-        }
-        if let styles = (Array(ArticleStyleLoader.reloadStylesMap().allKeys) as? [String])?.sorted() {
-            var index = 0
-            while index < styles.count {
-                menu.insertItem(withTitle: styles[index],
-                                action: #selector(AppController.doSelectStyle(_:)),
-                                keyEquivalent: "",
-                                at: index + 1)
-                index += 1
-            }
-        }
     }
 
 }
@@ -749,7 +693,6 @@ private extension NSToolbarItem.Identifier {
     static let search = NSToolbarItem.Identifier("SearchItem")
     static let share = NSToolbarItem.Identifier("Share")
     static let skip = NSToolbarItem.Identifier("SkipFolder")
-    static let styles = NSToolbarItem.Identifier("Styles")
     static let subscribe = NSToolbarItem.Identifier("Subscribe")
     static let toggleRead = NSToolbarItem.Identifier("ToggleRead")
 
@@ -757,6 +700,5 @@ private extension NSToolbarItem.Identifier {
 
 private extension NSUserInterfaceItemIdentifier {
 
-    static let stylesMenu = NSUserInterfaceItemIdentifier("StylesMenu")
 
 }

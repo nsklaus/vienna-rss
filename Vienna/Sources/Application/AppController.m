@@ -269,7 +269,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
                       context:VNAAppControllerObserverContext];
 
 	// Load the styles into the main menu.
-    [self populateStyleMenu];
 
 	// Show the current unread count on the app icon
 	[self showUnreadCountOnApplicationIconAndWindowTitle];
@@ -464,18 +463,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
  */
 -(BOOL)application:(NSApplication *)theApplication openFile:(NSString *)filename
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	if ([filename.pathExtension isEqualToString:@"viennastyle"]) {
-		NSString * styleName = filename.lastPathComponent.stringByDeletingPathExtension;
-		if (![self installFilename:filename toPath:ArticleStyleLoader.stylesDirectoryURL.path]) {
-			prefs.displayStyle = styleName;
-		} else {
-            [self populateStyleMenu];
-			prefs.displayStyle = styleName;
-            runOKAlertPanel(NSLocalizedString(@"Vienna has installed a new style", nil), NSLocalizedString(@"The style \"%@\" has been installed to your Styles folder and added to the Style menu.", nil), styleName);
-		}
-		return YES;
-	}
 	if ([filename.pathExtension isEqualToString:VNAPluginBundleExtension]) {
 		NSString * path = PluginManager.pluginsDirectoryURL.path;
 		if ([self installFilename:filename toPath:path]) {
@@ -1046,29 +1033,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     }
 }
 
-- (void)populateStyleMenu {
-    NSMenu *menu = ((ViennaApp *)NSApp).styleMenu;
-
-    // Remove any existing menu items.
-    for (NSMenuItem *item in menu.itemArray) {
-        if (item.action == @selector(doSelectStyle:)) {
-            [menu removeItem:item];
-        }
-    }
-
-	// Reinitialise the styles map.
-	NSArray *styles = [ArticleStyleLoader reloadStylesMap].allKeys;
-    styles = [styles sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)];
-
-    // Create new menu items.
-	for (NSInteger index = 0; index < styles.count; ++index) {
-		NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:styles[index]
-                                                          action:@selector(doSelectStyle:)
-                                                   keyEquivalent:@""];
-		[menu insertItem:menuItem atIndex:index];
-	}
-}
-
 - (void)handleUpdateUnreadCount:(NSNotification *)nc
 {
 	[self showUnreadCountOnApplicationIconAndWindowTitle];
@@ -1381,15 +1345,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 	}
 }
 
-/* doSelectStyle
- * Handle a selection from the Style menu.
- */
--(IBAction)doSelectStyle:(id)sender
-{
-	NSMenuItem * menuItem = (NSMenuItem *)sender;
-	[Preferences standardPreferences].displayStyle = menuItem.title;
-}
-
 /* handleRefreshStatusChange
  * Handle a change of the refresh status.
  */
@@ -1459,13 +1414,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
             }];
         }
 	}
-}
-
-- (IBAction)openStylesPage:(id)sender
-{
-    NSBundle *bundle = NSBundle.mainBundle;
-    NSString *urlString = [bundle objectForInfoDictionaryKey:@"VNAStylesPage"];
-    [self openURLInDefaultBrowser:[NSURL URLWithString:urlString]];
 }
 
 - (IBAction)openScriptsPage:(id)sender
@@ -2353,10 +2301,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
         return NO;
 	} else if (theAction == @selector(makeTextSmaller:)) {
         return NO;
-	} else if (theAction == @selector(doSelectStyle:)) {
-		NSString * styleName = menuItem.title;
-		menuItem.state = [styleName isEqualToString:[Preferences standardPreferences].displayStyle] ? NSControlStateValueOn : NSControlStateValueOff;
-		return isMainWindowVisible;
 	} else if (theAction == @selector(unsubscribeFeed:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		if (folder) {

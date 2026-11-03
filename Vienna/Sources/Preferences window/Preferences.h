@@ -87,8 +87,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) NSInteger refreshFrequency;
 
 // Current display style
-@property (nonatomic, copy) NSString *displayStyle;
--(void)setDisplayStyle:(NSString *)newStyle withNotification:(BOOL)flag;
 @property (nonatomic) CGFloat textSizeMultiplier;
 
 // Article list font

@@ -48,7 +48,7 @@ NSNotificationName const MA_Notify_ReadingPaneChange = @"MA_Notify_ReadingPaneCh
 NSNotificationName const MA_Notify_RefreshStatus = @"MA_Notify_RefreshStatus";
 NSNotificationName const MA_Notify_ShowAppInStatusBarChanged = @"MA_Notify_ShowAppInStatusBarChanged";
 NSNotificationName const MA_Notify_ShowFolderImages = @"MA_Notify_ShowFolderImages";
-NSNotificationName const MA_Notify_StyleChange = @"MA_Notify_StyleChange";
+NSNotificationName const MA_Notify_TextSizeChange = @"MA_Notify_TextSizeChange";
 NSNotificationName const MA_Notify_SyncOpenReaderChange = @"MA_Notify_SyncOpenReaderChange";
 
 NSString * const MAPref_ArticleListFont = @"ArticleListFont";
@@ -63,7 +63,6 @@ NSString * const MAPref_SortColumn = @"SortColumn";
 NSString * const MAPref_CheckFrequency = @"CheckFrequencyInSeconds";
 NSString * const MAPref_ArticleListColumns = @"MessageColumns";
 NSString * const MAPref_CheckForNewArticlesOnStartup = @"CheckForNewMessagesOnStartup";
-NSString * const MAPref_ActiveStyleName = @"ActiveStyle";
 NSString * const MAPref_ActiveTextSizeMultiplier = @"TextSizeMultiplier";
 NSString * const MAPref_FolderStates = @"FolderStates";
 NSString * const MAPref_BacktrackQueueSize = @"BacktrackQueueSize";

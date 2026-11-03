@@ -48,7 +48,7 @@ extern NSNotificationName const MA_Notify_ReadingPaneChange;
 extern NSNotificationName const MA_Notify_RefreshStatus;
 extern NSNotificationName const MA_Notify_ShowAppInStatusBarChanged;
 extern NSNotificationName const MA_Notify_ShowFolderImages;
-extern NSNotificationName const MA_Notify_StyleChange NS_SWIFT_NAME(styleChanged);
+extern NSNotificationName const MA_Notify_TextSizeChange;
 extern NSNotificationName const MA_Notify_SyncOpenReaderChange; // Unused
 
 extern NSString * const MAPref_ArticleListFont;
@@ -63,7 +63,6 @@ extern NSString * const MAPref_SortColumn;
 extern NSString * const MAPref_CheckFrequency;
 extern NSString * const MAPref_ArticleListColumns;
 extern NSString * const MAPref_CheckForNewArticlesOnStartup;
-extern NSString * const MAPref_ActiveStyleName;
 extern NSString * const MAPref_ActiveTextSizeMultiplier;
 extern NSString * const MAPref_FolderStates;
 extern NSString * const MAPref_BacktrackQueueSize;

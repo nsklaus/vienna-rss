@@ -216,9 +216,6 @@
 			<property type="text" name="current selection" code="cuSE" access="r" description="Returns the text selected in the current article or web page">
 				<cocoa key="currentTextSelection"/>
 			</property>
-			<property type="text" name="display style" code="dpSY" description="The current display style for articles">
-				<cocoa key="displayStyle"/>
-			</property>
 			<property type="boolean" name="enable minimum font size" code="enMF" description="Enable minimum font size">
 				<cocoa key="enableMinimumFontSize"/>
 			</property>

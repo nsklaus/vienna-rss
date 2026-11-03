@@ -37,7 +37,6 @@
 #define VNA_LOG os_log_create("--", "Preferences")
 
 // Initial paths
-static NSString * const MA_DefaultStyleName = @"Default";
 static NSString * const MA_Database_Name = @"messages.db";
 static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 
@@ -71,7 +70,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     BOOL shouldSaveFeedSource;
     BOOL syncOpenReader;
     BOOL markUpdatedAsNew;
-    NSString *displayStyle;
     CGFloat textSizeMultiplier;
     NSString *defaultDatabase;
     NSString *feedSourcesFolder;
@@ -127,7 +125,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 		enableMinimumFontSize = [self boolForKey:MAPref_UseMinimumFontSize];
 		autoExpireDuration = [self integerForKey:MAPref_AutoExpireDuration];
 		openLinksInBackground = [self boolForKey:MAPref_OpenLinksInBackground];
-		displayStyle = [userPrefs stringForKey:MAPref_ActiveStyleName];
 		textSizeMultiplier = [userPrefs doubleForKey:MAPref_ActiveTextSizeMultiplier];
 		showFolderImages = [self boolForKey:MAPref_ShowFolderImages];
 		showStatusBar = [self boolForKey:MAPref_ShowStatusBar];
@@ -215,7 +212,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	defaultValues[MAPref_SortColumn] = MA_Field_LastUpdate;
 	defaultValues[MAPref_CheckFrequency] = @(MA_Default_Check_Frequency);
 	defaultValues[MAPref_MarkReadInterval] = @((float)MA_Default_Read_Interval);
-	defaultValues[MAPref_ActiveStyleName] = MA_DefaultStyleName;
 	defaultValues[MAPref_ActiveTextSizeMultiplier] = @1.0;
 	defaultValues[MAPref_BacktrackQueueSize] = @(MA_Default_BackTrackQueueSize);
 	defaultValues[MAPref_AutoSortFoldersTree] = [NSNumber numberWithInt:VNAFolderSortManual];
@@ -755,36 +751,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	}
 }
 
-/* displayStyle
- * Retrieves the name of the current article display style.
- */
--(NSString *)displayStyle
-{
-	return displayStyle;
-}
-
-/* setDisplayStyle
- * Changes the style used for displaying articles
- */
--(void)setDisplayStyle:(NSString *)newStyleName
-{
-	[self setDisplayStyle:[newStyleName copy] withNotification:YES];
-}
-
-/* setDisplayStyle
- * Changes the style used for displaying articles and optionally sends a notification.
- */
--(void)setDisplayStyle:(NSString *)newStyleName withNotification:(BOOL)flag
-{
-	if (![displayStyle isEqualToString:newStyleName]) {
-		displayStyle = newStyleName;
-		[self setString:displayStyle forKey:MAPref_ActiveStyleName];
-		if (flag) {
-			[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_StyleChange object:nil];
-		}
-	}
-}
-
 /* textSizeMultiplier
  * Return the textSizeMultiplier to be applied to an ArticleView
  */
@@ -801,7 +767,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	if (newValue != textSizeMultiplier) {
 		textSizeMultiplier = newValue;
 		[self setObject:@(newValue) forKey:MAPref_ActiveTextSizeMultiplier];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_StyleChange object:nil];
+		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_TextSizeChange object:nil];
 	}
 }
 

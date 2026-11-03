@@ -33,6 +33,7 @@ Personal tweaks on top of upstream Vienna, kept on the `perso` branch.
   opens in the default browser.
 - **No JavaScript** — always off for article content; the setting and `script.js` styles are gone.
 - **No Unified layout** — only the Report and Condensed layouts remain.
+- **Default style only** — the other styles, the Style menu and the toolbar button are gone.
 
 ## Building
 

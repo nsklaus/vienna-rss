@@ -23,44 +23,14 @@ import Foundation
 extension ArticleConverter {
 
     func setup() {
-        // Update the article content style when the active display style has
-        // changed.
-        NotificationCenter.default.addObserver(self, selector: #selector(self.initForCurrentStyle), name: .styleChanged, object: nil)
-
-        self.initForCurrentStyle()
-    }
-
-    func initForCurrentStyle() {
-        self.initForStyle(Preferences.standard.displayStyle)
-    }
-
-    func initForStyle(_ name: String) {
-        guard let pathString = ArticleStyleLoader.stylesMap[name] as? String else {
-            self.styleChangeFailed(name)
-            return
+        guard let styleUrl = Bundle.main.sharedSupportURL?.appendingPathComponent("Styles/Default.viennastyle") else {
+            preconditionFailure("Default style is missing!")
         }
-        let path = URL(fileURLWithPath: pathString)
-        self.initForStyle(at: path)
+        self.initForStyle(at: styleUrl)
     }
 
     // swiftlint:disable:next unavailable_function
     func initForStyle(at path: URL) {
         preconditionFailure("must be overridden by subclasses")
-    }
-
-    func styleChangeFailed(_ name: String) {
-        // If the template is invalid, revert to the default style
-        // which should ALWAYS be valid.
-        assert(name != "Default", "Default style is corrupted!")
-
-        // Warn the user.
-        let title = String(format: NSLocalizedString("The style %@ appears to be missing or corrupted", comment: "Title of an alert"), name)
-        let body = NSLocalizedString("The Default style will be used instead.", comment: "Body of an alert")
-
-        runOKAlertPanelPlain(title, body)
-
-        // We need to reset the preferences without firing off a notification since we want the
-        // style change to happen immediately.
-        Preferences.standard.setDisplayStyle("Default", withNotification: false)
     }
 }

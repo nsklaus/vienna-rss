@@ -125,8 +125,8 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
                                name:MA_Notify_ReadingPaneChange
                              object:nil];
     [notificationCenter addObserver:self
-                           selector:@selector(handleStyleChange:)
-                               name:MA_Notify_StyleChange
+                           selector:@selector(handleTextSizeChange:)
+                               name:MA_Notify_TextSizeChange
                              object:nil];
     [notificationCenter addObserver:self
                            selector:@selector(handleRefreshArticle:)
@@ -672,10 +672,10 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	}
 }
 
-/* handleStyleChange
- * Respond to an article style change
+/* handleTextSizeChange
+ * Respond to a change of the article text size
  */
--(void)handleStyleChange:(NSNotification *)notification
+-(void)handleTextSizeChange:(NSNotification *)notification
 {
     if (self == self.articleController.mainArticleView) {
         [self performSelector:@selector(refreshArticleAtCurrentRow) withObject:nil afterDelay:0.0];

@@ -23,22 +23,6 @@
 			</array>
 		</dict>
 		<dict>
-			<key>CFBundleTypeIconFile</key>
-			<string>StyleIcon</string>
-			<key>CFBundleTypeIconSystemGenerated</key>
-			<integer>1</integer>
-			<key>CFBundleTypeName</key>
-			<string>Vienna style</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Default</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>com.vienna-rss.style</string>
-			</array>
-		</dict>
-		<dict>
 			<key>CFBundleTypeName</key>
 			<string>Open Scripting Architecture script</string>
 			<key>CFBundleTypeRole</key>
@@ -167,29 +151,6 @@
 				</array>
 			</dict>
 		</dict>
-		<dict>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>com.apple.bundle</string>
-				<string>com.apple.package</string>
-			</array>
-			<key>UTTypeDescription</key>
-			<string>Vienna style</string>
-			<key>UTTypeIcons</key>
-			<dict>
-				<key>UTTypeIconText</key>
-				<string>Style</string>
-			</dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.vienna-rss.style</string>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key>
-				<array>
-					<string>viennastyle</string>
-				</array>
-			</dict>
-		</dict>
 	</array>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
@@ -226,7 +187,5 @@
 	<string>https://www.vienna-rss.com/</string>
 	<key>VNAScriptsPage</key>
 	<string>https://www.vienna-rss.com/faq#How_do_I_create_my_own_scripts</string>
-	<key>VNAStylesPage</key>
-	<string>https://www.vienna-rss.com/extras/</string>
 </dict>
 </plist>

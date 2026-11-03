@@ -304,7 +304,6 @@
 -(NSInteger)minimumFontSize				{ return [Preferences standardPreferences].minimumFontSize; }
 -(BOOL)enableMinimumFontSize		{ return [Preferences standardPreferences].enableMinimumFontSize; }
 -(NSInteger)refreshFrequency				{ return [Preferences standardPreferences].refreshFrequency; }
--(NSString *)displayStyle			{ return [Preferences standardPreferences].displayStyle; }
 -(BOOL)statusBarVisible				{ return [Preferences standardPreferences].showStatusBar; }
 -(BOOL)filterBarVisible				{ return [Preferences standardPreferences].showFilterBar; }
 
@@ -320,7 +319,6 @@
 -(void)setMinimumFontSize:(NSInteger)newSize				{ [Preferences standardPreferences].minimumFontSize = newSize; }
 -(void)setEnableMinimumFontSize:(BOOL)flag			{ [Preferences standardPreferences].enableMinimumFontSize = flag; }
 -(void)setRefreshFrequency:(NSInteger)newFrequency		{ [Preferences standardPreferences].refreshFrequency = newFrequency; }
--(void)setDisplayStyle:(NSString *)newStyle			{ [Preferences standardPreferences].displayStyle = [newStyle copy]; }
 -(void)setStatusBarVisible:(BOOL)flag				{ [Preferences standardPreferences].showStatusBar = flag; }
 -(void)setFilterBarVisible:(BOOL)flag				{ [Preferences standardPreferences].showFilterBar = flag; }
 

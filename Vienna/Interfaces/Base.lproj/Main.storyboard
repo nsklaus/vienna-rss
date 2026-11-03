@@ -433,18 +433,6 @@ CA
                                                 </items>
                                             </menu>
                                         </menuItem>
-                                        <menuItem title="Style" id="826">
-                                            <menu key="submenu" title="Style" id="827">
-                                                <items>
-                                                    <menuItem isSeparatorItem="YES" id="Pg5-JZ-O2D"/>
-                                                    <menuItem title="More Styles…" id="2S3-dG-ZPg">
-                                                        <connections>
-                                                            <action selector="openStylesPage:" target="Ady-hI-5gd" id="pk4-6e-u9J"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                </items>
-                                            </menu>
-                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="1261"/>
                                         <menuItem title="Hide Toolbar" id="1258">
                                             <connections>
@@ -717,7 +705,6 @@ CA
                         <outlet property="delegate" destination="Voe-Tx-rLC" id="PrD-fu-P6m"/>
                         <outlet property="dockMenu" destination="JWi-Bw-kAV" id="S3Z-Bl-WjG"/>
                         <outlet property="sparkleUpdaterController" destination="LzF-8y-hiG" id="twm-xX-uFy"/>
-                        <outlet property="styleMenu" destination="827" id="1mz-vS-fyL"/>
                     </connections>
                 </application>
                 <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -829,7 +816,6 @@ CA
                     <connections>
                         <outlet property="actionToolbarItemMenu" destination="0bc-TU-NSg" id="ixN-bt-tEG"/>
                         <outlet property="filterToolbarItemMenu" destination="Mx2-fn-A84" id="9li-Tg-XaM"/>
-                        <outlet property="styleToolbarItemMenu" destination="mit-Vi-iR1" id="dKg-eX-ZQD"/>
                         <outlet property="subscribeToolbarItemMenu" destination="tQg-b5-Yiu" id="v7i-lR-S6e"/>
                         <segue destination="Lnj-Xr-xyt" kind="relationship" relationship="window.shadowedContentViewController" id="ewP-y3-3Jh"/>
                     </connections>
@@ -952,20 +938,6 @@ CA
                             </connections>
                         </menuItem>
                     </items>
-                </menu>
-                <menu identifier="StylesMenu" id="mit-Vi-iR1" userLabel="Style Menu">
-                    <items>
-                        <menuItem isSeparatorItem="YES" id="Bld-FV-QeM"/>
-                        <menuItem title="More Styles…" id="MaO-r1-tcm">
-                            <modifierMask key="keyEquivalentModifierMask"/>
-                            <connections>
-                                <action selector="openStylesPage:" target="raK-bg-5Pk" id="YsY-VC-HFK"/>
-                            </connections>
-                        </menuItem>
-                    </items>
-                    <connections>
-                        <outlet property="delegate" destination="kcT-7Q-VSK" id="USO-HL-cLd"/>
-                    </connections>
                 </menu>
             </objects>
             <point key="canvasLocation" x="-1" y="650"/>

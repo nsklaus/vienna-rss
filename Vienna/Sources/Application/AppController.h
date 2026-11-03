@@ -55,7 +55,6 @@
 -(IBAction)openHomePage:(id)sender;
 -(IBAction)viewArticlePages:(id)sender;
 -(IBAction)doSelectScript:(id)sender;
--(IBAction)doSelectStyle:(id)sender;
 -(IBAction)doOpenScriptsFolder:(id)sender;
 -(IBAction)viewSourceHomePage:(id)sender;
 -(IBAction)emptyTrash:(id)sender;
@@ -65,7 +64,6 @@
 -(IBAction)updateRemoteSubscriptions:(id)sender;
 -(IBAction)refreshAllSubscriptions:(id)sender;
 -(IBAction)cancelAllRefreshes:(id)sender;
--(IBAction)openStylesPage:(id)sender;
 -(IBAction)showMainWindow:(id)sender;
 -(IBAction)skipFolder:(id)sender;
 -(IBAction)getInfo:(id)sender;
