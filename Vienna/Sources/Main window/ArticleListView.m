@@ -1167,6 +1167,19 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
     return theAttributedString;
 }
 
+/* selectionIndexesForProposedSelection [delegate]
+ * The user can't leave the list without a selected article: a click in the empty
+ * area below the articles keeps the current selection. Only user actions come here,
+ * so the code can still clear the selection, as when switching folders.
+ */
+-(NSIndexSet *)tableView:(NSTableView *)tableView selectionIndexesForProposedSelection:(NSIndexSet *)proposedSelectionIndexes
+{
+    if (proposedSelectionIndexes.count == 0 && tableView.numberOfRows > 0) {
+        return tableView.selectedRowIndexes;
+    }
+    return proposedSelectionIndexes;
+}
+
 /* tableViewSelectionDidChange [delegate]
  * Handle the selection changing in the table view unless blockSelectionHandler is set.
  */

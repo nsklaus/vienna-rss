@@ -35,6 +35,7 @@ Forked from [ViennaRSS/vienna-rss](https://github.com/ViennaRSS/vienna-rss) mast
   (valid part kept, missing folders appended) instead of being thrown away.
 - **Single article in the preview pane** — with several articles selected, the preview shows only
   the last one selected instead of stacking them all; commands still apply to the whole selection.
+- **No empty selection** — a click in the empty area of the article list keeps the selected article.
 - **No Share plugins** — Mastodon, Buffer, Evernote, Facebook, Hootsuite, Instapaper, Pinboard,
   Wallabag and X are gone.
 - **No full HTML mode** — the preview always shows the feed's content, never the article's web page.
