@@ -88,7 +88,6 @@ Outside of frameworks managed by Swift Package Manager, specialized third-party 
 ## 🏭 Build System & Tooling
 - **Tooling:** Uses **Xcode** exclusively.
 - **Main Scheme:** `Vienna` (Debug build with full assertions).
-- with supporting schemes like `Deployment` (used for release builds, as seen in Makefile).
 
 ## 🧪 Testing
 Tests are contained under `/Vienna Tests/`. They use XCTest frameworks and generally follow the naming convention: `{ComponentName}Tests.*`. This directory is the primary location for validation efforts.

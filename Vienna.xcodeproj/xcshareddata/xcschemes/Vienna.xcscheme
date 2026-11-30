@@ -126,23 +126,5 @@
    <ArchiveAction
       buildConfiguration = "Deployment"
       revealArchiveInOrganizer = "YES">
-      <PostActions>
-         <ExecutionAction
-            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
-            <ActionContent
-               title = "Run Script"
-               scriptText = "#!/bin/bash -x&#10;&#10;&quot;${SRCROOT}/Scripts/PostArchive.sh&quot;&#10;">
-               <EnvironmentBuildable>
-                  <BuildableReference
-                     BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "8D15AC270486D014006FF6A4"
-                     BuildableName = "Vienna.app"
-                     BlueprintName = "Vienna"
-                     ReferencedContainer = "container:Vienna.xcodeproj">
-                  </BuildableReference>
-               </EnvironmentBuildable>
-            </ActionContent>
-         </ExecutionAction>
-      </PostActions>
    </ArchiveAction>
 </Scheme>

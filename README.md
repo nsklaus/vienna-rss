@@ -2,6 +2,9 @@
 
 modified Vienna.. removing useless stuff, tweaking here and there.
 
+Forked from [ViennaRSS/vienna-rss](https://github.com/ViennaRSS/vienna-rss) master at `667c69ad`
+(after 3.11.0 Beta 5, September 2026).
+
 ## Patches:
 
 - **Show media:thumbnail at top of articles (YouTube feeds)** — Vienna didn't display the video 
