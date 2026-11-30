@@ -28,8 +28,6 @@
 @protocol ArticleBaseView <BaseView>
     @property (readonly, nonatomic) BOOL selectFirstUnreadInFolder;
     @property (readonly, nonatomic) BOOL viewNextUnreadInFolder;
-	-(void)scrollDownDetailsOrNextUnread;
-	-(void)scrollUpDetailsOrGoBack;
 	-(void)scrollToArticle:(NSString *)guid;
 	-(void)refreshFolder:(NSInteger)refreshFlag;
 	@property (nonatomic, readonly) Article *selectedArticle;

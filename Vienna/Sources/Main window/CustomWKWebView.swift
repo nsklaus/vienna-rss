@@ -42,12 +42,6 @@ class CustomWKWebView: WKWebView {
         }
     }
 
-    @objc var canScrollDown: Bool {
-        evaluateScrollPossibilities().scrollDownPossible
-    }
-    @objc var canScrollUp: Bool {
-        evaluateScrollPossibilities().scrollUpPossible
-    }
     @objc var selectedText: String {
         getTextSelection()
     }
@@ -188,36 +182,6 @@ class CustomWKWebView: WKWebView {
     @available(macOS, deprecated: 11, message: "Use find(_:configuration:completionHandler:)")
     func search(_ text: String = "", upward: Bool = false) {
         self.evaluateJavaScript("window.find(textToFind='\(text)', matchCase=false, searchUpward=\(upward ? "true" : "false"), wrapAround=true)", completionHandler: nil)
-    }
-
-    private func evaluateScrollPossibilities() -> (scrollDownPossible: Bool, scrollUpPossible: Bool) {
-
-        // this is an idea adapted from Brent Simmons which he uses in NetNewsWire (https://github.com/brentsimmons/NetNewsWire)
-
-        var scrollDownPossible = false
-        var scrollUpPossible = false
-
-        let javascriptString = "var x = {contentHeight: document.body.scrollHeight, offsetY: window.scrollY}; x"
-
-        waitForAsyncExecution(until: DispatchTime.now() + DispatchTimeInterval.milliseconds(200)) { finishHandler in
-            self.evaluateJavaScript(javascriptString) { info, _ in
-
-                guard let info = info as? [String: Any] else {
-                    return
-                }
-                guard let contentHeight = info["contentHeight"] as? CGFloat, let offsetY = info["offsetY"] as? CGFloat else {
-                    return
-                }
-
-                let viewHeight = self.frame.height
-                scrollDownPossible = viewHeight + offsetY < contentHeight
-                scrollUpPossible = offsetY > 0.1
-
-                finishHandler()
-            }
-        }
-
-        return (scrollDownPossible, scrollUpPossible)
     }
 
     private func getTextSelection() -> String {

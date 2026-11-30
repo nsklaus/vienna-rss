@@ -843,26 +843,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	return result;
 }
 
--(void)scrollDownDetailsOrNextUnread
-{
-    if (articleText.canScrollDown) {
-        [(NSView *)articleText scrollPageDown:nil];
-    } else {
-        ArticleController * articleController = self.articleController;
-        [articleController markReadByArray:self.markedArticleRange readFlag:YES];
-        [articleController displayNextUnread];
-    }
-}
-
--(void)scrollUpDetailsOrGoBack
-{
-    if (articleText.canScrollUp) {
-        [(NSView *)articleText scrollPageUp:nil];
-    } else {
-        [self.articleController goBack:nil];
-    }
-}
-
 /* performFindPanelAction
  * Implement the search action.
  */
