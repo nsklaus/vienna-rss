@@ -95,7 +95,6 @@ extern NSString * const MAPref_SyncScheme;
 extern NSString * const MAPref_SyncingUser;
 extern NSString * const MAPref_SyncingAppId;
 extern NSString * const MAPref_SyncingAppKey;
-extern NSString * const MAPref_AlwaysAcceptBetas;
 extern NSString * const MAPref_UserAgentName;
 extern NSString * const MAPref_UseRelativeDates;
 extern NSString * const MAPref_ShowDetailsOnFeedCredentialsDialog;

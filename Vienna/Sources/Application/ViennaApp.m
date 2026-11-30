@@ -20,8 +20,6 @@
 
 #import "ViennaApp.h"
 
-@import Sparkle;
-
 #import "AppController.h"
 #import "Preferences.h"
 #import "Import.h"
@@ -35,8 +33,6 @@
 #import "Vienna-Swift.h"
 
 @interface ViennaApp ()
-
-@property (nonatomic) IBOutlet SPUStandardUpdaterController *sparkleUpdaterController;
 
 // MARK: Obsolete
 
@@ -299,7 +295,6 @@
 -(BOOL)readingPaneOnRight			{ return [Preferences standardPreferences].layout == VNALayoutCondensed; }
 -(NSInteger)filterMode					{ return [Preferences standardPreferences].filterMode; }
 -(BOOL)refreshOnStartup				{ return [Preferences standardPreferences].refreshOnStartup; }
--(BOOL)checkForNewOnStartup			{ return self.sparkleUpdaterController.updater.automaticallyChecksForUpdates; }
 -(BOOL)openLinksInBackground		{ return [Preferences standardPreferences].openLinksInBackground; }
 -(NSInteger)minimumFontSize				{ return [Preferences standardPreferences].minimumFontSize; }
 -(BOOL)enableMinimumFontSize		{ return [Preferences standardPreferences].enableMinimumFontSize; }
@@ -314,7 +309,6 @@
 -(void)setMarkReadInterval:(float)newInterval		{ [Preferences standardPreferences].markReadInterval = newInterval; }
 -(void)setRefreshOnStartup:(BOOL)flag				{ [Preferences standardPreferences].refreshOnStartup = flag; }
 -(void)setFilterMode:(NSInteger)newMode					{ [Preferences standardPreferences].filterMode = newMode; }
--(void)setCheckForNewOnStartup:(BOOL)flag			{ self.sparkleUpdaterController.updater.automaticallyChecksForUpdates = flag; }
 -(void)setOpenLinksInBackground:(BOOL)flag			{ [Preferences standardPreferences].openLinksInBackground = flag; }
 -(void)setMinimumFontSize:(NSInteger)newSize				{ [Preferences standardPreferences].minimumFontSize = newSize; }
 -(void)setEnableMinimumFontSize:(BOOL)flag			{ [Preferences standardPreferences].enableMinimumFontSize = flag; }

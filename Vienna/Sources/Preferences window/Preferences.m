@@ -21,7 +21,6 @@
 #import "Preferences.h"
 
 @import os.log;
-@import Sparkle;
 
 #import "Article.h"
 #import "ArticleListConstants.h"
@@ -60,7 +59,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     NSInteger newArticlesNotification;
     NSInteger foldersTreeSortMethod;
     BOOL refreshOnStartup;
-    BOOL alwaysAcceptBetas;
     BOOL enableMinimumFontSize;
     BOOL openLinksInBackground;
     BOOL hasPrefs;
@@ -156,9 +154,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 		_syncingAppId = [userPrefs stringForKey:MAPref_SyncingAppId];
 		_syncingAppKey = [userPrefs stringForKey:MAPref_SyncingAppKey];
 				
-		//Sparkle autoupdate
-        alwaysAcceptBetas = [self boolForKey:MAPref_AlwaysAcceptBetas];
-
 		if (shouldSaveFeedSource) {
 			[self createFeedSourcesFolderIfNecessary];
 		}
@@ -252,7 +247,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     defaultValues[MAPref_PreferOpenReaderWhenSubscribing] = boolNo;
     defaultValues[MAPref_SyncingAppId] = @"1000001359";
     defaultValues[MAPref_SyncingAppKey] = @"rAlfs2ELSuFxZJ5adJAW54qsNbUa45Qn";
-    defaultValues[MAPref_AlwaysAcceptBetas] = boolNo;
     defaultValues[MAPref_UserAgentName] = @"Vienna";
     defaultValues[MAPref_UseRelativeDates] = boolYes;
     defaultValues[MAPref_FeedListSizeMode] = [NSNumber numberWithInteger:VNAFeedListSizeModeSmall];
@@ -644,26 +638,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	if (flag != refreshOnStartup) {
 		refreshOnStartup = flag;
 		[self setBool:flag forKey:MAPref_CheckForNewArticlesOnStartup];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
-}
-
-/* alwaysAcceptBetas
- * Returns whether when checking for new versions, we should always search for Betas versions
- */
--(BOOL)alwaysAcceptBetas
-{
-	return alwaysAcceptBetas;
-}
-
-/* setAlwaysAcceptBetas
- * Changes whether or not Vienna always checks for cutting edge Beta binaries.
- */
--(void)setAlwaysAcceptBetas:(BOOL)flag
-{
-	if (flag != alwaysAcceptBetas) {
-		alwaysAcceptBetas = flag;
-		[self setBool:flag forKey:MAPref_AlwaysAcceptBetas];
 		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
 	}
 }

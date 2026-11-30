@@ -204,9 +204,6 @@
 			<property type="integer" name="auto expire duration" code="opED" description="The duration of articles before they are expired to the trash">
 				<cocoa key="autoExpireDuration"/>
 			</property>
-			<property type="boolean" name="check for new on startup" code="cnSU" description="Check for new versions of Vienna on startup">
-				<cocoa key="checkForNewOnStartup"/>
-			</property>
 			<property type="article" name="current article" code="cuAR" description="The current selected article being shown in the article list pane">
 				<cocoa key="currentArticle"/>
 			</property>

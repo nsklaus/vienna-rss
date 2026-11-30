@@ -32,12 +32,6 @@
                                                 <segue destination="wZu-Fr-9fZ" kind="show" id="6id-EG-QL4"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Check for Updates" id="1104">
-                                            <connections>
-                                                <action selector="checkForUpdates:" target="LzF-8y-hiG" id="1176"/>
-                                                <binding destination="LzF-8y-hiG" name="enabled" keyPath="updater.canCheckForUpdates" id="CC1-3R-dew"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="143"/>
                                         <menuItem title="Empty Trash" id="961">
                                             <string key="keyEquivalent" base64-UTF8="YES">
@@ -693,7 +687,6 @@ CA
                         <outlet property="articleMenu" destination="300" id="299-Bq-gOu"/>
                         <outlet property="delegate" destination="Voe-Tx-rLC" id="PrD-fu-P6m"/>
                         <outlet property="dockMenu" destination="JWi-Bw-kAV" id="S3Z-Bl-WjG"/>
-                        <outlet property="sparkleUpdaterController" destination="LzF-8y-hiG" id="twm-xX-uFy"/>
                     </connections>
                 </application>
                 <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -701,11 +694,6 @@ CA
                     <connections>
                         <outlet property="columnsMenu" destination="442" id="1050"/>
                         <outlet property="sortByMenu" destination="387" id="1054"/>
-                    </connections>
-                </customObject>
-                <customObject id="LzF-8y-hiG" userLabel="Sparkle Updater Controller" customClass="SPUStandardUpdaterController">
-                    <connections>
-                        <outlet property="updaterDelegate" destination="Voe-Tx-rLC" id="FX5-mv-uqG"/>
                     </connections>
                 </customObject>
                 <userDefaultsController representsSharedInstance="YES" id="6A7-UP-2hS"/>

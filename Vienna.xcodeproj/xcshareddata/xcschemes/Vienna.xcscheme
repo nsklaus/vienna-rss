@@ -56,10 +56,6 @@
             argument = "-CheckForNewMessagesOnStartup NO"
             isEnabled = "YES">
          </CommandLineArgument>
-         <CommandLineArgument
-            argument = "-SUEnableAutomaticChecks NO"
-            isEnabled = "YES">
-         </CommandLineArgument>
       </CommandLineArguments>
       <Testables>
          <TestableReference

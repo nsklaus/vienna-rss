@@ -73,7 +73,6 @@
 @property (nonatomic) float markReadInterval;
 @property (readonly, nonatomic) BOOL readingPaneOnRight;
 @property (nonatomic) BOOL refreshOnStartup;
-@property (nonatomic) BOOL checkForNewOnStartup;
 @property (nonatomic) BOOL openLinksInBackground;
 @property (nonatomic) NSInteger minimumFontSize;
 @property (nonatomic) BOOL enableMinimumFontSize;

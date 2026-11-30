@@ -37,7 +37,6 @@
                         <tabViewItem identifier="general" image="gearshape" catalog="system" id="GJ3-1q-004" userLabel="General"/>
                         <tabViewItem image="paintbrush" catalog="system" id="WK4-g4-vJd" userLabel="Appearance"/>
                         <tabViewItem identifier="syncing" image="arrow.trianglehead.2.counterclockwise" catalog="system" id="zkN-he-3BT" userLabel="Syncing"/>
-                        <tabViewItem identifier="updates" image="square.and.arrow.down" catalog="system" id="qyx-3u-1Io" userLabel="Updates"/>
                         <tabViewItem identifier="advanced" image="wrench.and.screwdriver" catalog="system" id="iEw-AM-tMF" userLabel="Advanced"/>
                     </tabViewItems>
                     <viewControllerTransitionOptions key="transitionOptions" allowUserInteraction="YES"/>
@@ -54,7 +53,6 @@
                         <segue destination="T2z-OK-VtO" kind="relationship" relationship="tabItems" id="6Vg-uY-Mf8"/>
                         <segue destination="U0J-a5-0Pj" kind="relationship" relationship="tabItems" id="xeK-ti-Mcf"/>
                         <segue destination="Lfh-L2-KcO" kind="relationship" relationship="tabItems" id="pGt-jk-DnP"/>
-                        <segue destination="wyk-W1-xMh" kind="relationship" relationship="tabItems" id="BmJ-Po-w7r"/>
                         <segue destination="NjZ-bv-EoA" kind="relationship" relationship="tabItems" id="hXv-rQ-6hP"/>
                     </connections>
                 </tabViewController>
@@ -934,62 +932,12 @@
             </objects>
             <point key="canvasLocation" x="-362" y="1124"/>
         </scene>
-        <!--Updates-->
-        <scene sceneID="fY4-8F-Vij">
-            <objects>
-                <viewController title="Updates" id="wyk-W1-xMh" customClass="UpdatePreferencesViewController" sceneMemberID="viewController">
-                    <view key="view" id="37U-37-0Sn">
-                        <rect key="frame" x="0.0" y="0.0" width="450" height="78"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                        <subviews>
-                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="FqV-7o-x3D">
-                                <rect key="frame" x="18" y="41" width="412" height="18"/>
-                                <buttonCell key="cell" type="check" title="Check for newer versions of Vienna on start up" bezelStyle="regularSquare" imagePosition="left" inset="2" id="haP-20-AwJ">
-                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                </buttonCell>
-                                <connections>
-                                    <binding destination="eQA-bh-7fE" name="value" keyPath="updater.automaticallyChecksForUpdates" id="0W5-Vp-vyg"/>
-                                </connections>
-                            </button>
-                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="5PT-JI-Zq4">
-                                <rect key="frame" x="36" y="19" width="394" height="18"/>
-                                <buttonCell key="cell" type="check" title="Search for latest beta versions" bezelStyle="regularSquare" imagePosition="left" inset="2" id="u92-Bh-Wrz">
-                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                </buttonCell>
-                                <connections>
-                                    <action selector="changeAlwaysAcceptBetas:" target="wyk-W1-xMh" id="4q9-1K-wEy"/>
-                                    <binding destination="eQA-bh-7fE" name="enabled" keyPath="updater.automaticallyChecksForUpdates" id="n4D-P8-96i"/>
-                                </connections>
-                            </button>
-                        </subviews>
-                        <constraints>
-                            <constraint firstItem="5PT-JI-Zq4" firstAttribute="top" secondItem="FqV-7o-x3D" secondAttribute="bottom" constant="6" symbolic="YES" id="DiG-Kv-7DI"/>
-                            <constraint firstItem="FqV-7o-x3D" firstAttribute="top" secondItem="37U-37-0Sn" secondAttribute="top" constant="20" symbolic="YES" id="EjR-MU-lHc"/>
-                            <constraint firstAttribute="trailing" secondItem="FqV-7o-x3D" secondAttribute="trailing" constant="20" symbolic="YES" id="MR9-di-a5s"/>
-                            <constraint firstAttribute="bottom" secondItem="5PT-JI-Zq4" secondAttribute="bottom" constant="20" symbolic="YES" id="kYt-eB-FZB"/>
-                            <constraint firstItem="FqV-7o-x3D" firstAttribute="leading" secondItem="37U-37-0Sn" secondAttribute="leading" constant="20" symbolic="YES" id="nPj-ax-Z4K"/>
-                            <constraint firstAttribute="trailing" secondItem="5PT-JI-Zq4" secondAttribute="trailing" constant="20" symbolic="YES" id="rwv-fs-g7D"/>
-                            <constraint firstItem="5PT-JI-Zq4" firstAttribute="leading" secondItem="FqV-7o-x3D" secondAttribute="leading" constant="18" id="wHc-gi-zTa"/>
-                        </constraints>
-                    </view>
-                    <connections>
-                        <outlet property="alwaysAcceptBetas" destination="5PT-JI-Zq4" id="Rt4-3D-Piw"/>
-                    </connections>
-                </viewController>
-                <customObject id="mJu-QW-8f4" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
-                <customObject id="eQA-bh-7fE" userLabel="Sparkle Updater Controller" customClass="SPUStandardUpdaterController"/>
-            </objects>
-            <point key="canvasLocation" x="619" y="928"/>
-        </scene>
     </scenes>
     <resources>
         <image name="NSFollowLinkFreestandingTemplate" width="20" height="20"/>
         <image name="arrow.trianglehead.2.counterclockwise" catalog="system" width="15" height="18"/>
         <image name="gearshape" catalog="system" width="16" height="16"/>
         <image name="paintbrush" catalog="system" width="17" height="18"/>
-        <image name="square.and.arrow.down" catalog="system" width="15" height="17"/>
         <image name="wrench.and.screwdriver" catalog="system" width="19" height="18"/>
     </resources>
 </document>

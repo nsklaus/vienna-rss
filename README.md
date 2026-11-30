@@ -41,6 +41,8 @@ modified Vienna.. removing useless stuff, tweaking here and there.
 - **Images fit the preview pane** — they shrink when the pane is too narrow or too short, and never
   grow past their own size.
 - **No built-in help** — the Help menu only keeps the link to the web site.
+- **No updater** — Sparkle is gone, with the Check for Updates menu item and the Updates preferences;
+  the fork never downloads anything from upstream.
 
 ## Building
 

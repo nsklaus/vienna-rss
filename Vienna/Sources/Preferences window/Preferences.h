@@ -69,9 +69,6 @@ NS_ASSUME_NONNULL_BEGIN
 // Refresh all subscriptions on startup
 @property (nonatomic) BOOL refreshOnStartup;
 
-// When checking a newer version, always search for Betas versions
-@property (nonatomic) BOOL alwaysAcceptBetas;
-
 // Opening URL links in Vienna
 
 // Opening URL links in background
