@@ -93,6 +93,8 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
 @property (nonatomic) NSInteger nextSiblingId;
 @property (nonatomic) NSInteger firstChildId;
 @property (readonly, nonatomic) NSInteger countOfCachedArticles;
+// count of new/updated articles fetched during the last feed refresh
+@property (readonly, nonatomic) NSInteger latestFetchCount;
 @property (nonatomic) NSInteger unreadCount;
 @property (nonatomic) VNAFolderType type;
 @property (nonatomic, readonly) VNAFolderFlag nonPersistedFlags;

@@ -16102,6 +16102,9 @@
         }
       }
     },
+    "Not available yet, skipped: %@" : {
+      "comment" : "Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"
+    },
     "One or more downloads are in progress" : {
       "comment" : "Message text of an alert",
       "localizations" : {
@@ -21752,6 +21755,9 @@
           }
         }
       }
+    },
+    "Short, ignored: %@" : {
+      "comment" : "Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"
     },
     "Show Filter Bar" : {
       "localizations" : {

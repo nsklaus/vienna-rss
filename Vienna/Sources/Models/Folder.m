@@ -665,6 +665,11 @@
     }
 }
 
+-(NSInteger)latestFetchCount
+{
+    return latestFetchCount;
+}
+
 /* resetArticleStatuses
  * iterate through the cache and empty the articles status
  */

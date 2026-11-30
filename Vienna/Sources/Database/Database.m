@@ -1756,7 +1756,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
             return;
          }
         
-        success = [db executeUpdate:@"INSERT INTO rss_guids (message_id, folder_id) VALUES (?, ?)", articleGuid, @(folderID)];
+        success = [self insertGuid:articleGuid forFolder:folderID inDatabase:db];
         if (!success) {
             NSLog(@"error = %@", [db lastErrorMessage]);
             *rollback = YES;
@@ -2695,6 +2695,30 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 	}];
 	
 	return [articleGuids copy];
+}
+
+/* addGuidToHistory
+ * Records a guid as downloaded for the specified folder, without adding an
+ * article: the feed's item is then ignored, like a deleted and purged article.
+ */
+-(BOOL)addGuidToHistory:(NSString *)guid forFolder:(NSInteger)folderId
+{
+	if (self.readOnly) {
+		return NO;
+	}
+	__block BOOL success;
+	[self.databaseQueue inDatabase:^(FMDatabase *db) {
+		success = [self insertGuid:guid forFolder:folderId inDatabase:db];
+	}];
+	return success;
+}
+
+/* insertGuid
+ * Adds a guid to the folder's history, inside the caller's database access.
+ */
+-(BOOL)insertGuid:(NSString *)guid forFolder:(NSInteger)folderId inDatabase:(FMDatabase *)db
+{
+	return [db executeUpdate:@"INSERT INTO rss_guids (message_id, folder_id) VALUES (?, ?)", guid, @(folderId)];
 }
 
 /*!

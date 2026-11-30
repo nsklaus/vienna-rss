@@ -39,6 +39,7 @@
 #import "XMLFeed.h"
 #import "XMLFeedParser.h"
 #import "HelperFunctions.h"
+#import "VNAYouTubeVideo.h"
 
 typedef NS_ENUM (NSInteger, Redirect301Status) {
     HTTP301Unknown = 0,
@@ -738,7 +739,6 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         return;
     }
 
-    __block NSUInteger newArticlesFromFeed = 0;
     Preferences *standardPreferences = [Preferences standardPreferences];
     if (standardPreferences.shouldSaveFeedSource) {
         NSString * feedSourcePath = folder.feedSourceFilePath;
@@ -881,20 +881,22 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     }
 
 
-    // Here's where we add the articles to the database
+    // Here's where we add the articles to the database. A YouTube video seen for
+    // the first time is held back until YouTube confirms it is not a short and can
+    // be watched.
     if (articleArray.count > 0u) {
         [folder resetArticleStatuses];
         NSArray *guidHistory = [dbManager guidHistoryForFolderId:folderId];
+        NSMutableArray *articlesToAdd = [NSMutableArray array];
         for (Article * article in articleArray) {
-            if ([folder createArticle:article guidHistory:guidHistory])
-            {
-                ++newArticlesFromFeed;
+            NSString *videoIdentifier = [VNAYouTubeVideo videoIdentifierForGUID:article.guid];
+            if (videoIdentifier && ![guidHistory containsObject:article.guid]) {
+                [self checkYouTubeVideo:videoIdentifier forArticle:article ofFolder:folder withLog:connectorItem];
+            } else {
+                [articlesToAdd addObject:article];
             }
         }
-    }
-
-    if (newArticlesFromFeed > 0u) {
-        [dbManager setLastUpdate:[NSDate date] forFolder:folderId];
+        [self addArticles:articlesToAdd toFolder:folder guidHistory:guidHistory];
     }
 
     // Mark the feed as succeeded
@@ -902,25 +904,108 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     [folder clearNonPersistedFlag:VNAFolderFlagBuggySync];
 
     // Send status to the activity log
-    if (newArticlesFromFeed == 0) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [connectorItem setStatus:NSLocalizedString(@"No new articles available", nil)];
-        });
-    } else {
-        NSString * logText = [NSString stringWithFormat:NSLocalizedString(@"%d new articles retrieved", nil), (int)newArticlesFromFeed];
-        dispatch_async(dispatch_get_main_queue(), ^{
-            connectorItem.status = logText;
-        });
-    }
+    [self reportNewArticlesOfFolder:folder withLog:connectorItem];
     [[NSNotificationCenter defaultCenter] vna_postNotificationOnMainThreadWithName:MA_Notify_ArticleListContentChange object:@(folder.itemId)];
 
     // Done with this connection
 
-    // Add to count of new articles so far
-    countOfNewArticles += newArticlesFromFeed;
-
     // If this folder also requires an image refresh, do that
     [self refreshImageForFolderIfNeeded:folder];
+}
+
+/* addArticles
+ * Add the articles to the folder, unless they are already in its history.
+ * Returns the number of new articles. Runs on the refresh queue.
+ */
+-(NSUInteger)addArticles:(NSArray<Article *> *)articles toFolder:(Folder *)folder guidHistory:(NSArray *)guidHistory
+{
+    NSUInteger newArticles = 0;
+    for (Article * article in articles) {
+        if ([folder createArticle:article guidHistory:guidHistory]) {
+            ++newArticles;
+        }
+    }
+    if (newArticles > 0u) {
+        [[Database sharedManager] setLastUpdate:[NSDate date] forFolder:folder.itemId];
+        // Add to count of new articles so far
+        countOfNewArticles += newArticles;
+    }
+    return newArticles;
+}
+
+/* reportNewArticlesOfFolder
+ * Show in the activity log how many articles the folder's last refresh brought.
+ */
+-(void)reportNewArticlesOfFolder:(Folder *)folder withLog:(ActivityItem *)log
+{
+    NSInteger count = folder.latestFetchCount;
+    NSString *logText = count == 0
+        ? NSLocalizedString(@"No new articles available", nil)
+        : [NSString stringWithFormat:NSLocalizedString(@"%d new articles retrieved", nil), (int)count];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        log.status = logText;
+    });
+}
+
+#pragma mark YouTube shorts and upcoming videos
+
+/* checkYouTubeVideo
+ * Ask YouTube what the video is before adding its article. Runs on the refresh
+ * queue; the answer is handled there too.
+ */
+-(void)checkYouTubeVideo:(NSString *)videoIdentifier forArticle:(Article *)article ofFolder:(Folder *)folder withLog:(ActivityItem *)log
+{
+    __weak typeof(self)weakSelf = self;
+    [self addConnection:[VNAYouTubeVideo requestForVideoIdentifier:videoIdentifier]
+      completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        RefreshManager *strongSelf = weakSelf;
+        if (!strongSelf) {
+            return;
+        }
+        NSData *responseData = (!error && ((NSHTTPURLResponse *)response).statusCode == 200) ? data : nil;
+        dispatch_async(strongSelf->_queue, ^{
+            VNAYouTubeVideo *video = [[VNAYouTubeVideo alloc] initWithResponseData:responseData];
+            [strongSelf addYouTubeVideo:video withArticle:article toFolder:folder withLog:log];
+        });
+    }];
+}
+
+/* addYouTubeVideo
+ * A short is never wanted: its guid is recorded without an article, so the feed's
+ * item is ignored for good. An upcoming live stream or premiere is left out of the
+ * database, so the next refresh sees it as new and checks it again. Any other video
+ * is added, dated from its start when it is a live stream or premiere.
+ */
+-(void)addYouTubeVideo:(VNAYouTubeVideo *)video withArticle:(Article *)article toFolder:(Folder *)folder withLog:(ActivityItem *)log
+{
+    Database *dbManager = [Database sharedManager];
+    if ([dbManager folderFromID:folder.itemId] == nil) {
+        return; // the folder was deleted during the check
+    }
+
+    switch (video.kind) {
+        case VNAYouTubeVideoKindShort:
+            [dbManager addGuidToHistory:article.guid forFolder:folder.itemId];
+            [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Short, ignored: %@",
+                                                                         @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
+            return;
+        case VNAYouTubeVideoKindUpcoming:
+            [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Not available yet, skipped: %@",
+                                                                         @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
+            return;
+        case VNAYouTubeVideoKindAvailable:
+            break;
+    }
+
+    if (video.startDate) {
+        article.publicationDate = video.startDate;
+    }
+    if ([self addArticles:@[article] toFolder:folder guidHistory:[dbManager guidHistoryForFolderId:folder.itemId]] > 0u) {
+        [self reportNewArticlesOfFolder:folder withLog:log];
+        NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
+        [nc vna_postNotificationOnMainThreadWithName:MA_Notify_ArticleListContentChange object:@(folder.itemId)];
+        [nc vna_postNotificationOnMainThreadWithName:MA_Notify_FoldersUpdated object:@(folder.itemId)];
+    }
 }
 
 /* getRedirectURL

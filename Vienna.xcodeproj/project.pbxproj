@@ -109,6 +109,7 @@
 		435028AC165DE9E00018EDB7 /* NewSubscription.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502878165DE9DF0018EDB7 /* NewSubscription.m */; };
 		435028AD165DE9E00018EDB7 /* PluginManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350287A165DE9DF0018EDB7 /* PluginManager.m */; };
 		435028AF165DE9E00018EDB7 /* RefreshManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4350287E165DE9DF0018EDB7 /* RefreshManager.m */; };
+		09695C39670CEBB738D665DC /* VNAYouTubeVideo.m in Sources */ = {isa = PBXBuildFile; fileRef = 5625C019CB83BDB43AB83110 /* VNAYouTubeVideo.m */; };
 		435028B0165DE9E00018EDB7 /* SmartFolder.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502880165DE9DF0018EDB7 /* SmartFolder.m */; };
 		435028B1165DE9E00018EDB7 /* SearchMethod.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502882165DE9DF0018EDB7 /* SearchMethod.m */; };
 		435028B2165DE9E00018EDB7 /* SearchPanel.m in Sources */ = {isa = PBXBuildFile; fileRef = 43502884165DE9DF0018EDB7 /* SearchPanel.m */; };
@@ -387,6 +388,8 @@
 		4350287A165DE9DF0018EDB7 /* PluginManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = PluginManager.m; sourceTree = "<group>"; };
 		4350287D165DE9DF0018EDB7 /* RefreshManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RefreshManager.h; sourceTree = "<group>"; };
 		4350287E165DE9DF0018EDB7 /* RefreshManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RefreshManager.m; sourceTree = "<group>"; };
+		BDA11A7C58C54D8398825AAF /* VNAYouTubeVideo.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VNAYouTubeVideo.h; sourceTree = "<group>"; };
+		5625C019CB83BDB43AB83110 /* VNAYouTubeVideo.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VNAYouTubeVideo.m; sourceTree = "<group>"; };
 		4350287F165DE9DF0018EDB7 /* SmartFolder.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SmartFolder.h; sourceTree = "<group>"; };
 		43502880165DE9DF0018EDB7 /* SmartFolder.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SmartFolder.m; sourceTree = "<group>"; };
 		43502881165DE9DF0018EDB7 /* SearchMethod.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SearchMethod.h; sourceTree = "<group>"; };
@@ -1211,6 +1214,8 @@
 				664F87C613C62DFE00E266DE /* OpenReader.m */,
 				4350287D165DE9DF0018EDB7 /* RefreshManager.h */,
 				4350287E165DE9DF0018EDB7 /* RefreshManager.m */,
+				BDA11A7C58C54D8398825AAF /* VNAYouTubeVideo.h */,
+				5625C019CB83BDB43AB83110 /* VNAYouTubeVideo.m */,
 				3A60E6092114AD740004D81D /* URLRequestExtensions.h */,
 				3A60E60A2114AD740004D81D /* URLRequestExtensions.m */,
 			);
@@ -1781,6 +1786,7 @@
 				F6F2029F2D19DD3A004BB948 /* SubscribeViewController.m in Sources */,
 				F6F844EA2F0C6EBF00A8D8D6 /* TableHeaderCell.m in Sources */,
 				435028AF165DE9E00018EDB7 /* RefreshManager.m in Sources */,
+				09695C39670CEBB738D665DC /* VNAYouTubeVideo.m in Sources */,
 				F6AFC16D2CAFCD2E00106E80 /* SettingsTabViewController.swift in Sources */,
 				F6C136622D07408E009E42F8 /* HTMLParser.swift in Sources */,
 				435028B0165DE9E00018EDB7 /* SmartFolder.m in Sources */,

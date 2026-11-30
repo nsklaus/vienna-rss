@@ -162,4 +162,5 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(void)markStarredArticlesFromFolder:(Folder *)folder guidArray:(NSArray *)guidArray;
 @property (nonatomic, getter=isTrashEmpty, readonly) BOOL trashEmpty;
 -(NSArray *)guidHistoryForFolderId:(NSInteger)folderId;
+-(BOOL)addGuidToHistory:(NSString *)guid forFolder:(NSInteger)folderId;
 @end

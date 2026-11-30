@@ -6,6 +6,8 @@ modified Vienna.. removing useless stuff, tweaking here and there.
 
 - **Show media:thumbnail at top of articles (YouTube feeds)** — Vienna didn't display the video 
   thumbnail provided by YouTube feeds; it's now shown above the article text. 
+- **No YouTube shorts nor upcoming videos** — shorts never arrive; a scheduled live or premiere only
+  arrives once it can be watched, dated from its start.
 - **Allow hiding the preview pane in vertical layout too** — upstream only allowed it in
   horizontal layout.
 - **Every visible column in vertical layout** — the second line of each article shows all the
