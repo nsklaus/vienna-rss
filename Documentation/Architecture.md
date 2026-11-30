@@ -71,7 +71,6 @@ The application follows a typical macOS app structure, including:
 │   │   └── Shared         # Generic utility extensions & networking helpers
 │   ├── Interfaces         # Cocoa UI view definitions (NSWindowControllers/Panels)
 │   └── SharedSupport      # Implementation of standard plugins and styles (.plist)
-├── Vienna Tests           # Unit tests (.m files + some .swift files)
 ├── External               # Low maintenance third-party dependencies
 ```
 
@@ -88,14 +87,6 @@ Outside of frameworks managed by Swift Package Manager, specialized third-party 
 ## 🏭 Build System & Tooling
 - **Tooling:** Uses **Xcode** exclusively.
 - **Main Scheme:** `Vienna` (Debug build with full assertions).
-
-## 🧪 Testing
-Tests are contained under `/Vienna Tests/`. They use XCTest frameworks and generally follow the naming convention: `{ComponentName}Tests.*`. This directory is the primary location for validation efforts.
-
-Building and tests running can be combined with the command:
-```bash
-xcodebuild test -project Vienna.xcodeproj -scheme Vienna
-```
 
 ---
 ## 📚 Related Documentation
