@@ -82,8 +82,6 @@ extern NSString * const MAPref_EmptyTrashNotification;
 extern NSString * const MAPref_ShowAppInStatusBar;
 extern NSString * const MAPref_ShowStatusBar;
 extern NSString * const MAPref_ShowFilterBar;
-extern NSString * const MAPref_LastViennaVersionRun;
-extern NSString * const MAPref_HighestViennaVersionRun;
 extern NSString * const MAPref_ShouldSaveFeedSource;
 extern NSString * const MAPref_ShouldSaveFeedSourceBackup;
 extern NSString * const MAPref_SearchMethod;

@@ -157,18 +157,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 		if (shouldSaveFeedSource) {
 			[self createFeedSourcesFolderIfNecessary];
 		}
-		
-		// Here is where we want to put any logic that depends on the last or highest version of Vienna that has been run.
-		NSString * bundleVersionString = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"];
-		if (bundleVersionString != nil) {
-			NSInteger bundleVersion = bundleVersionString.integerValue;
-			if (bundleVersion > 0) {
-				if (bundleVersion > [self integerForKey:MAPref_HighestViennaVersionRun]) {
-					[self setInteger:bundleVersion forKey:MAPref_HighestViennaVersionRun];
-				}
-				[self setInteger:bundleVersion forKey:MAPref_LastViennaVersionRun];
-			}
-		}
 	}
 	return self;
 }
@@ -222,8 +210,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	defaultValues[MAPref_Layout] = [NSNumber numberWithInt:VNALayoutReport];
 	defaultValues[MAPref_NewArticlesNotification] = [NSNumber numberWithInt:0];
 	defaultValues[MAPref_EmptyTrashNotification] = [NSNumber numberWithInt:VNAEmptyTrashWithWarning];
-	defaultValues[MAPref_HighestViennaVersionRun] = @0;
-	defaultValues[MAPref_LastViennaVersionRun] = @0;
 	defaultValues[MAPref_ShouldSaveFeedSource] = boolYes;
 	defaultValues[MAPref_ShouldSaveFeedSourceBackup] = boolNo;
     defaultValues[MAPref_ShowDetailsOnFeedCredentialsDialog] = boolNo;
