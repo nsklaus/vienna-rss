@@ -994,7 +994,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 {
 	Article * theArticle = self.selectedArticle;
 	if (theArticle != nil && !theArticle.isRead && ![Database sharedManager].readOnly) {
-		[self.articleController markReadByArray:@[theArticle] readFlag:YES];
+		[self.articleController markArticleReadWhileReading:theArticle];
 	}
 }
 

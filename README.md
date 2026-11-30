@@ -25,6 +25,8 @@ Forked from [ViennaRSS/vienna-rss](https://github.com/ViennaRSS/vienna-rss) mast
 - **Double-click opens the article like ⌘O** — same behavior as Open Article Page.
 - **Mark read when opening in a browser** — a checkbox in Preferences > Advanced decides it;
   upstream tied it to the "After a short delay" setting.
+- **The filter applies at once** — with Unread (or Flagged) on, an article marked read (or
+  unflagged) leaves the list right away, and the next one gets selected.
 - **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
   selected articles, like ⌘U.
 - **Folder order no longer gets scrambled** — upstream issue #1824: when the stored manual order

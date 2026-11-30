@@ -395,14 +395,11 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)displayNextUnread
 {
-	// mark current article read
 	Article * currentArticle = self.selectedArticle;
-	if (currentArticle != nil && !currentArticle.isRead) {
-		[self markReadByArray:@[currentArticle] readFlag:YES];
-	}
+	BOOL currentIsUnread = currentArticle != nil && !currentArticle.isRead;
 
-	// If there are any unread articles then select the nexst one
-	if ([Database sharedManager].countOfUnread > 0) {
+	// If there are any other unread articles then select the next one
+	if ([Database sharedManager].countOfUnread > (currentIsUnread ? 1 : 0)) {
 		// Search other articles in the same folder, starting from current position
         if (!mainArticleView.viewNextUnreadInFolder) {
 			// If nothing found and smart folder, search if we have other fresh articles from same folder
@@ -415,6 +412,12 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 				[self displayNextFolderWithUnread];
 			}
 		}
+	}
+
+	// Mark read the article we left, once the next one is selected: with an unread
+	// filter it leaves the list, which must not shift the search for the next one.
+	if (currentIsUnread) {
+		[self markReadByArray:@[currentArticle] readFlag:YES];
 	}
 }
 
@@ -620,30 +623,10 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 	    [self innerMarkReadByRefsArray:articleArray readFlag:YES];
         [self innerMarkFlaggedByArray:articleArray flagged:NO];
 		
-		Article * firstArticle = articleArray.firstObject;
-		// Should always be true
-		if (firstArticle != nil) {
-			// We want to select the next non-deleted article
-			NSUInteger articleIndex = [currentArrayOfArticles indexOfObject:firstArticle];
-			if (articleIndex != NSNotFound) {
-				NSUInteger count = currentArrayOfArticles.count;
-				for (NSUInteger i = articleIndex + 1; i < count; ++i) {
-                    Article * nextArticle = currentArrayOfArticles[i];
-					if (![articleArray containsObject:nextArticle]) {
-						guidToSelect = nextArticle.guid;
-						break;
-					}
-				}
-				
-				// Otherwise, we want to select the previous article.
-				if (guidToSelect == nil && articleIndex > 0) {
-                    Article * nextArticle = currentArrayOfArticles[articleIndex - 1];
-					guidToSelect = nextArticle.guid;
-				}
-				
-				// Deselect all now, we will select article after refresh
-				[mainArticleView scrollToArticle:nil];
-			}
+		if ([currentArrayOfArticles firstObjectCommonWithArray:articleArray] != nil) {
+			guidToSelect = [self articleToSelectAfterRemoving:articleArray fromArray:currentArrayOfArticles].guid;
+			// Deselect all now, we will select article after refresh
+			[mainArticleView scrollToArticle:nil];
 		}
 	}
 
@@ -783,7 +766,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 	[undoManager setActionName:NSLocalizedString(@"Flag", nil)];
 
     [self innerMarkFlaggedByArray:articleArray flagged:flagged];
-	[mainArticleView refreshFolder:VNARefreshRedrawList];
+	[self refreshAfterChangingArticles:articleArray];
 }
 
 /* innerMarkFlaggedByArray
@@ -824,8 +807,29 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markReadByArray:(NSArray *)articleArray readFlag:(BOOL)readFlag
 {
-	// Set up to undo this action
-	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;	
+	[self registerMarkReadUndo:articleArray readFlag:readFlag];
+    [self innerMarkReadByArray:articleArray readFlag:readFlag];
+	[self refreshAfterChangingArticles:articleArray];
+}
+
+/* markArticleReadWhileReading
+ * Mark read the article being read, after the read delay: unlike an article the
+ * user marks, it stays in the list while it is selected.
+ */
+-(void)markArticleReadWhileReading:(Article *)article
+{
+	[self registerMarkReadUndo:@[article] readFlag:YES];
+    [self innerMarkReadByArray:@[article] readFlag:YES];
+	articleToPreserve = article;
+	[self refreshAfterChangingArticles:@[]];
+}
+
+/* registerMarkReadUndo
+ * Set up to undo marking the articles read or unread.
+ */
+-(void)registerMarkReadUndo:(NSArray *)articleArray readFlag:(BOOL)readFlag
+{
+	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
 	SEL markReadUndoAction = readFlag ? @selector(markUnreadUndo:) : @selector(markReadUndo:);
 	[undoManager registerUndoWithTarget:self selector:markReadUndoAction object:articleArray];
 	[undoManager setActionName:NSLocalizedStringWithDefaultValue(@"markRead.undoAction",
@@ -833,10 +837,79 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 																 NSBundle.mainBundle,
 																 @"Mark Read",
 																 @"Name of an undo/redo action in the menu bar's Edit menu.")];
+}
 
-    [self innerMarkReadByArray:articleArray readFlag:readFlag];
+/* refreshAfterChangingArticles
+ * Articles changed state (read, flagged): reapply the filter, as they may no longer
+ * belong in the list. The changed items are articles or article references. The
+ * article kept for the reader (articleToPreserve) is kept only while it is selected
+ * and not changed by the user. When the selected article leaves the list, the next
+ * remaining one is selected, as after a deletion.
+ */
+-(void)refreshAfterChangingArticles:(NSArray *)changedItems
+{
+	Article * selectedArticle = self.selectedArticle;
+	if (articleToPreserve != nil
+		&& (articleToPreserve != selectedArticle
+			|| [[self keysOfItems:changedItems] containsObject:[self keyOfItem:articleToPreserve]])) {
+		articleToPreserve = nil;
+	}
 
-	[mainArticleView refreshFolder:VNARefreshRedrawList];
+	NSArray<Article *> * previousArticles = currentArrayOfArticles;
+	[mainArticleView refreshFolder:VNARefreshReapplyFilter];
+
+	if (selectedArticle != nil && ![currentArrayOfArticles containsObject:selectedArticle]) {
+		NSMutableArray<Article *> * removedArticles = [previousArticles mutableCopy];
+		[removedArticles removeObjectsInArray:currentArrayOfArticles];
+		Article * articleToSelect = [self articleToSelectAfterRemoving:removedArticles fromArray:previousArticles];
+		[mainArticleView scrollToArticle:articleToSelect.guid];
+		[mainArticleView ensureSelectedArticle];
+	}
+}
+
+/* keyOfItem
+ * A key designating an article, from the article or an article reference.
+ */
+-(NSString *)keyOfItem:(id)item
+{
+	return [NSString stringWithFormat:@"%ld/%@", (long)[item folderId], [item guid]];
+}
+
+/* keysOfItems
+ * The keys of articles or article references, to find them in another array.
+ */
+-(NSSet<NSString *> *)keysOfItems:(NSArray *)items
+{
+	NSMutableSet<NSString *> * keys = [NSMutableSet setWithCapacity:items.count];
+	for (id item in items) {
+		[keys addObject:[self keyOfItem:item]];
+	}
+	return keys;
+}
+
+/* articleToSelectAfterRemoving
+ * The article to select when the removed articles leave the list: the first
+ * remaining one after the first removed, or else the nearest remaining one before.
+ */
+-(Article *)articleToSelectAfterRemoving:(NSArray<Article *> *)removedArticles fromArray:(NSArray<Article *> *)articles
+{
+	NSUInteger firstIndex = [articles indexOfObjectPassingTest:^BOOL(Article * article, NSUInteger index, BOOL * stop) {
+		return [removedArticles containsObject:article];
+	}];
+	if (firstIndex == NSNotFound) {
+		return nil;
+	}
+	for (NSUInteger index = firstIndex + 1; index < articles.count; ++index) {
+		if (![removedArticles containsObject:articles[index]]) {
+			return articles[index];
+		}
+	}
+	for (NSUInteger index = firstIndex; index > 0; --index) {
+		if (![removedArticles containsObject:articles[index - 1]]) {
+			return articles[index - 1];
+		}
+	}
+	return nil;
 }
 
 /* innerMarkReadByArray
@@ -907,7 +980,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
         [undoManager setActionName:NSLocalizedString(@"Mark All Read", nil)];
     }
 
-	[mainArticleView refreshFolder:VNARefreshRedrawList];
+	[self refreshAfterChangingArticles:refArray];
 }
 
 /* wrappedMarkAllFoldersReadInArray
@@ -976,14 +1049,16 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 		}
 	}
 
-    // Refresh current view, which might involve some smart folder
-    for (Article * visibleArticle in currentArrayOfArticles) {
-        ArticleReference *reference = [ArticleReference makeReference:visibleArticle];
-        if ([refArray containsObject:reference]) {
-            visibleArticle.read = readFlag;
+    // Refresh current view, which might involve some smart folder. The whole folder
+    // array is updated, not only the visible articles: an article the filter took
+    // out of the list (marked read with the unread filter) must come back on undo.
+    NSSet<NSString *> * keys = [self keysOfItems:refArray];
+    for (Article * folderArticle in folderArrayOfArticles) {
+        if ([keys containsObject:[self keyOfItem:folderArticle]]) {
+            folderArticle.read = readFlag;
         }
     }
-    [mainArticleView refreshFolder:VNARefreshRedrawList];
+    [self refreshAfterChangingArticles:refArray];
 }
 
 /* addBacktrack
