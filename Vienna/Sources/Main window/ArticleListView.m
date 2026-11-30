@@ -524,7 +524,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		if ([db fieldByName:MA_Field_Subject].isVisible) {
 			++numberOfRowsInCell;
 		}
-		if ([db fieldByName:MA_Field_Folder].isVisible || [db fieldByName:MA_Field_LastUpdate].isVisible || [db fieldByName:MA_Field_Author].isVisible) {
+		if (self.detailFields.count > 0) {
 			++numberOfRowsInCell;
 		}
 		if ([db fieldByName:MA_Field_Link].isVisible) {
@@ -538,6 +538,50 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		}
 	}
 	articleList.rowHeight = (height + 2.0f) * (CGFloat)numberOfRowsInCell;
+}
+
+/* detailFields
+ * The visible fields that the condensed layout shows on its detail line: every
+ * column the user can show, except the ones with a line or a column of their own.
+ */
+-(NSArray<Field *> *)detailFields
+{
+	NSArray * ownPlace = @[MA_Field_Read, MA_Field_Flagged, MA_Field_HasEnclosure,
+						   MA_Field_Subject, MA_Field_Summary, MA_Field_Link];
+	NSMutableArray<Field *> * fields = [NSMutableArray array];
+	for (Field * field in Database.sharedManager.fields) {
+		if (field.isVisible && (field.customizationOptions & VNAFieldCustomizationVisibility)
+			&& ![ownPlace containsObject:field.name]) {
+			[fields addObject:field];
+		}
+	}
+	return fields;
+}
+
+/* stringForField
+ * The text of a field of the article, as the article list shows it.
+ */
+-(NSString *)stringForField:(NSString *)identifier ofArticle:(Article *)theArticle
+{
+	if ([identifier isEqualToString:MA_Field_LastUpdate]) {
+		return [NSDateFormatter vna_relativeDateStringFromDate:theArticle.lastUpdate];
+	} else if ([identifier isEqualToString:MA_Field_PublicationDate]) {
+		return [NSDateFormatter vna_relativeDateStringFromDate:theArticle.publicationDate];
+	} else if ([identifier isEqualToString:MA_Field_Folder]) {
+		return [Database.sharedManager folderFromID:theArticle.folderId].name;
+	} else if ([identifier isEqualToString:MA_Field_Author]) {
+		return theArticle.author;
+	} else if ([identifier isEqualToString:MA_Field_Link]) {
+		return theArticle.link;
+	} else if ([identifier isEqualToString:MA_Field_Subject]) {
+		return theArticle.title;
+	} else if ([identifier isEqualToString:MA_Field_Summary]) {
+		return theArticle.summary;
+	} else if ([identifier isEqualToString:MA_Field_Enclosure]) {
+		return theArticle.enclosure;
+	}
+	[NSException raise:@"ArticleListView unknown table column identifier exception" format:@"Unknown table column identifier: %@", identifier];
+	return @"";
 }
 
 /* showSortDirection
@@ -1101,26 +1145,14 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		
 		// Create the detail line that appears at the bottom.
 		NSDictionary * bottomLineDictPtr = bottomLineDict;
-		NSMutableString * summaryString = [NSMutableString stringWithString:@""];
-		NSString * delimiter = @"";
-
-		if ([db fieldByName:MA_Field_Folder].isVisible) {
-			Folder * folder = [db folderFromID:theArticle.folderId];
-			[summaryString appendFormat:@"%@", folder.name];
-			delimiter = @" - ";
-		}
-		if ([db fieldByName:MA_Field_LastUpdate].isVisible) {
-			[summaryString appendFormat:@"%@%@", delimiter, [NSDateFormatter vna_relativeDateStringFromDate:theArticle.lastUpdate]];
-			delimiter = @" - ";
-		}
-		if ([db fieldByName:MA_Field_Author].isVisible) {
-			if (!theArticle.author.vna_isBlank) {
-				[summaryString appendFormat:@"%@%@", delimiter, theArticle.author];
+		NSMutableArray<NSString *> * details = [NSMutableArray array];
+		for (Field * field in self.detailFields) {
+			NSString * detail = [self stringForField:field.name ofArticle:theArticle];
+			if (!detail.vna_isBlank) {
+				[details addObject:detail];
 			}
 		}
-		if (![summaryString isEqualToString:@""]) {
-			summaryString = [NSMutableString stringWithFormat:@"\n%@", summaryString];
-		}
+		NSString * summaryString = details.count > 0 ? [@"\n" stringByAppendingString:[details componentsJoinedByString:@" - "]] : @"";
 
 		NSMutableAttributedString * summaryAttributedString = [[NSMutableAttributedString alloc] initWithString:summaryString attributes:bottomLineDictPtr];
 		[summaryAttributedString fixFontAttributeInRange:NSMakeRange(0u, summaryAttributedString.length)];
@@ -1128,29 +1160,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		return theAttributedString;
 	}
 	
-	NSString * cellString;
-	if ([identifier isEqualToString:MA_Field_LastUpdate]) {
-        cellString = [NSDateFormatter vna_relativeDateStringFromDate:theArticle.lastUpdate];
-	} else if ([identifier isEqualToString:MA_Field_PublicationDate]) {
-		cellString = [NSDateFormatter vna_relativeDateStringFromDate:theArticle.publicationDate];
-	} else if ([identifier isEqualToString:MA_Field_Folder]) {
-		Folder * folder = [db folderFromID:theArticle.folderId];
-		cellString = folder.name;
-	} else if ([identifier isEqualToString:MA_Field_Author]) {
-		cellString = theArticle.author;
-	} else if ([identifier isEqualToString:MA_Field_Link]) {
-		cellString = theArticle.link;
-	} else if ([identifier isEqualToString:MA_Field_Subject]) {
-		cellString = theArticle.title;
-	} else if ([identifier isEqualToString:MA_Field_Summary]) {
-		cellString = theArticle.summary;
-	} else if ([identifier isEqualToString:MA_Field_Enclosure]) {
-		cellString = theArticle.enclosure;
-	} else {
-		cellString = @"";
-		[NSException raise:@"ArticleListView unknown table column identifier exception" format:@"Unknown table column identifier: %@", identifier];
-	}
-	
+	NSString * cellString = [self stringForField:identifier ofArticle:theArticle];
 	theAttributedString = [[NSMutableAttributedString alloc] initWithString:SafeString(cellString) attributes:(theArticle.isRead ? reportCellDict : unreadReportCellDict)];
 	[theAttributedString fixFontAttributeInRange:NSMakeRange(0u, theAttributedString.length)];
 

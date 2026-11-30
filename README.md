@@ -8,6 +8,8 @@ modified Vienna.. removing useless stuff, tweaking here and there.
   thumbnail provided by YouTube feeds; it's now shown above the article text. 
 - **Allow hiding the preview pane in vertical layout too** — upstream only allowed it in
   horizontal layout.
+- **Every visible column in vertical layout** — the second line of each article shows all the
+  checked columns (Date Published included), not only folder, last update and author.
 - **Unread titles in accent color, read titles dimmed** — read/unread visible at a glance; the
   bold setting now applies to all articles. i like bold.. what can i say.. Selected articles
   stay readable when the contextual menu is open.
