@@ -52,6 +52,8 @@
     IBOutlet NSButtonCell *markReadAfterNext;
     IBOutlet NSButtonCell *markReadAfterDelay;
     IBOutlet NSButton *markUpdatedAsNew;
+    IBOutlet NSButton *rejectYouTubeShorts;
+    IBOutlet NSTextField *minimumYouTubeVideoLength;
     NSMutableDictionary *appToPathMap;
 }
 
@@ -60,6 +62,13 @@
     [nc addObserver:self selector:@selector(handleReloadPreferences:) name:MA_Notify_CheckFrequencyChange object:nil];
     [nc addObserver:self selector:@selector(handleReloadPreferences:) name:MA_Notify_PreferenceChange object:nil];
     appToPathMap = [[NSMutableDictionary alloc] init];
+
+    // Whole minutes only
+    NSNumberFormatter *minutesFormatter = [[NSNumberFormatter alloc] init];
+    minutesFormatter.allowsFloats = NO;
+    minutesFormatter.minimum = @0;
+    minutesFormatter.maximum = @999;
+    minimumYouTubeVideoLength.formatter = minutesFormatter;
 }
 
 - (void)viewWillAppear {
@@ -140,6 +149,10 @@
     
     // Set whether updated articles are considered as new
     markUpdatedAsNew.state = prefs.markUpdatedAsNew ? NSControlStateValueOn : NSControlStateValueOff;
+
+    // Set which YouTube videos are rejected
+    rejectYouTubeShorts.state = [prefs boolForKey:MAPref_RejectYouTubeShorts] ? NSControlStateValueOn : NSControlStateValueOff;
+    minimumYouTubeVideoLength.integerValue = [prefs integerForKey:MAPref_MinimumYouTubeVideoLength];
     
     [self refreshLinkHandler];
 }
@@ -265,6 +278,25 @@
 -(IBAction)changeMarkUpdatedAsNew:(id)sender
 {
     [Preferences standardPreferences].markUpdatedAsNew = [sender state] == NSControlStateValueOn;
+}
+
+/* changeRejectYouTubeShorts
+ * Sets whether new YouTube shorts are left out of their feeds.
+ */
+-(IBAction)changeRejectYouTubeShorts:(id)sender
+{
+    [[Preferences standardPreferences] setBool:[sender state] == NSControlStateValueOn
+                                        forKey:MAPref_RejectYouTubeShorts];
+}
+
+/* changeMinimumYouTubeVideoLength
+ * Sets the length, in minutes, under which new YouTube videos are left out of
+ * their feeds; 0 lets every length through.
+ */
+-(IBAction)changeMinimumYouTubeVideoLength:(id)sender
+{
+    [[Preferences standardPreferences] setInteger:MAX([sender integerValue], 0)
+                                           forKey:MAPref_MinimumYouTubeVideoLength];
 }
 
 /* changeDownloadFolder

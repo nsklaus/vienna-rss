@@ -556,11 +556,11 @@
             <objects>
                 <viewController title="General" id="T2z-OK-VtO" customClass="GeneralPreferencesViewController" sceneMemberID="viewController">
                     <view key="view" id="6Zn-BI-L2K">
-                        <rect key="frame" x="0.0" y="0.0" width="458" height="508"/>
+                        <rect key="frame" x="0.0" y="0.0" width="458" height="599"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="rmx-sO-e7b">
-                                <rect key="frame" x="18" y="471" width="143" height="16"/>
+                                <rect key="frame" x="18" y="562" width="143" height="16"/>
                                 <textFieldCell key="cell" title="Check for new articles:" id="Oqg-6W-NAL">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -568,7 +568,7 @@
                                 </textFieldCell>
                             </textField>
                             <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Hd9-hf-LFo">
-                                <rect key="frame" x="164" y="464" width="145" height="25"/>
+                                <rect key="frame" x="164" y="555" width="145" height="25"/>
                                 <popUpButtonCell key="cell" type="push" title="Manually" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="7Za-ay-jlt" id="ohB-Gl-p3X">
                                     <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="menu"/>
@@ -606,7 +606,7 @@
                                 </connections>
                             </popUpButton>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="rjk-vu-JNM">
-                                <rect key="frame" x="36" y="443" width="231" height="18"/>
+                                <rect key="frame" x="36" y="534" width="231" height="18"/>
                                 <buttonCell key="cell" type="check" title="Check for new articles on start up" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="Ljf-Qd-6Ho">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -616,7 +616,7 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="YHk-qo-gYO">
-                                <rect key="frame" x="36" y="421" width="204" height="18"/>
+                                <rect key="frame" x="36" y="512" width="204" height="18"/>
                                 <buttonCell key="cell" type="check" title="Mark updated articles as new" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="4vm-80-j33">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -625,6 +625,54 @@
                                     <action selector="changeMarkUpdatedAsNew:" target="T2z-OK-VtO" id="aUt-w8-uaa"/>
                                 </connections>
                             </button>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Yt0-Lb-yt">
+                                <rect key="frame" x="18" y="476" width="105" height="16"/>
+                                <textFieldCell key="cell" title="YouTube videos:" id="Yt0-Lc-yt">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Yt1-Cb-yt">
+                                <rect key="frame" x="36" y="450" width="106" height="18"/>
+                                <buttonCell key="cell" type="check" title="Reject shorts" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="Yt1-Cc-yt">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="changeRejectYouTubeShorts:" target="T2z-OK-VtO" id="Yt1-Ac-yt"/>
+                                </connections>
+                            </button>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Yt2-Lb-yt">
+                                <rect key="frame" x="36" y="424" width="104" height="16"/>
+                                <textFieldCell key="cell" title="Minimum length:" id="Yt2-Lc-yt">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Yt3-Tf-yt">
+                                <rect key="frame" x="146" y="421" width="40" height="21"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="40" id="Yt3-Wd-yt"/>
+                                </constraints>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" alignment="right" title="5" drawsBackground="YES" id="Yt3-Tc-yt">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                                <connections>
+                                    <action selector="changeMinimumYouTubeVideoLength:" target="T2z-OK-VtO" id="Yt3-Ac-yt"/>
+                                </connections>
+                            </textField>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Yt4-Lb-yt">
+                                <rect key="frame" x="192" y="424" width="136" height="16"/>
+                                <textFieldCell key="cell" title="minutes (0 for none)" id="Yt4-Lc-yt">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="4Wi-RB-PIn">
                                 <rect key="frame" x="18" y="386" width="245" height="16"/>
                                 <textFieldCell key="cell" title="When new unread articles are retrieved:" id="iCs-T5-L1c">
@@ -904,13 +952,26 @@
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="rjk-vu-JNM" secondAttribute="trailing" constant="20" symbolic="YES" id="sq3-bO-a7Z"/>
                             <constraint firstItem="fZd-pw-BJu" firstAttribute="leading" secondItem="6Zn-BI-L2K" secondAttribute="leading" constant="20" symbolic="YES" id="twi-ks-uZK"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="mgd-Xn-r0g" secondAttribute="trailing" constant="20" symbolic="YES" id="wDU-d3-3wm"/>
-                            <constraint firstItem="4Wi-RB-PIn" firstAttribute="top" secondItem="YHk-qo-gYO" secondAttribute="bottom" constant="20" id="wQ6-J4-vmL"/>
+                            <constraint firstItem="4Wi-RB-PIn" firstAttribute="top" secondItem="Yt3-Tf-yt" secondAttribute="bottom" constant="20" id="wQ6-J4-vmL"/>
                             <constraint firstItem="iUw-Zm-YYQ" firstAttribute="leading" secondItem="6Zn-BI-L2K" secondAttribute="leading" constant="20" symbolic="YES" id="xDD-iS-eFM"/>
                             <constraint firstItem="7gv-LJ-Ouu" firstAttribute="top" secondItem="waH-jq-hvj" secondAttribute="bottom" constant="20" id="y4h-0U-fEB"/>
                             <constraint firstItem="waH-jq-hvj" firstAttribute="leading" secondItem="6Zn-BI-L2K" secondAttribute="leading" constant="20" symbolic="YES" id="yBg-SN-hms"/>
                             <constraint firstItem="Hd9-hf-LFo" firstAttribute="top" secondItem="6Zn-BI-L2K" secondAttribute="top" constant="20" symbolic="YES" id="yhD-LY-FW9"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="waH-jq-hvj" secondAttribute="trailing" constant="98" id="zYm-hW-0Hs"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="YHk-qo-gYO" secondAttribute="trailing" constant="20" symbolic="YES" id="ziR-we-eOq"/>
+                            <constraint firstItem="Yt0-Lb-yt" firstAttribute="top" secondItem="YHk-qo-gYO" secondAttribute="bottom" constant="20" id="Yt0-C1-yt"/>
+                            <constraint firstItem="Yt0-Lb-yt" firstAttribute="leading" secondItem="6Zn-BI-L2K" secondAttribute="leading" constant="20" symbolic="YES" id="Yt0-C2-yt"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Yt0-Lb-yt" secondAttribute="trailing" constant="20" symbolic="YES" id="Yt0-C3-yt"/>
+                            <constraint firstItem="Yt1-Cb-yt" firstAttribute="top" secondItem="Yt0-Lb-yt" secondAttribute="bottom" constant="8" id="Yt1-C1-yt"/>
+                            <constraint firstItem="Yt1-Cb-yt" firstAttribute="leading" secondItem="Yt0-Lb-yt" secondAttribute="leading" constant="18" id="Yt1-C2-yt"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Yt1-Cb-yt" secondAttribute="trailing" constant="20" symbolic="YES" id="Yt1-C3-yt"/>
+                            <constraint firstItem="Yt3-Tf-yt" firstAttribute="top" secondItem="Yt1-Cb-yt" secondAttribute="bottom" constant="8" id="Yt3-C1-yt"/>
+                            <constraint firstItem="Yt2-Lb-yt" firstAttribute="leading" secondItem="Yt1-Cb-yt" secondAttribute="leading" id="Yt2-C1-yt"/>
+                            <constraint firstItem="Yt2-Lb-yt" firstAttribute="firstBaseline" secondItem="Yt3-Tf-yt" secondAttribute="firstBaseline" id="Yt2-C2-yt"/>
+                            <constraint firstItem="Yt3-Tf-yt" firstAttribute="leading" secondItem="Yt2-Lb-yt" secondAttribute="trailing" constant="8" symbolic="YES" id="Yt3-C2-yt"/>
+                            <constraint firstItem="Yt4-Lb-yt" firstAttribute="leading" secondItem="Yt3-Tf-yt" secondAttribute="trailing" constant="8" symbolic="YES" id="Yt4-C1-yt"/>
+                            <constraint firstItem="Yt4-Lb-yt" firstAttribute="firstBaseline" secondItem="Yt3-Tf-yt" secondAttribute="firstBaseline" id="Yt4-C2-yt"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Yt4-Lb-yt" secondAttribute="trailing" constant="20" symbolic="YES" id="Yt4-C3-yt"/>
                         </constraints>
                     </view>
                     <connections>
@@ -922,6 +983,8 @@
                         <outlet property="markReadAfterDelay" destination="McN-fD-0Cv" id="kbs-6x-LQ1"/>
                         <outlet property="markReadAfterNext" destination="jkb-TT-wPC" id="A95-fa-Lby"/>
                         <outlet property="markUpdatedAsNew" destination="YHk-qo-gYO" id="pgB-L1-fdL"/>
+                        <outlet property="minimumYouTubeVideoLength" destination="Yt3-Tf-yt" id="Yt3-Ou-yt"/>
+                        <outlet property="rejectYouTubeShorts" destination="Yt1-Cb-yt" id="Yt1-Ou-yt"/>
                         <outlet property="newArticlesNotificationBounceButton" destination="jfH-Hq-gRk" id="8ST-KL-P8p"/>
                         <outlet property="openLinksInBackground" destination="7gv-LJ-Ouu" id="sb9-n8-thN"/>
                         <outlet property="showAppInMenuBar" destination="I7s-YO-KpK" id="T7O-M4-LFs"/>

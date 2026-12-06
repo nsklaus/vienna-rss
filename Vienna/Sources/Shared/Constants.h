@@ -54,6 +54,8 @@ extern NSNotificationName const MA_Notify_SyncOpenReaderChange; // Unused
 extern NSString * const MAPref_ArticleListFont;
 extern NSString * const MAPref_AutoSortFoldersTree;
 extern NSString * const MAPref_CheckForUpdatedArticles;
+extern NSString * const MAPref_RejectYouTubeShorts;
+extern NSString * const MAPref_MinimumYouTubeVideoLength; // in minutes, 0 for none
 extern NSString * const MAPref_ShowUnreadArticlesInBold;
 extern NSString * const MAPref_MarkReadOnOpen;
 extern NSString * const MAPref_CachedFolderID;

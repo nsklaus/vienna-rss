@@ -51,6 +51,10 @@ static NSString * const VNAYouTubeClientVersion = @"2.20241126.01.00";
             } else if ([self boolAtKeyPath:@"videoDetails.isUpcoming" ofPlayer:player]) {
                 _kind = VNAYouTubeVideoKindUpcoming;
             }
+            id lengthSeconds = [player valueForKeyPath:@"videoDetails.lengthSeconds"];
+            if ([lengthSeconds isKindOfClass:[NSString class]] || [lengthSeconds isKindOfClass:[NSNumber class]]) {
+                _duration = MAX([lengthSeconds integerValue], 0);
+            }
             id startTimestamp =
                 [player valueForKeyPath:@"microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp"];
             if ([startTimestamp isKindOfClass:[NSString class]]) {

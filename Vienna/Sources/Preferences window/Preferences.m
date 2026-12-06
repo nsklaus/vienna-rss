@@ -188,6 +188,8 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 
 	defaultValues[MAPref_DefaultDatabase] = [appSupportPath stringByAppendingPathComponent:MA_Database_Name];
 	defaultValues[MAPref_CheckForUpdatedArticles] = boolNo;
+	defaultValues[MAPref_RejectYouTubeShorts] = boolYes;
+	defaultValues[MAPref_MinimumYouTubeVideoLength] = @5;
 	defaultValues[MAPref_ShowUnreadArticlesInBold] = boolYes;
 	defaultValues[MAPref_MarkReadOnOpen] = boolYes;
 	defaultValues[MAPref_CheckForNewArticlesOnStartup] = boolYes;

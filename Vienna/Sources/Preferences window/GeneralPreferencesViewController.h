@@ -33,5 +33,7 @@
 -(IBAction)changeMarkReadBehaviour:(id)sender;
 -(IBAction)changeShowAppInMenuBar:(id)sender;
 -(IBAction)changeMarkUpdatedAsNew:(id)sender;
+-(IBAction)changeRejectYouTubeShorts:(id)sender;
+-(IBAction)changeMinimumYouTubeVideoLength:(id)sender;
 
 @end

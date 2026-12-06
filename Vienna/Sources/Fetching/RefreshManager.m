@@ -971,10 +971,12 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 }
 
 /* addYouTubeVideo
- * A short is never wanted: its guid is recorded without an article, so the feed's
- * item is ignored for good. An upcoming live stream or premiere is left out of the
- * database, so the next refresh sees it as new and checks it again. Any other video
- * is added, dated from its start when it is a live stream or premiere.
+ * A rejected video is never wanted: its guid is recorded without an article, so
+ * the feed's item is ignored for good. Shorts are rejected, and videos shorter
+ * than the minimum length, when the preferences say so. An upcoming live stream
+ * or premiere is left out of the database, so the next refresh sees it as new
+ * and checks it again. Any other video is added, dated from its start when it is
+ * a live stream or premiere.
  */
 -(void)addYouTubeVideo:(VNAYouTubeVideo *)video withArticle:(Article *)article toFolder:(Folder *)folder withLog:(ActivityItem *)log
 {
@@ -983,18 +985,31 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         return; // the folder was deleted during the check
     }
 
+    Preferences *prefs = [Preferences standardPreferences];
     switch (video.kind) {
         case VNAYouTubeVideoKindShort:
-            [dbManager addGuidToHistory:article.guid forFolder:folder.itemId];
-            [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Short, ignored: %@",
-                                                                         @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
-            return;
+            if ([prefs boolForKey:MAPref_RejectYouTubeShorts]) {
+                [dbManager addGuidToHistory:article.guid forFolder:folder.itemId];
+                [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Short, ignored: %@",
+                                                                             @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
+                return;
+            }
+            break;
         case VNAYouTubeVideoKindUpcoming:
             [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Not available yet, skipped: %@",
                                                                          @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
             return;
         case VNAYouTubeVideoKindAvailable:
             break;
+    }
+
+    // An unknown length (0) lets the video through
+    NSInteger minimumLength = [prefs integerForKey:MAPref_MinimumYouTubeVideoLength] * 60;
+    if (video.duration > 0 && video.duration < minimumLength) {
+        [dbManager addGuidToHistory:article.guid forFolder:folder.itemId];
+        [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Too short, ignored: %@",
+                                                                     @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
+        return;
     }
 
     if (video.startDate) {

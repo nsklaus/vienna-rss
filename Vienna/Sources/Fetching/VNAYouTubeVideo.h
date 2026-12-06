@@ -3,8 +3,8 @@
 //  Vienna
 //
 //  What YouTube says about a video of a feed: whether it is a short, whether
-//  it is a live stream or premiere that has not started yet, and when it
-//  started. Read from YouTube's player API, which needs no key.
+//  it is a live stream or premiere that has not started yet, when it started,
+//  and how long it lasts. Read from YouTube's player API, which needs no key.
 //
 
 @import Foundation;
@@ -35,6 +35,10 @@ typedef NS_ENUM(NSInteger, VNAYouTubeVideoKind) {
 
 /// When a live stream or premiere started (or is scheduled to start).
 @property (readonly, nullable, nonatomic) NSDate *startDate;
+
+/// The length of the video in seconds; 0 when YouTube does not give it, as for
+/// a live stream still going on.
+@property (readonly, nonatomic) NSInteger duration;
 
 @end
 

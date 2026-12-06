@@ -8,6 +8,8 @@ What this fork changes in Vienna, one entry per patch.
   thumbnail provided by YouTube feeds; it's now shown above the article text.
 - **No YouTube shorts nor upcoming videos** — shorts never arrive; a scheduled live or premiere only
   arrives once it can be watched, dated from its start.
+- **Minimum YouTube video length** — videos shorter than a set length (5 minutes by default) never
+  arrive; Preferences > General has it, along with a checkbox for rejecting shorts.
 
 ## Reading
 
