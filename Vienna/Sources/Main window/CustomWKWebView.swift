@@ -132,6 +132,9 @@ class CustomWKWebView: WKWebView {
         let linkHoverScript = WKUserScript(source: CustomWKWebView.linkHoverScriptSource, injectionTime: .atDocumentEnd, forMainFrameOnly: false)
         contentController.addUserScript(linkHoverScript)
 
+        let headerHeightScript = WKUserScript(source: CustomWKWebView.headerHeightScriptSource, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        contentController.addUserScript(headerHeightScript)
+
         // configuration
         // for useragent, we mimic the installed version of Safari, with some parts hardcoded cf.
         // https://commits.webkit.org/210255@main#diff-6b380f6aad66e056453550b8479034403c064a5a763d8bf0d0b202be06fa2691R40
@@ -354,6 +357,23 @@ extension CustomWKWebView {
             window.webkit.messageHandlers.\(mouseDidExitName).postMessage(closestAnchor.href);
         }
     }
+    """
+
+    // Gives the stylesheet the height of the article header (title, From, Date), which depends on
+    // how many lines the title takes in the width of the pane: images keep below it within the pane.
+    // WebKit measures the header each time its size changes.
+    static let headerHeightScriptSource = """
+    (function () {
+        const body = document.querySelector('.articleBodyStyle');
+        if (!body || !window.ResizeObserver) {
+            return;
+        }
+        const observer = new ResizeObserver(() => {
+            const height = body.getBoundingClientRect().top + window.scrollY;
+            document.documentElement.style.setProperty('--header-height', height + 'px');
+        });
+        document.querySelectorAll('.articleTitleStyle, .info').forEach((element) => observer.observe(element));
+    })();
     """
 
     override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {

@@ -110,9 +110,11 @@ embed, video {
   max-width: 100% !important;
 }
 
-/* keep images within the height of the pane too, without distorting them */
+/* keep images within the height of the pane too, below the header (measured by the app, see
+   CustomWKWebView), without distorting them; 2em for the margins of their paragraph, so that the
+   blank line under them shows too */
 img {
-  max-height: 100vh !important;
+  max-height: calc(100vh - var(--header-height, 0px) - 2em) !important;
   object-fit: contain;
   object-position: left top;
 }

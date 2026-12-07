@@ -26,7 +26,7 @@ What this fork changes in Vienna, one entry per patch.
 - **Single article in the preview pane** — with several articles selected, the preview shows only
   the last one selected instead of stacking them all; commands still apply to the whole selection.
 - **Images fit the preview pane** — they shrink when the pane is too narrow or too short, and never
-  grow past their own size.
+  grow past their own size; the header above them is counted, however many lines the title takes.
 - **Folder order no longer gets scrambled** — upstream issue #1824: when the stored manual order
   was found inconsistent at launch, Vienna fell back to a random order and saved it. Order
   changes are now written in a single transaction, and an inconsistent order is repaired
