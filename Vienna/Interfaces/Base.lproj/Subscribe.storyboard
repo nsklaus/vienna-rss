@@ -11,11 +11,11 @@
             <objects>
                 <viewController id="2KB-Uw-ELh" customClass="VNASubscribeViewController" sceneMemberID="viewController">
                     <view key="view" id="MMC-oA-yLt">
-                        <rect key="frame" x="0.0" y="0.0" width="450" height="281"/>
+                        <rect key="frame" x="0.0" y="0.0" width="500" height="281"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsCharacterPickerTouchBarItem="YES" preferredMaxLayoutWidth="380" translatesAutoresizingMaskIntoConstraints="NO" id="wJ5-4V-x2L">
-                                <rect key="frame" x="18" y="245" width="414" height="16"/>
+                                <rect key="frame" x="18" y="245" width="464" height="16"/>
                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="Create a new subscription" id="GUd-jl-hft">
                                     <font key="font" metaFont="systemBold"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
@@ -23,7 +23,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" allowsCharacterPickerTouchBarItem="YES" preferredMaxLayoutWidth="380" translatesAutoresizingMaskIntoConstraints="NO" id="vx6-mg-hVs">
-                                <rect key="frame" x="18" y="211" width="414" height="26"/>
+                                <rect key="frame" x="18" y="211" width="464" height="26"/>
                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" id="3iY-uG-Ohs">
                                     <font key="font" metaFont="label"/>
                                     <string key="title">Enter the link for the news feed below. Or choose from the Source list to enter a shortcut name for the news feed provided by the source.</string>
@@ -61,27 +61,27 @@
                                 </connections>
                             </button>
                             <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="380" translatesAutoresizingMaskIntoConstraints="NO" id="J5Q-6e-7F2">
-                                <rect key="frame" x="18" y="158" width="414" height="16"/>
+                                <rect key="frame" x="18" y="158" width="464" height="16"/>
                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="URL:" id="tVY-u7-siT">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="380" translatesAutoresizingMaskIntoConstraints="NO" id="NKn-AF-nJ0">
-                                <rect key="frame" x="20" y="84" width="410" height="66"/>
+                            <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="460" translatesAutoresizingMaskIntoConstraints="NO" id="NKn-AF-nJ0">
+                                <rect key="frame" x="20" y="84" width="460" height="66"/>
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="66" id="BdL-Sn-VWW"/>
                                     <constraint firstAttribute="height" relation="lessThanOrEqual" constant="198" id="sqG-E7-3Bz"/>
                                 </constraints>
-                                <textFieldCell key="cell" controlSize="small" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="nD9-H3-p6a">
-                                    <font key="font" metaFont="smallSystem"/>
+                                <textFieldCell key="cell" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="nD9-H3-p6a">
+                                    <font key="font" metaFont="system"/>
                                     <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="f2y-cx-rCu">
-                                <rect key="frame" x="18" y="59" width="412" height="18"/>
+                                <rect key="frame" x="18" y="59" width="462" height="18"/>
                                 <buttonCell key="cell" type="check" title="Subscribe in Open Reader" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="aRg-GQ-OaB">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -92,7 +92,7 @@
                                 </connections>
                             </button>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="1d2-WD-CbX">
-                                <rect key="frame" x="268" y="13" width="76" height="32"/>
+                                <rect key="frame" x="318" y="13" width="76" height="32"/>
                                 <buttonCell key="cell" type="push" title="Cancel" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="bOV-Ki-w44">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -105,7 +105,7 @@ Gw
                                 </connections>
                             </button>
                             <button tag="100" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="4gd-is-33z">
-                                <rect key="frame" x="342" y="13" width="95" height="32"/>
+                                <rect key="frame" x="392" y="13" width="95" height="32"/>
                                 <buttonCell key="cell" type="push" title="Subscribe" bezelStyle="rounded" alignment="center" borderStyle="border" tag="100" inset="2" id="E4e-yE-wwv">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
@@ -147,6 +147,7 @@ DQ
                             <constraint firstAttribute="trailing" secondItem="J5Q-6e-7F2" secondAttribute="trailing" constant="20" symbolic="YES" id="p3O-dz-8qX"/>
                             <constraint firstAttribute="trailing" secondItem="f2y-cx-rCu" secondAttribute="trailing" constant="20" symbolic="YES" id="wqg-F7-FCX"/>
                             <constraint firstItem="J5Q-6e-7F2" firstAttribute="top" secondItem="lXT-vq-Ssg" secondAttribute="bottom" constant="8" symbolic="YES" id="wrk-8H-Efi"/>
+                            <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="500" id="Sb5-W5-mnw"/>
                         </constraints>
                     </view>
                     <connections>

@@ -142,6 +142,15 @@ static NSStoryboardName const VNAStoryboardNameSubscribe = @"Subscribe";
     [self.view.window makeFirstResponder:feedURL];
 }
 
+- (void)viewDidAppear
+{
+    [super viewDidAppear];
+
+    // Let the sheet be resized, like the Edit Subscription one; the view's
+    // constraints keep it at least as wide as in the storyboard.
+    self.view.window.styleMask |= NSWindowStyleMaskResizable;
+}
+
 // MARK: Subscribing
 
 // Handle the URL subscription button.

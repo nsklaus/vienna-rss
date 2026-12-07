@@ -44,6 +44,8 @@ What this fork changes in Vienna, one entry per patch.
 - **Tab keeps cycling after a layout change** — switching between the horizontal and vertical
   layouts, or closing the filter bar while it had the focus, now gives the focus back to the article
   list instead of its container, which ignored Tab.
+- **Roomier subscription sheets** — New Subscription and Edit Subscription are 500 points wide and
+  can be resized; their URL field uses the normal text size instead of the small one.
 
 ## Removed
 
