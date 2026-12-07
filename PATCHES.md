@@ -41,6 +41,8 @@ What this fork changes in Vienna, one entry per patch.
 - **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
   selected articles, like ⌘U.
 - **No Enclosure line in the article header** — the preview header shows only From and Date.
+- **Publication date in the article header** — the preview header shows the date the article was
+  published, the one the article list shows and sorts by, instead of its last update.
 - **Tab keeps cycling after a layout change** — switching between the horizontal and vertical
   layouts, or closing the filter bar while it had the focus, now gives the focus back to the article
   list instead of its container, which ignored Tab.
