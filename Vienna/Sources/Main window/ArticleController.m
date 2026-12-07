@@ -201,7 +201,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     if (self.selectedArticle == nil) {
         [self.view.window makeFirstResponder:self.foldersTree.mainView];
     } else {
-        [self.view.window makeFirstResponder:self.mainArticleView];
+        [self.view.window makeFirstResponder:self.mainArticleView.mainView];
     }
 }
 
@@ -1409,7 +1409,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
             // If the focus was originally on the filter bar then we should
             // move it to the message list
             if ([self.view.window.firstResponder isEqual:self.view.window]) {
-                [self.view.window makeFirstResponder:self.mainArticleView];
+                [self.view.window makeFirstResponder:self.mainArticleView.mainView];
             }
         }
     }
