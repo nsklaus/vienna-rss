@@ -51,6 +51,11 @@ NS_ASSUME_NONNULL_BEGIN
 // Auto-expire values
 @property (nonatomic) NSInteger autoExpireDuration;
 
+// The date a duration in the auto-expire encoding goes back to from now: days,
+// with increments of 1000 for months (1000 = 1 month, 1001 = 1 month and 1 day).
+// Returns nil for 0, which means no limit.
++(nullable NSDate *)dateBeforeDuration:(NSInteger)duration;
+
 // New articles notification method
 @property (nonatomic) NSInteger newArticlesNotification;
 

@@ -73,6 +73,7 @@ NSString * const MAPref_OpenLinksInBackground = @"OpenLinksInBackground";
 NSString * const MAPref_MinimumFontSize = @"MinimumFontSize";
 NSString * const MAPref_UseMinimumFontSize = @"UseMinimumFontSize";
 NSString * const MAPref_AutoExpireDuration = @"AutoExpireFrequency";
+NSString * const MAPref_IgnoreArticlesOlderThan = @"IgnoreArticlesOlderThan";
 NSString * const MAPref_DownloadItemList = @"DownloadItemsList";
 NSString * const MAPref_ShowFolderImages = @"ShowFolderImages";
 NSString * const MAPref_CachedArticleGUID = @"CachedArticleGUID";

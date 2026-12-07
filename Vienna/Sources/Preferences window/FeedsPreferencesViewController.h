@@ -1,5 +1,5 @@
 //
-//  AdvancedPreferencesViewController.h
+//  FeedsPreferencesViewController.h
 //  Vienna
 //
 //  Created by Joshua Pore on 22/11/2014.
@@ -20,9 +20,14 @@
 
 @import Cocoa;
 
-@interface AdvancedPreferencesViewController : NSViewController
+@interface FeedsPreferencesViewController : NSViewController
 
 // Action functions
+-(IBAction)changeCheckFrequency:(id)sender;
+-(IBAction)changeCheckOnStartUp:(id)sender;
 -(IBAction)changeConcurrentDownloads:(id)sender;
+-(IBAction)changeMarkUpdatedAsNew:(id)sender;
+-(IBAction)changeRejectYouTubeShorts:(id)sender;
+-(IBAction)changeMinimumYouTubeVideoLength:(id)sender;
 
 @end

@@ -41,34 +41,18 @@
 @end
 
 @implementation GeneralPreferencesViewController {
-    IBOutlet NSPopUpButton *checkFrequency;
     IBOutlet NSPopUpButton *linksHandler;
-    IBOutlet NSPopUpButton *expireDuration;
-    IBOutlet NSButton *checkOnStartUp;
     IBOutlet NSButton *openLinksInBackground;
     IBOutlet NSButton *showAppInMenuBar;
     IBOutlet NSPopUpButton *downloadFolder;
     IBOutlet NSButtonCell *newArticlesNotificationBounceButton;
-    IBOutlet NSButtonCell *markReadAfterNext;
-    IBOutlet NSButtonCell *markReadAfterDelay;
-    IBOutlet NSButton *markUpdatedAsNew;
-    IBOutlet NSButton *rejectYouTubeShorts;
-    IBOutlet NSTextField *minimumYouTubeVideoLength;
     NSMutableDictionary *appToPathMap;
 }
 
 - (void)viewDidLoad {
     NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-    [nc addObserver:self selector:@selector(handleReloadPreferences:) name:MA_Notify_CheckFrequencyChange object:nil];
     [nc addObserver:self selector:@selector(handleReloadPreferences:) name:MA_Notify_PreferenceChange object:nil];
     appToPathMap = [[NSMutableDictionary alloc] init];
-
-    // Whole minutes only
-    NSNumberFormatter *minutesFormatter = [[NSNumberFormatter alloc] init];
-    minutesFormatter.allowsFloats = NO;
-    minutesFormatter.minimum = @0;
-    minutesFormatter.maximum = @999;
-    minimumYouTubeVideoLength.formatter = minutesFormatter;
 }
 
 - (void)viewWillAppear {
@@ -91,18 +75,6 @@
 -(void)initializePreferences
 {
     Preferences * prefs = [Preferences standardPreferences];
-    
-    // Set the check frequency
-    [checkFrequency selectItemAtIndex:[checkFrequency indexOfItemWithTag:prefs.refreshFrequency]];
-
-    // Set check for new articles when starting
-    checkOnStartUp.state = prefs.refreshOnStartup ? NSControlStateValueOn : NSControlStateValueOff;
-    
-    // Set auto-expire duration
-    // Meaning of tag :
-    // 0 value disables auto-expire.
-    // Increments of 1000 specify months, so 1000 = 1 month, 1001 = 1 month and 1 day…
-    [expireDuration selectItemAtIndex:[expireDuration indexOfItemWithTag:prefs.autoExpireDuration]];
     
     // Set download folder
     [self updateDownloadsPopUp:NSFileManager.defaultManager.vna_downloadsDirectory.path];
@@ -140,19 +112,8 @@
     
     // Set whether links are opened in the external browser
     
-    // Set mark read behaviour
-    markReadAfterNext.state = prefs.markReadInterval == 0 ? NSControlStateValueOn : NSControlStateValueOff;
-    markReadAfterDelay.state = prefs.markReadInterval != 0 ? NSControlStateValueOn : NSControlStateValueOff;
-    
     // Show new articles notification options
     newArticlesNotificationBounceButton.state = ((prefs.newArticlesNotification & VNANewArticlesNotificationBounce) !=0) ? NSControlStateValueOn : NSControlStateValueOff;
-    
-    // Set whether updated articles are considered as new
-    markUpdatedAsNew.state = prefs.markUpdatedAsNew ? NSControlStateValueOn : NSControlStateValueOff;
-
-    // Set which YouTube videos are rejected
-    rejectYouTubeShorts.state = [prefs boolForKey:MAPref_RejectYouTubeShorts] ? NSControlStateValueOn : NSControlStateValueOff;
-    minimumYouTubeVideoLength.integerValue = [prefs integerForKey:MAPref_MinimumYouTubeVideoLength];
     
     [self refreshLinkHandler];
 }
@@ -243,17 +204,6 @@
     [linksHandler selectItemAtIndex:0];
 }
 
-/* changeExpireDuration
- * Handle the change to the auto-expire duration.
- */
--(IBAction)changeExpireDuration:(id)sender
-{
-    NSMenuItem * selectedItem = expireDuration.selectedItem;
-    if (selectedItem != nil) {
-        [Preferences standardPreferences].autoExpireDuration = selectedItem.tag;
-    }
-}
-
 /* changeOpenLinksInBackground
  * Sets whether Vienna opens new links in the background in the active web
  * browser.
@@ -269,34 +219,6 @@
 -(IBAction)changeShowAppInMenuBar:(id)sender
 {
     [Preferences standardPreferences].showAppInStatusBar = [sender state] == NSControlStateValueOn;
-}
-
-/* changeMarkUpdatedAsNew
- * Sets whether Vienna considers updated articles
- * as new ones.
- */
--(IBAction)changeMarkUpdatedAsNew:(id)sender
-{
-    [Preferences standardPreferences].markUpdatedAsNew = [sender state] == NSControlStateValueOn;
-}
-
-/* changeRejectYouTubeShorts
- * Sets whether new YouTube shorts are left out of their feeds.
- */
--(IBAction)changeRejectYouTubeShorts:(id)sender
-{
-    [[Preferences standardPreferences] setBool:[sender state] == NSControlStateValueOn
-                                        forKey:MAPref_RejectYouTubeShorts];
-}
-
-/* changeMinimumYouTubeVideoLength
- * Sets the length, in minutes, under which new YouTube videos are left out of
- * their feeds; 0 lets every length through.
- */
--(IBAction)changeMinimumYouTubeVideoLength:(id)sender
-{
-    [[Preferences standardPreferences] setInteger:MAX([sender integerValue], 0)
-                                           forKey:MAPref_MinimumYouTubeVideoLength];
 }
 
 /* changeDownloadFolder
@@ -345,14 +267,6 @@
     downloadPathItem.image = pathImage;
 
     [downloadFolder selectItemAtIndex:0];
-}
-
-/* changeCheckOnStartUp
- * Set whether Vienna checks for new articles when it starts.
- */
--(IBAction)changeCheckOnStartUp:(id)sender
-{
-    [Preferences standardPreferences].refreshOnStartup = [sender state] == NSControlStateValueOn;
 }
 
 /* selectDefaultLinksHandler
@@ -444,16 +358,6 @@
     }
 }
 
-/* changeCheckFrequency
- * The user changed the connect frequency drop down so save the new value and then
- * tell the main app that it changed.
- */
--(IBAction)changeCheckFrequency:(id)sender
-{
-    NSInteger newFrequency = checkFrequency.selectedItem.tag;
-    [Preferences standardPreferences].refreshFrequency = newFrequency;
-}
-
 /* changeNewArticlesNotificationBounce
  * Change if we require user attention (by bouncing the Dock icon) when new articles are announced.
  */
@@ -466,15 +370,6 @@
     } else {
         prefs.newArticlesNotification = currentNotificationValue & ~VNANewArticlesNotificationBounce;
     }
-}
-
-/* changeMarkReadBehaviour
- * Set the mark read behaviour based on the users selection.
- */
--(IBAction)changeMarkReadBehaviour:(id)sender
-{
-    float newReadInterval = ([sender selectedCell] == markReadAfterNext) ? 0 : MA_Default_Read_Interval;
-    [Preferences standardPreferences].markReadInterval = newReadInterval;
 }
 
 - (IBAction)openNotificationSettings:(id)sender

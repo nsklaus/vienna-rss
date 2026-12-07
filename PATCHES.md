@@ -44,6 +44,11 @@ What this fork changes in Vienna, one entry per patch.
 - **Tab keeps cycling after a layout change** — switching between the horizontal and vertical
   layouts, or closing the filter bar while it had the focus, now gives the focus back to the article
   list instead of its container, which ignored Tab.
+- **Ignore old articles** — Preferences > Feeds sets an age (one week to three months) past which
+  new articles never arrive, first subscription included; articles already in the database stay.
+- **Tidier preferences** — five tabs (General, Feeds, Articles, Appearance, Syncing) instead of
+  Advanced; settings grouped under right-aligned labels with separator lines, and the window takes
+  the size of the selected tab.
 - **Roomier subscription sheets** — New Subscription and Edit Subscription are 500 points wide and
   can be resized; their URL field uses the normal text size instead of the small one.
 

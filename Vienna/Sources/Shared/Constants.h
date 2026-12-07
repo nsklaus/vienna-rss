@@ -73,6 +73,7 @@ extern NSString * const MAPref_OpenLinksInBackground;
 extern NSString * const MAPref_MinimumFontSize;
 extern NSString * const MAPref_UseMinimumFontSize;
 extern NSString * const MAPref_AutoExpireDuration;
+extern NSString * const MAPref_IgnoreArticlesOlderThan; // same encoding as MAPref_AutoExpireDuration, 0 for none
 extern NSString * const MAPref_DownloadItemList;
 extern NSString * const MAPref_ShowFolderImages;
 extern NSString * const MAPref_CachedArticleGUID;

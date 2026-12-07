@@ -23,17 +23,10 @@
 @interface GeneralPreferencesViewController : NSViewController <NSOpenSavePanelDelegate>
 
 // Action functions
--(IBAction)changeCheckFrequency:(id)sender;
--(IBAction)changeCheckOnStartUp:(id)sender;
 -(IBAction)selectDefaultLinksHandler:(id)sender;
 -(IBAction)changeOpenLinksInBackground:(id)sender;
--(IBAction)changeExpireDuration:(id)sender;
 -(IBAction)changeDownloadFolder:(id)sender;
 -(IBAction)changeNewArticlesNotificationBounce:(id)sender;
--(IBAction)changeMarkReadBehaviour:(id)sender;
 -(IBAction)changeShowAppInMenuBar:(id)sender;
--(IBAction)changeMarkUpdatedAsNew:(id)sender;
--(IBAction)changeRejectYouTubeShorts:(id)sender;
--(IBAction)changeMinimumYouTubeVideoLength:(id)sender;
 
 @end

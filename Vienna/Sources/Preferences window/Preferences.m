@@ -209,6 +209,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	defaultValues[MAPref_FilterMode] = @(VNAFilterModeNone);
 	defaultValues[MAPref_MinimumFontSize] = @(MA_Default_MinimumFontSize);
 	defaultValues[MAPref_AutoExpireDuration] = @(MA_Default_AutoExpireDuration);
+	defaultValues[MAPref_IgnoreArticlesOlderThan] = @0;
 	defaultValues[MAPref_Layout] = [NSNumber numberWithInt:VNALayoutReport];
 	defaultValues[MAPref_NewArticlesNotification] = [NSNumber numberWithInt:0];
 	defaultValues[MAPref_EmptyTrashNotification] = [NSNumber numberWithInt:VNAEmptyTrashWithWarning];
@@ -533,6 +534,25 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 -(NSInteger)autoExpireDuration
 {
 	return autoExpireDuration;
+}
+
+/* dateBeforeDuration
+ * Returns the date the duration goes back to from now, or nil when the duration is 0.
+ */
++(NSDate *)dateBeforeDuration:(NSInteger)duration
+{
+    if (duration <= 0) {
+        return nil;
+    }
+    NSCalendar *calendar = NSCalendar.currentCalendar;
+    NSDate *date = [calendar dateByAddingUnit:NSCalendarUnitMonth
+                                        value:-(duration / 1000)
+                                       toDate:[NSDate date]
+                                      options:0];
+    return [calendar dateByAddingUnit:NSCalendarUnitDay
+                                value:-(duration % 1000)
+                               toDate:date
+                              options:0];
 }
 
 /* setAutoExpireDuration

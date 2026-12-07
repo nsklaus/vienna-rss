@@ -500,6 +500,14 @@
             return NO;
         }
     } else {
+        // A new article older than the preferences' limit is left out, without
+        // recording its guid: a larger limit later lets it in. An article without
+        // a publication date always passes.
+        NSDate *oldestDate = [Preferences dateBeforeDuration:[[Preferences standardPreferences] integerForKey:MAPref_IgnoreArticlesOlderThan]];
+        NSDate *publicationDate = article.publicationDate;
+        if (oldestDate && publicationDate.timeIntervalSince1970 != 0 && [publicationDate compare:oldestDate] == NSOrderedAscending) {
+            return NO;
+        }
         existingArticle = nil;
     }
 

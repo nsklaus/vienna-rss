@@ -1903,17 +1903,8 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)purgeArticlesOlderThanTag:(NSUInteger)tag
 {
-    if (tag > 0) {
-        NSUInteger months = tag / 1000;
-        NSUInteger days = tag%1000;
-        NSDate *date = [[NSCalendar currentCalendar] dateByAddingUnit:NSCalendarUnitMonth
-                                                                value:-months
-                                                               toDate:[NSDate date]
-                                                              options:0];
-        date = [[NSCalendar currentCalendar] dateByAddingUnit:NSCalendarUnitDay
-                                                        value:-days
-                                                        toDate:date
-                                                        options:0];
+    NSDate *date = [Preferences dateBeforeDuration:tag];
+    if (date) {
         NSTimeInterval timeDiff = date.timeIntervalSince1970;
 
         [self.databaseQueue inDatabase:^(FMDatabase *db) {

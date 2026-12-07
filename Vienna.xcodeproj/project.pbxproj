@@ -25,7 +25,8 @@
 		031E083019DFA3A900194F9F /* SubscriptionModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 031E082F19DFA3A900194F9F /* SubscriptionModel.m */; };
 		032280311A33BCD8007DE933 /* Article.m in Sources */ = {isa = PBXBuildFile; fileRef = 032280301A33BCD8007DE933 /* Article.m */; };
 		0349813E1A206FD900014F29 /* GeneralPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0349813D1A206FD900014F29 /* GeneralPreferencesViewController.m */; };
-		034981411A20701600014F29 /* AdvancedPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 034981401A20701600014F29 /* AdvancedPreferencesViewController.m */; };
+		034981411A20701600014F29 /* FeedsPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 034981401A20701600014F29 /* FeedsPreferencesViewController.m */; };
+		A1C1E5A00000000000000003 /* ArticlesPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1C1E5A00000000000000002 /* ArticlesPreferencesViewController.m */; };
 		0378753125E34743009AB1C9 /* FeedListCellView.m in Sources */ = {isa = PBXBuildFile; fileRef = 0378753025E34743009AB1C9 /* FeedListCellView.m */; };
 		0379E2381A2082E600D58BFE /* AppearancePreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0379E2371A2082E600D58BFE /* AppearancePreferencesViewController.m */; };
 		0379E23B1A20831600D58BFE /* SyncingPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0379E23A1A20831600D58BFE /* SyncingPreferencesViewController.m */; };
@@ -215,8 +216,10 @@
 		032280301A33BCD8007DE933 /* Article.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Article.m; sourceTree = "<group>"; };
 		0349813C1A206FD900014F29 /* GeneralPreferencesViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GeneralPreferencesViewController.h; sourceTree = "<group>"; };
 		0349813D1A206FD900014F29 /* GeneralPreferencesViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneralPreferencesViewController.m; sourceTree = "<group>"; };
-		0349813F1A20701600014F29 /* AdvancedPreferencesViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AdvancedPreferencesViewController.h; sourceTree = "<group>"; };
-		034981401A20701600014F29 /* AdvancedPreferencesViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AdvancedPreferencesViewController.m; sourceTree = "<group>"; };
+		0349813F1A20701600014F29 /* FeedsPreferencesViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FeedsPreferencesViewController.h; sourceTree = "<group>"; };
+		034981401A20701600014F29 /* FeedsPreferencesViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FeedsPreferencesViewController.m; sourceTree = "<group>"; };
+		A1C1E5A00000000000000001 /* ArticlesPreferencesViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ArticlesPreferencesViewController.h; sourceTree = "<group>"; };
+		A1C1E5A00000000000000002 /* ArticlesPreferencesViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ArticlesPreferencesViewController.m; sourceTree = "<group>"; };
 		0378752F25E34743009AB1C9 /* FeedListCellView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FeedListCellView.h; sourceTree = "<group>"; };
 		0378753025E34743009AB1C9 /* FeedListCellView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FeedListCellView.m; sourceTree = "<group>"; };
 		0379E2361A2082E600D58BFE /* AppearancePreferencesViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AppearancePreferencesViewController.h; sourceTree = "<group>"; };
@@ -967,8 +970,10 @@
 				0379E2371A2082E600D58BFE /* AppearancePreferencesViewController.m */,
 				0379E2391A20831600D58BFE /* SyncingPreferencesViewController.h */,
 				0379E23A1A20831600D58BFE /* SyncingPreferencesViewController.m */,
-				0349813F1A20701600014F29 /* AdvancedPreferencesViewController.h */,
-				034981401A20701600014F29 /* AdvancedPreferencesViewController.m */,
+				0349813F1A20701600014F29 /* FeedsPreferencesViewController.h */,
+				034981401A20701600014F29 /* FeedsPreferencesViewController.m */,
+				A1C1E5A00000000000000001 /* ArticlesPreferencesViewController.h */,
+				A1C1E5A00000000000000002 /* ArticlesPreferencesViewController.m */,
 				F68792862700A678009B7BB5 /* SecurityScopedBookmark.swift */,
 			);
 			path = "Preferences window";
@@ -1405,7 +1410,8 @@
 				F64C2CCC1E83825D00ED4E04 /* DateFormatterExtension.m in Sources */,
 				B85F93E5255AE48000B54B68 /* NSPopUpButtonExtensions.swift in Sources */,
 				4350289F165DE9E00018EDB7 /* Constants.m in Sources */,
-				034981411A20701600014F29 /* AdvancedPreferencesViewController.m in Sources */,
+				034981411A20701600014F29 /* FeedsPreferencesViewController.m in Sources */,
+				A1C1E5A00000000000000003 /* ArticlesPreferencesViewController.m in Sources */,
 				435028A0165DE9E00018EDB7 /* DownloadManager.m in Sources */,
 				435028A1165DE9E00018EDB7 /* DownloadWindowController.m in Sources */,
 				0379E23B1A20831600D58BFE /* SyncingPreferencesViewController.m in Sources */,
