@@ -80,7 +80,6 @@ a:hover {
 
 .feedLinkStyle:before { content: "From: " }
 .articleDateStyle:before { content: "Date: " }
-.articleEnclosureStyle:before { content: "Enclosure: " }
 
 .articleBodyStyle {
   padding: 0 15px;

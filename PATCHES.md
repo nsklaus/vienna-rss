@@ -40,6 +40,7 @@ What this fork changes in Vienna, one entry per patch.
   upstream tied it to the "After a short delay" setting.
 - **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
   selected articles, like ⌘U.
+- **No Enclosure line in the article header** — the preview header shows only From and Date.
 
 ## Removed
 
