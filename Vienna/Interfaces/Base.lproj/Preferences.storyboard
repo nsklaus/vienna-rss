@@ -713,6 +713,7 @@
                                     <gridRow yPlacement="center" rowAlignment="none" topPadding="6" bottomPadding="6" id="App-22-pf"/>
                                     <gridRow id="App-26-pf"/>
                                     <gridRow id="App-29-pf"/>
+                                    <gridRow id="Alt-01-pf"/>
                                     <gridRow yPlacement="center" rowAlignment="none" topPadding="6" bottomPadding="6" id="App-32-pf"/>
                                     <gridRow id="App-36-pf"/>
                                     <gridRow id="App-39-pf"/>
@@ -835,6 +836,18 @@
                                             </buttonCell>
                                             <connections>
                                                 <binding destination="ecW-rA-cY4" name="value" keyPath="values.ShowUnreadArticlesInBold" id="ECX-ei-qwT"/>
+                                            </connections>
+                                        </button>
+                                    </gridCell>
+                                    <gridCell row="Alt-01-pf" column="App-08-pf" id="Alt-02-pf"/>
+                                    <gridCell row="Alt-01-pf" column="App-09-pf" id="Alt-03-pf">
+                                        <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Alt-04-pf" key="contentView">
+                                            <buttonCell key="cell" type="check" title="Alternate row colors" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="Alt-05-pf">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <binding destination="ecW-rA-cY4" name="value" keyPath="values.AlternateArticleListRowColors" id="Alt-06-pf"/>
                                             </connections>
                                         </button>
                                     </gridCell>

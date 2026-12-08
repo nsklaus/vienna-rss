@@ -189,6 +189,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	defaultValues[MAPref_RejectYouTubeShorts] = boolYes;
 	defaultValues[MAPref_MinimumYouTubeVideoLength] = @5;
 	defaultValues[MAPref_ShowUnreadArticlesInBold] = boolYes;
+	defaultValues[MAPref_AlternateArticleListRowColors] = boolYes;
 	defaultValues[MAPref_MarkReadOnOpen] = boolYes;
 	defaultValues[MAPref_CheckForNewArticlesOnStartup] = boolYes;
 	defaultValues[MAPref_CachedFolderID] = @1;

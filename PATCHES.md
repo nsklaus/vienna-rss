@@ -20,6 +20,8 @@ What this fork changes in Vienna, one entry per patch.
   line with the other checked columns (Date Published included), and the summary and link when
   checked. No column headers; Sort By sorts. The selection colors are the system's. View > Preview
   Pane (Bottom, Right) replaces Layout, and View > Show in List replaces Columns.
+- **Optional row stripes** — Preferences > Appearance > Alternate row colors turns the alternating
+  background of the article list on or off.
 - **Unread titles in accent color, read titles dimmed** — read/unread visible at a glance; the
   bold setting now applies to all articles. i like bold.. what can i say..
 - **The filter applies at once** — with Unread (or Flagged) on, an article marked read (or

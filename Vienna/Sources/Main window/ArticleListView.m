@@ -161,6 +161,10 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
                    forKeyPath:MAPref_ShowUnreadArticlesInBold
                       options:0
                       context:VNAArticleListViewObserverContext];
+    [userDefaults addObserver:self
+                   forKeyPath:MAPref_AlternateArticleListRowColors
+                      options:NSKeyValueObservingOptionInitial
+                      context:VNAArticleListViewObserverContext];
 }
 
 /* initTableView
@@ -936,6 +940,9 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
     [userDefaults removeObserver:self
                       forKeyPath:MAPref_ShowUnreadArticlesInBold
                          context:VNAArticleListViewObserverContext];
+    [userDefaults removeObserver:self
+                      forKeyPath:MAPref_AlternateArticleListRowColors
+                         context:VNAArticleListViewObserverContext];
 	[articleList setDelegate:nil];
 }
 
@@ -981,6 +988,13 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
         if (self == self.articleController.mainArticleView) {
             [articleList reloadData];
         }
+        return;
+    }
+
+    if ([keyPath isEqualToString:MAPref_AlternateArticleListRowColors]) {
+        articleList.usesAlternatingRowBackgroundColors =
+            [NSUserDefaults.standardUserDefaults boolForKey:MAPref_AlternateArticleListRowColors];
+        return;
     }
 
     //TODO
