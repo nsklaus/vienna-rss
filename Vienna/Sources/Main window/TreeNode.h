@@ -40,7 +40,6 @@
 -(void)removeChild:(TreeNode *)child andChildren:(BOOL)removeChildrenFlag;
 -(void)sortChildren;
 @property (readonly, nonatomic) NSString *nodeName;
--(TreeNode *)childByName:(NSString *)childName;
 -(TreeNode *)childByIndex:(NSInteger)index;
 -(NSInteger)indexOfChild:(TreeNode *)node;
 -(TreeNode *)nodeFromID:(NSInteger)n;

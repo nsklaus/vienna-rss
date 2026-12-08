@@ -105,20 +105,6 @@ extern NSPasteboardType const VNAPasteboardTypeFolderList;
 extern NSPasteboardType const VNAPasteboardTypeURLName NS_SWIFT_NAME(urlName);
 extern NSPasteboardType const VNAPasteboardTypeWebURLsWithTitles;
 
-extern AEKeyword const EditDataItemAppleEventClass;
-extern AEKeyword const EditDataItemAppleEventID;
-extern AEKeyword const DataItemTitle;
-extern AEKeyword const DataItemDescription;
-extern AEKeyword const DataItemSummary;
-extern AEKeyword const DataItemLink;
-extern AEKeyword const DataItemPermalink;
-extern AEKeyword const DataItemSubject;
-extern AEKeyword const DataItemCreator;
-extern AEKeyword const DataItemCommentsURL;
-extern AEKeyword const DataItemGUID;
-extern AEKeyword const DataItemSourceName;
-extern AEKeyword const DataItemSourceHomeURL;
-extern AEKeyword const DataItemSourceFeedURL;
 
 // Other string constants for aesthetic use
 extern NSString *const VNASubfolderIndentation;

@@ -18,9 +18,9 @@
 //  limitations under the License.
 //
 
+#import "AppController.h"
 #import "MessageListView.h"
 
-#import "NSResponder+EventHandler.h"
 
 @implementation MessageListView
 
@@ -34,7 +34,7 @@
 
 -(void)keyDown:(NSEvent *)event
 {
-    if ([self vna_handleEvent:event]) {
+    if ([APPCONTROLLER handleKeyDown:event]) {
         return;
     }
     [super keyDown:event];

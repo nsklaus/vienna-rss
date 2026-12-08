@@ -10,7 +10,7 @@ Vienna is a robust, native macOS application designed for advanced content consu
 Vienna is designed for **power users** — such as developers, researchers, content curators, or deeply engaged readers — who manage many diverse sources of information and require organizational tools beyond basic feed viewing. For them, a comprehensive set of keyboard shortcuts facilitates rapid browsing and streamlined reading.
 
 ### Key Concepts:
-*   **Federation:** Supports connecting directly to external sites or using the OpenReader API, an adaptation of the now deceased Google Reader API.
+*   **Direct subscriptions:** Every feed is fetched directly from its site; there is no sync service.
 *   **Readability Focus:** The application prioritizes user experience by providing distinct viewing modes—a list view for quick scanning, and a reader mode that cleans up raw web content.
 *   **Extensible Data Layer:** Core functionality is built around structured data models (`Folder`, `Article`) persisted in SQLite. It uses background notification centers to ensure UI components react immediately to data changes without requiring polling.
 
@@ -49,7 +49,7 @@ For viewing articles expected by the user, the data flow summary is as follows:
 *   **Active Subscribers:** The UI components (`ArticleList`, `FolderView`) are observers listening for notifications like `MA_Notify_FoldersUpdated`.
 *   **Component Breakdown:**
     *   **Folder List Pane:** A recursive tree structure (`FoldersTree`) allowing for nested organization.
-    *   **Article List Pane:** Supports multiple layout modes: *Report Layout*, *Condensed Layout*.
+    *   **Article List Pane:** The preview pane sits below or beside the article list.
     *   **Browser Module:** A dedicated `WKWebView` based explorer for deep dives into individual articles.
 
 ---
@@ -67,10 +67,9 @@ The application follows a typical macOS app structure, including:
 │   │   ├── Application    # Core app lifecycle, state management, and root controllers
 │   │   ├── Main window    # Primary navigation UI (Views & ViewControllers)
 │   │   ├── Database       # SQLite layer: query logic, migrations, OPML handling
-│   │   ├── Plug-ins       # Plugin system interface (logic)
 │   │   └── Shared         # Generic utility extensions & networking helpers
 │   ├── Interfaces         # Cocoa UI view definitions (NSWindowControllers/Panels)
-│   └── SharedSupport      # Implementation of standard plugins and styles (.plist)
+│   └── SharedSupport      # Article styles (HTML templates and CSS)
 ├── External               # Low maintenance third-party dependencies
 ```
 
@@ -94,8 +93,6 @@ Outside of frameworks managed by Swift Package Manager, specialized third-party 
 - [Data Flow Management](./DataFlow.md)
 - [Rendering, layouts and WKWebView](./Rendering_Layouts.md)
 - [Filters and Smart folders](./SmartFolders.md)
-- [Plugins](./Plugins.md)
-- [SDK, code style, commit text](./Contributing.md)
 
 ---
 *End of Architecture Documentation*

@@ -886,15 +886,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     }
 }
 
-/* handleRSSLink
- * Handle feed://<rss> links. If we're already subscribed to the link then make the folder
- * active. Otherwise offer to subscribe to the link.
- */
--(void)handleRSSLink:(NSString *)linkPath
-{
-    [self createSubscriptionInCurrentLocationForUrl:[NSURL URLWithString:linkPath]];
-}
-
 /* handleEditFolder
  * Respond to an edit folder notification.
  */
@@ -1202,16 +1193,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 -(BOOL)isConnecting
 {
 	return [RefreshManager sharedManager].connecting;
-}
-
-/* markSelectedFoldersRead
- * Mark read all articles in the specified array of folders.
- */
--(void)markSelectedFoldersRead:(NSArray *)arrayOfFolders
-{
-    if (!db.readOnly) {
-        [self.articleController markAllFoldersReadByArray:arrayOfFolders];
-    }
 }
 
 -(void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url {

@@ -565,18 +565,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     return dbVersion;
 }
 
-/* compactDatabase
- * Compact the database using the vacuum command.
- */
--(void)compactDatabase
-{
-    if (!self.readOnly) {
-        [self.databaseQueue inDatabase:^(FMDatabase *db) {
-            [db executeUpdate:@"VACUUM"];
-        }];
-    }
-}
-
 /* reindexDatabase
  * Reindex the database.
  */
@@ -2147,52 +2135,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
             [self setFolderUnreadCount:folder adjustment:adjustment];
         }
     }
-}
-
-/* markUnreadArticlesFromFolder
- * Marks as unread a set of articles.
- */
--(void)markUnreadArticlesFromFolder:(Folder *)folder guidArray:(NSArray *)guidArray
-{
-    FMDatabaseQueue *queue = self.databaseQueue;
-    NSInteger folderId = folder.itemId;
-	if (guidArray.count>0) {
-		NSString * guidList = [guidArray componentsJoinedByString:@"','"];
-        [queue inTransaction:^(FMDatabase *db, BOOL *rollback) {
-			NSString * statement1 = [NSString stringWithFormat:@"UPDATE messages SET read_flag=1 WHERE folder_id=%ld AND read_flag=0 AND message_id NOT IN ('%@')", (long)folderId, guidList];
-			[db executeUpdate:statement1];
-			NSString * statement2 = [NSString stringWithFormat:@"UPDATE messages SET read_flag=0 WHERE folder_id=%ld AND read_flag=1 AND message_id IN ('%@')", (long)folderId, guidList];
-			[db executeUpdate:statement2];
-        }];
-	} else {
-        [queue inDatabase:^(FMDatabase *db) {
-            [db executeUpdate:@"UPDATE messages SET read_flag=1 WHERE folder_id=? AND read_flag=0", @(folderId)];
-        }];
-	}
-	NSInteger adjustment = guidArray.count-folder.unreadCount;
-	[self setFolderUnreadCount:folder adjustment:adjustment];
-}
-
-/* markStarredArticlesFromFolder
- * Marks starred a set of articles.
- */
--(void)markStarredArticlesFromFolder:(Folder *)folder guidArray:(NSArray *)guidArray
-{
-    FMDatabaseQueue *queue = self.databaseQueue;
-    NSInteger folderId = folder.itemId;
-	if (guidArray.count>0) {
-		NSString * guidList = [guidArray componentsJoinedByString:@"','"];
-		[queue inTransaction:^(FMDatabase *db, BOOL *rollback) {
-			NSString * statement1 = [NSString stringWithFormat:@"UPDATE messages SET marked_flag=1 WHERE folder_id=%ld AND marked_flag=0 AND message_id IN ('%@')", (long)folderId, guidList];
-			[db executeUpdate:statement1];
-			NSString * statement2 = [NSString stringWithFormat:@"UPDATE messages SET marked_flag=0 WHERE folder_id=%ld AND marked_flag=1 AND message_id NOT IN ('%@')", (long)folderId, guidList];
-			[db executeUpdate:statement2];
-        }];
-	} else {
-        [queue inDatabase:^(FMDatabase *db) {
-            [db executeUpdate:@"UPDATE messages SET marked_flag=0 WHERE folder_id=? AND marked_flag=1", @(folderId)];
-        }];
-	}
 }
 
 /* setFolderUnreadCount

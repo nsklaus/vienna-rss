@@ -14,17 +14,6 @@ NS_ASSUME_NONNULL_BEGIN
 @interface NSMutableURLRequest (userDict)
 
 @property (setter=vna_setUserInfo:, copy, nullable) id vna_userInfo;
-// add/set object into current userInfo
--(void)vna_setInUserInfo:(nullable id)object forKey:(NSString *)key;
--(void)vna_addInfoFromDictionary:(nullable NSDictionary *)additionalDictionary;
-
-@end
-
-// category of "POST" NSMutableURLRequest for setting POST values
-@interface NSMutableURLRequest (MutablePostExtensions)
-
-- (void)vna_setPostValue:(nullable NSString *)value
-                  forKey:(NSString *)key;
 
 @end
 

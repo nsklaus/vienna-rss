@@ -62,7 +62,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 @property (copy, nonatomic) NSString *searchString;
 
 // General database functions
--(void)compactDatabase;
 -(void)reindexDatabase;
 -(void)optimizeDatabase;
 @property (nonatomic, readonly) NSInteger countOfUnread;
@@ -136,8 +135,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(void)markArticleRead:(NSInteger)folderId guid:(NSString *)guid isRead:(BOOL)isRead;
 -(void)markArticleFlagged:(NSInteger)folderId guid:(NSString *)guid isFlagged:(BOOL)isFlagged;
 -(void)markArticleDeleted:(NSInteger)folderId guid:(NSString *)guid isDeleted:(BOOL)isDeleted;
--(void)markUnreadArticlesFromFolder:(Folder *)folder guidArray:(NSArray *)guidArray;
--(void)markStarredArticlesFromFolder:(Folder *)folder guidArray:(NSArray *)guidArray;
 @property (nonatomic, getter=isTrashEmpty, readonly) BOOL trashEmpty;
 -(NSArray *)guidHistoryForFolderId:(NSInteger)folderId;
 -(BOOL)addGuidToHistory:(NSString *)guid forFolder:(NSInteger)folderId;

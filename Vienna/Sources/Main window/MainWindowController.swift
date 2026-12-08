@@ -250,17 +250,6 @@ final class MainWindowController: NSWindowController {
         return super.supplementalTarget(forAction: action, sender: sender)
     }
 
-    override func supplementalHandler(for event: NSEvent) -> NSResponder? {
-        if let articleController, articleController.canHandle(event) {
-            return articleController
-        }
-        return self
-    }
-
-    override func handle(_ event: NSEvent) -> Bool {
-        return NSApp.appController.handleKeyDown(event)
-    }
-
     // MARK: Observation
 
     private var observationTokens: [NSKeyValueObservation] = []

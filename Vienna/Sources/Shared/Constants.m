@@ -98,22 +98,6 @@ NSInteger const MA_Default_AutoExpireDuration = 0;
 NSInteger const MA_Default_Check_Frequency = 10800;
 NSInteger const MA_Default_ConcurrentDownloads = 10;
 
-// Constants for External Weblog Editor Interface according to http://ranchero.com/netnewswire/developers/externalinterface.php
-// We are not using all of them yet, but they might become useful in the future.
-AEKeyword const EditDataItemAppleEventClass = 'EBlg';
-AEKeyword const EditDataItemAppleEventID = 'oitm';
-AEKeyword const DataItemTitle = 'titl';
-AEKeyword const DataItemDescription = 'desc';
-AEKeyword const DataItemSummary = 'summ';
-AEKeyword const DataItemLink = 'link';
-AEKeyword const DataItemPermalink = 'plnk';
-AEKeyword const DataItemSubject = 'subj';
-AEKeyword const DataItemCreator = 'crtr';
-AEKeyword const DataItemCommentsURL = 'curl';
-AEKeyword const DataItemGUID = 'guid';
-AEKeyword const DataItemSourceName = 'snam';
-AEKeyword const DataItemSourceHomeURL = 'hurl';
-AEKeyword const DataItemSourceFeedURL = 'furl';
 
 // Custom pasteboard types
 NSPasteboardType const VNAPasteboardTypeFolderList = @"uk.co.opencommunity.vienna2.feed.internal";

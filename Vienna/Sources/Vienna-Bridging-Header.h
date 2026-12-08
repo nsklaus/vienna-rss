@@ -11,7 +11,6 @@
 #import "FoldersTree.h"
 #import "HelperFunctions.h"
 #import "NSFileManager+Paths.h"
-#import "NSResponder+EventHandler.h"
 #import "Preferences.h"
 #import "RefreshManager.h"
 #import "WKWebView+Private.h"

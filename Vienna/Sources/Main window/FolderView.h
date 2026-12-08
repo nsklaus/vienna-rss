@@ -37,7 +37,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (CGFloat)rowHeightForSize:(VNAFeedListSizeMode)sizeMode;
 
 - (void)reloadDataWhilePreservingSelection;
-- (void)reloadDataForRowIndexWhilePreservingSelection:(NSInteger)rowIndex;
 - (void)showResetButton:(BOOL)enabled;
 
 // This property overrides a superclass property.

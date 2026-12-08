@@ -36,8 +36,6 @@
 -(void)cancelAll;
 -(void)refreshFavIconForFolder:(Folder *)folder;
 -(NSOperation *)addConnection:(NSURLRequest *)conn completionHandler:(void (^)(NSData *data, NSURLResponse *response, NSError *error))completionHandler;
--(void)suspendConnectionsQueue;
--(void)resumeConnectionsQueue;
 @end
 
 // Refresh types

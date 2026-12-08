@@ -25,7 +25,6 @@
 #import "AppController.h"
 #import "FeedListCellView.h"
 #import "FoldersFilterable.h"
-#import "NSResponder+EventHandler.h"
 
 #define VNA_LOG os_log_create("--", "FolderView")
 
@@ -82,7 +81,7 @@ VNAFeedListRowHeight const VNAFeedListRowHeightMedium = 28.0;
 
 - (void)keyDown:(NSEvent *)event
 {
-    if ([self vna_handleEvent:event]) {
+    if ([APPCONTROLLER handleKeyDown:event]) {
         return;
     }
     [super keyDown:event];
@@ -163,14 +162,6 @@ VNAFeedListRowHeight const VNAFeedListRowHeightMedium = 28.0;
     NSRange columnsRange = NSMakeRange(0, self.numberOfColumns);
     NSIndexSet *rowIndexes = [NSIndexSet indexSetWithIndexesInRange:rowsRange];
     NSIndexSet *columnIndexes = [NSIndexSet indexSetWithIndexesInRange:columnsRange];
-    [self reloadDataForRowIndexes:rowIndexes columnIndexes:columnIndexes];
-}
-
-- (void)reloadDataForRowIndexWhilePreservingSelection:(NSInteger)rowIndex
-{
-    NSRange range = NSMakeRange(0, self.numberOfColumns);
-    NSIndexSet *rowIndexes = [NSIndexSet indexSetWithIndex:rowIndex];
-    NSIndexSet *columnIndexes = [NSIndexSet indexSetWithIndexesInRange:range];
     [self reloadDataForRowIndexes:rowIndexes columnIndexes:columnIndexes];
 }
 

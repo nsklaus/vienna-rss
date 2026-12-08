@@ -136,19 +136,6 @@
 	return nil;
 }
 
-/* childByName
- * Returns the TreeNode for the specified named child
- */
--(TreeNode *)childByName:(NSString *)childName
-{
-	for (TreeNode * node in children) {
-		if ([childName isEqual:node.nodeName]) {
-			return node;
-		}
-	}
-	return nil;
-}
-
 /* childByIndex
  * Returns the TreeNode for the child at the specified index offset.
  */

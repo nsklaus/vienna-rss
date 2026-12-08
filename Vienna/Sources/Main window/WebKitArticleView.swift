@@ -81,7 +81,7 @@ class WebKitArticleView: CustomWKWebView, ArticleContentView, WKNavigationDelega
                 finishHandler()
             }
         }
-        if interceptKey && handle(event) {
+        if interceptKey && NSApp.appController.handleKeyDown(event) {
             return
         }
         super.keyDown(with: event)
