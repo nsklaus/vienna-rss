@@ -156,16 +156,7 @@
     // Next, add the list of all registered link handlers under the /Applications folder
     // except for the registered application.
     NSArray *appURLs;
-    if (@available(macOS 12, *)) {
-        appURLs = [workspace URLsForApplicationsToOpenURL:testURL];
-    } else {
-        CFArrayRef cfArrayOfApps = LSCopyApplicationURLsForURL((__bridge CFURLRef)testURL, kLSRolesAll);
-        if (cfArrayOfApps != NULL) {
-            appURLs = (__bridge_transfer NSArray<NSURL *> *)cfArrayOfApps;
-        } else {
-            appURLs = @[];
-        }
-    }
+    appURLs = [workspace URLsForApplicationsToOpenURL:testURL];
     for (NSURL *appURL in appURLs) {
         if (appURL.fileURL && [appURL.path hasPrefix:@"/Applications/"]) {
             NSString * appName = [fileManager displayNameAtPath:appURL.path];
@@ -301,11 +292,7 @@
     NSWindow * prefPaneWindow = linksHandler.window;
     
     panel.directoryURL = [[NSFileManager defaultManager] URLForDirectory:NSApplicationDirectory inDomain:NSLocalDomainMask appropriateForURL:nil create:NO error:nil];
-    if (@available(macOS 11, *)) {
-        panel.allowedContentTypes = @[UTTypeApplicationBundle];
-    } else {
-        panel.allowedFileTypes = @[NSFileTypeForHFSTypeCode('APPL')];
-    }
+    panel.allowedContentTypes = @[UTTypeApplicationBundle];
     panel.prompt = NSLocalizedString(@"Select", @"Label of a button on an open panel");
     [panel beginSheetModalForWindow:prefPaneWindow completionHandler:^(NSInteger returnCode) {
         [panel orderOut:self];
@@ -327,35 +314,27 @@
                          completionHandler:(void (^)(void))completionHandler
 {
     NSString *feedURLScheme = @"feed";
-    if (@available(macOS 12, *)) {
-        NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
-        // "Some" schemes require user consent to change the handlers. The docs
-        // do not state which ones, but as of macOS 12, "feed" does not require
-        // a confirmation. The completion handler is called in either case and
-        // presumably returns an error if the user does not consent. If that
-        // happens, the change is not applied and Vienna fails gracefully.
-        [workspace setDefaultApplicationAtURL:applicationURL
-                         toOpenURLsWithScheme:feedURLScheme
-                            completionHandler:^(NSError * _Nullable error) {
-            // This error code indicates that the user rejected the change.
-            if (error && error.code == NSFileReadUnknownError) {
-                os_log_error(VNA_LOG, "Handler for the feed URL scheme not changed, because consent was refused");
-            } else if (error) {
-                os_log_error(VNA_LOG, "Handler for the feed URL scheme not changed. Error: %{public}@ (%ld)", error.domain, error.code);
-            } else {
-                os_log_debug(VNA_LOG, "Handler for the feed URL scheme changed to %@", applicationURL.lastPathComponent);
-            }
-            dispatch_async(dispatch_get_main_queue(), ^{
-                completionHandler();
-            });
-        }];
-    } else {
-        CFStringRef scheme = (__bridge CFStringRef)feedURLScheme;
-        NSBundle *bundle = [NSBundle bundleWithURL:applicationURL];
-        CFStringRef bundleID = (__bridge CFStringRef)bundle.bundleIdentifier;
-        LSSetDefaultHandlerForURLScheme(scheme, bundleID);
-        completionHandler();
-    }
+    NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
+    // "Some" schemes require user consent to change the handlers. The docs
+    // do not state which ones, but as of macOS 12, "feed" does not require
+    // a confirmation. The completion handler is called in either case and
+    // presumably returns an error if the user does not consent. If that
+    // happens, the change is not applied and Vienna fails gracefully.
+    [workspace setDefaultApplicationAtURL:applicationURL
+                     toOpenURLsWithScheme:feedURLScheme
+                        completionHandler:^(NSError * _Nullable error) {
+        // This error code indicates that the user rejected the change.
+        if (error && error.code == NSFileReadUnknownError) {
+            os_log_error(VNA_LOG, "Handler for the feed URL scheme not changed, because consent was refused");
+        } else if (error) {
+            os_log_error(VNA_LOG, "Handler for the feed URL scheme not changed. Error: %{public}@ (%ld)", error.domain, error.code);
+        } else {
+            os_log_debug(VNA_LOG, "Handler for the feed URL scheme changed to %@", applicationURL.lastPathComponent);
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completionHandler();
+        });
+    }];
 }
 
 /* changeNewArticlesNotificationBounce

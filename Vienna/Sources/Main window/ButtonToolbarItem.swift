@@ -29,13 +29,6 @@ class ButtonToolbarItem: NSToolbarItem {
 
         let button = NSButton()
         button.bezelStyle = .toolbar
-        // Ensure that the toolbar item has the same width as the other toolbar
-        // items in macOS 10.15.
-        if #unavailable(macOS 11) {
-            let width = NSToolbarItem.defaultSize.width - 2.0
-            button.translatesAutoresizingMaskIntoConstraints = false
-            button.widthAnchor.constraint(equalToConstant: width).isActive = true
-        }
         view = button
 
         // The default menuFormRepresentation cannot be used, because it will
@@ -58,9 +51,7 @@ class ButtonToolbarItem: NSToolbarItem {
 
     override var image: NSImage? {
         didSet {
-            if #available(macOS 26, *) {
-                menuFormRepresentation?.image = image
-            }
+            menuFormRepresentation?.image = image
         }
     }
 

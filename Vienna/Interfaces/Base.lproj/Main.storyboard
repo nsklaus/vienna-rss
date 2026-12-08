@@ -718,42 +718,42 @@ CA
                         <value key="minSize" type="size" width="700" height="350"/>
                         <toolbar key="toolbar" implicitIdentifier="9BE5691C-FD10-407B-A43E-74580FF42F4B" explicitIdentifier="MA_Toolbar" showsBaselineSeparator="NO" displayMode="iconOnly" sizeMode="regular" id="Vtx-1j-Pbt">
                             <allowedToolbarItems>
-                                <toolbarItem implicitItemIdentifier="0E560FB8-D8D4-477F-87CE-D3451015D08F" explicitItemIdentifier="PreviousButton" label="Back" paletteLabel="Back" toolTip="Back" image="PreviousItemTemplate" bordered="YES" sizingBehavior="auto" id="gOG-UJ-Pin" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="0E560FB8-D8D4-477F-87CE-D3451015D08F" explicitItemIdentifier="PreviousButton" label="Back" paletteLabel="Back" toolTip="Back" image="PreviousItemTemplate" bordered="YES" sizingBehavior="auto" id="gOG-UJ-Pin">
                                     <connections>
                                         <action selector="goBack:" target="q9Y-IN-8s7" id="vfV-Zh-Djc"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="B455B425-67E7-44CA-8DDA-7188C9BBFDF7" explicitItemIdentifier="NextButton" label="Next Unread" paletteLabel="Next Unread" toolTip="Next Unread" image="NextItemTemplate" bordered="YES" sizingBehavior="auto" id="fpY-CJ-hKU" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="B455B425-67E7-44CA-8DDA-7188C9BBFDF7" explicitItemIdentifier="NextButton" label="Next Unread" paletteLabel="Next Unread" toolTip="Next Unread" image="NextItemTemplate" bordered="YES" sizingBehavior="auto" id="fpY-CJ-hKU">
                                     <connections>
                                         <action selector="viewNextUnread:" target="q9Y-IN-8s7" id="bxj-nt-KuQ"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="A62CF72C-0A55-43F3-9737-DAD4E0E93C95" explicitItemIdentifier="SkipFolder" label="Skip Folder" paletteLabel="Skip Folder" toolTip="Skip Folder" image="NextFolderTemplate" bordered="YES" sizingBehavior="auto" id="SoG-b2-O1S" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="A62CF72C-0A55-43F3-9737-DAD4E0E93C95" explicitItemIdentifier="SkipFolder" label="Skip Folder" paletteLabel="Skip Folder" toolTip="Skip Folder" image="NextFolderTemplate" bordered="YES" sizingBehavior="auto" id="SoG-b2-O1S">
                                     <connections>
                                         <action selector="skipFolder:" target="q9Y-IN-8s7" id="9Qr-v5-cZv"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="1329F46E-D435-463A-9269-8FA4B1670A89" explicitItemIdentifier="MarkAllItemsAsRead" label="All Read" paletteLabel="Mark All Items as Read" toolTip="Mark all items as read" image="MarkReadTemplate" bordered="YES" sizingBehavior="auto" id="Gyz-dq-ewv" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="1329F46E-D435-463A-9269-8FA4B1670A89" explicitItemIdentifier="MarkAllItemsAsRead" label="All Read" paletteLabel="Mark All Items as Read" toolTip="Mark all items as read" image="MarkReadTemplate" bordered="YES" sizingBehavior="auto" id="Gyz-dq-ewv">
                                     <connections>
                                         <action selector="markAllRead:" target="q9Y-IN-8s7" id="Am6-Sz-pet"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="5C1D8E2A-7B3F-4A96-9E0D-6F2B8C4A1E73" explicitItemIdentifier="ToggleRead" label="Toggle Read" paletteLabel="Toggle Read" toolTip="Toggle the read state of the selected articles" image="circlebadge" catalog="system" bordered="YES" sizingBehavior="auto" id="tRd-Tb-Itm" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="5C1D8E2A-7B3F-4A96-9E0D-6F2B8C4A1E73" explicitItemIdentifier="ToggleRead" label="Toggle Read" paletteLabel="Toggle Read" toolTip="Toggle the read state of the selected articles" image="circlebadge" catalog="system" bordered="YES" sizingBehavior="auto" id="tRd-Tb-Itm">
                                     <connections>
                                         <action selector="toggleRead:" target="q9Y-IN-8s7" id="tRd-Tb-Act"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="A9627EDC-4246-4CE6-B9A2-B1C43C372E58" explicitItemIdentifier="DeleteArticle" label="Delete" paletteLabel="Delete" toolTip="Delete the current article" image="DeleteTemplate" bordered="YES" sizingBehavior="auto" id="Y22-Ul-q6w" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="A9627EDC-4246-4CE6-B9A2-B1C43C372E58" explicitItemIdentifier="DeleteArticle" label="Delete" paletteLabel="Delete" toolTip="Delete the current article" image="DeleteTemplate" bordered="YES" sizingBehavior="auto" id="Y22-Ul-q6w">
                                     <connections>
                                         <action selector="delete:" target="q9Y-IN-8s7" id="K93-nE-1KC"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="1B4A5BDF-4844-487B-A764-D611A54922F0" explicitItemIdentifier="EmptyTrash" label="Empty Trash" paletteLabel="Empty Trash" toolTip="Delete all articles in the trash" image="EmptyTrashTemplate" bordered="YES" sizingBehavior="auto" id="4c1-NR-ofo" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="1B4A5BDF-4844-487B-A764-D611A54922F0" explicitItemIdentifier="EmptyTrash" label="Empty Trash" paletteLabel="Empty Trash" toolTip="Delete all articles in the trash" image="EmptyTrashTemplate" bordered="YES" sizingBehavior="auto" id="4c1-NR-ofo">
                                     <connections>
                                         <action selector="emptyTrash:" target="q9Y-IN-8s7" id="LGn-HP-E1Z"/>
                                     </connections>
                                 </toolbarItem>
-                                <toolbarItem implicitItemIdentifier="3645E290-4147-4201-8018-6E3A685BE640" explicitItemIdentifier="GetInfo" label="Get Info" paletteLabel="Get Info" toolTip="See information about the selected subscription" image="GetInfoTemplate" bordered="YES" sizingBehavior="auto" id="7iy-IN-8oG" customClass="VNAToolbarItem">
+                                <toolbarItem implicitItemIdentifier="3645E290-4147-4201-8018-6E3A685BE640" explicitItemIdentifier="GetInfo" label="Get Info" paletteLabel="Get Info" toolTip="See information about the selected subscription" image="GetInfoTemplate" bordered="YES" sizingBehavior="auto" id="7iy-IN-8oG">
                                     <connections>
                                         <action selector="getInfo:" target="q9Y-IN-8s7" id="Xvh-S3-PIS"/>
                                     </connections>

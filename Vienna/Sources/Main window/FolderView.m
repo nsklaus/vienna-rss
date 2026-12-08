@@ -144,18 +144,13 @@ VNAFeedListRowHeight const VNAFeedListRowHeightMedium = 28.0;
 
 - (CGFloat)rowHeightForSize:(VNAFeedListSizeMode)sizeMode
 {
-    // As of macOS 11 no inter-cell spacing is applied. Since the row heights
-    // (see below) were based on macOS 11+, they look taller on older systems
-    // because of the additional inter-cell spacing.
-    CGFloat cellSpacing = self.intercellSpacing.height;
-
     switch (sizeMode) {
     case VNAFeedListSizeModeTiny:
-        return VNAFeedListRowHeightTiny - cellSpacing;
+        return VNAFeedListRowHeightTiny;
     case VNAFeedListSizeModeSmall:
-        return VNAFeedListRowHeightSmall - cellSpacing;
+        return VNAFeedListRowHeightSmall;
     case VNAFeedListSizeModeMedium:
-        return VNAFeedListRowHeightMedium - cellSpacing;
+        return VNAFeedListRowHeightMedium;
     default:
         os_log_fault(VNA_LOG, "Invalid cell view size");
         return -1.0;

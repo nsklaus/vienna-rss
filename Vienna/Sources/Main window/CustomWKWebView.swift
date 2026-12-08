@@ -88,11 +88,7 @@ class CustomWKWebView: WKWebView {
         // preferences
         let prefs = configuration.preferences
 
-        if #available(macOS 12.3, *) {
-            prefs.isElementFullscreenEnabled = true
-        } else if prefs.responds(to: #selector(setter: WKPreferences._isFullScreenEnabled)) {
-            prefs._isFullScreenEnabled = true
-        }
+        prefs.isElementFullscreenEnabled = true
 
         usesMinimumFontSizeObservation = Preferences.standard
             .observe(\.enableMinimumFontSize, options: .initial) { preferences, _ in
@@ -113,11 +109,7 @@ class CustomWKWebView: WKWebView {
             }
 
         // the articles never need the JavaScript of their content
-        if #available(macOS 11, *) {
-            configuration.defaultWebpagePreferences.allowsContentJavaScript = false
-        } else if configuration.responds(to: #selector(setter: WKWebViewConfiguration._allowsJavaScriptMarkup)) {
-            configuration._allowsJavaScriptMarkup = false
-        }
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
 
         // user scripts (user content controller)
         let contentController = configuration.userContentController
@@ -150,9 +142,7 @@ class CustomWKWebView: WKWebView {
         self.allowsMagnification = true
         self.allowsBackForwardNavigationGestures = true
         self.allowsLinkPreview = true
-        if #available(macOS 13.3, *) {
-            isInspectable = true
-        }
+        isInspectable = true
     }
 
     @available(*, unavailable)
@@ -180,11 +170,6 @@ class CustomWKWebView: WKWebView {
             contentController.add(hoverListener, name: CustomWKWebView.mouseDidEnterName)
             contentController.add(hoverListener, name: CustomWKWebView.mouseDidExitName)
         }
-    }
-
-    @available(macOS, deprecated: 11, message: "Use find(_:configuration:completionHandler:)")
-    func search(_ text: String = "", upward: Bool = false) {
-        self.evaluateJavaScript("window.find(textToFind='\(text)', matchCase=false, searchUpward=\(upward ? "true" : "false"), wrapAround=true)", completionHandler: nil)
     }
 
     private func getTextSelection() -> String {
@@ -265,14 +250,7 @@ class CustomWKWebView: WKWebView {
             return
         }
 
-        let printOperation: NSPrintOperation
-        if #available(macOS 11, *) {
-            printOperation = self.printOperation(with: .shared)
-        } else if responds(to: #selector(_printOperation(with:))) {
-            printOperation = _printOperation(with: .shared)
-        } else {
-            return
-        }
+        let printOperation = self.printOperation(with: .shared)
 
         // The default margins are too wide. This value is similar to Safari.
         let printInfo = printOperation.printInfo

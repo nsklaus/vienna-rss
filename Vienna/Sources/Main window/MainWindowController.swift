@@ -89,32 +89,13 @@ final class MainWindowController: NSWindowController {
 
         // Combine the strings
         if !countString.isEmpty && !filterString.isEmpty {
-            if #available(macOS 11, *) {
-                window?.subtitle = "\(countString) – \(filterString)"
-            } else {
-                let appName = NSRunningApplication.current.localizedName!
-                window?.title = "\(appName) (\(countString), \(filterString))"
-            }
+            window?.subtitle = "\(countString) – \(filterString)"
         } else if !countString.isEmpty && filterString.isEmpty {
-            if #available(macOS 11, *) {
-                window?.subtitle = countString
-            } else {
-                let appName = NSRunningApplication.current.localizedName!
-                window?.title = "\(appName) (\(countString))"
-            }
+            window?.subtitle = countString
         } else if countString.isEmpty && !filterString.isEmpty {
-            if #available(macOS 11, *) {
-                window?.subtitle = filterStringCapitalized
-            } else {
-                let appName = NSRunningApplication.current.localizedName!
-                window?.title = "\(appName) (\(filterString))"
-            }
+            window?.subtitle = filterStringCapitalized
         } else {
-            if #available(macOS 11, *) {
-                window?.subtitle = ""
-            } else {
-                window?.title = NSRunningApplication.current.localizedName!
-            }
+            window?.subtitle = ""
         }
 
     }
@@ -392,17 +373,8 @@ extension MainWindowController: NSToolbarDelegate {
         willBeInsertedIntoToolbar flag: Bool
     ) -> NSToolbarItem? {
         if itemIdentifier == .search {
-            let item: NSToolbarItem
-            if #available(macOS 11, *) {
-                item = NSSearchToolbarItem(itemIdentifier: itemIdentifier)
-                toolbarSearchField = (item as? NSSearchToolbarItem)?.searchField
-            } else {
-                item = NSToolbarItem(itemIdentifier: itemIdentifier)
-                item.view = NSSearchField()
-                item.maxSize.width = 210
-                item.visibilityPriority = .high
-                toolbarSearchField = item.view as? NSSearchField
-            }
+            let item = NSSearchToolbarItem(itemIdentifier: itemIdentifier)
+            toolbarSearchField = item.searchField
 
             item.label = NSLocalizedString(
                 "search.toolbarItem.label",
@@ -429,21 +401,13 @@ extension MainWindowController: NSToolbarDelegate {
         if itemIdentifier == .refresh {
             let item = ToggleButtonToolbarItem(itemIdentifier: itemIdentifier)
             item.action = #selector(AppController.refreshAllSubscriptions(_:))
-            if #available(macOS 15, *) {
-                item.image = NSImage(
-                    systemSymbolName: "arrow.trianglehead.clockwise.rotate.90",
-                    accessibilityDescription: nil
-                )!
-                // stopProgressTemplateName is available for macOS 10.13 too,
-                // but on macOS 11+ it is backed by an SF Symbol, whereas on
-                // macOS 10.13 it is a bitmap image. Due to a bug in NSButton,
-                // both image and alternateImage must have the same NSImageRep,
-                // otherwise the images are not aligned correctly.
-                item.alternateImage = NSImage(named: NSImage.stopProgressTemplateName)
-            } else {
-                item.image = NSImage(resource: .syncTemplate)
-                item.alternateImage = NSImage(resource: .cancelTemplate)
-            }
+            item.image = NSImage(
+                systemSymbolName: "arrow.trianglehead.clockwise.rotate.90",
+                accessibilityDescription: nil
+            )!
+            // Both images are SF Symbols: NSButton misaligns an image and an
+            // alternate image that do not have the same kind of NSImageRep.
+            item.alternateImage = NSImage(named: NSImage.stopProgressTemplateName)
             item.label = NSLocalizedString(
                 "refresh.toolbarItem.label",
                 value: "Refresh",
@@ -495,11 +459,7 @@ extension MainWindowController: NSToolbarDelegate {
             item.toolTip = NSLocalizedString(
                 "Email a link to the current article or website",
                 comment: "Toolbar item tooltip")
-            if #available(macOS 11, *) {
-                item.image = NSImage(systemSymbolName: "envelope", accessibilityDescription: nil)
-            } else {
-                item.image = NSImage(resource: .mailTemplate)
-            }
+            item.image = NSImage(systemSymbolName: "envelope", accessibilityDescription: nil)
             return item
         }
 
@@ -510,11 +470,7 @@ extension MainWindowController: NSToolbarDelegate {
             let item = toolbarItem(forSharingService: service, identifier: .safariReadingList)
             item.label = NSLocalizedString("Safari Reading List", comment: "Toolbar item label")
             item.paletteLabel = NSLocalizedString("Add to Safari Reading List", comment: "Toolbar item palette label")
-            if #available(macOS 11, *) {
-                item.image = NSImage(systemSymbolName: "eyeglasses", accessibilityDescription: nil)
-            } else {
-                item.image = service.image
-            }
+            item.image = NSImage(systemSymbolName: "eyeglasses", accessibilityDescription: nil)
             return item
         }
 

@@ -77,11 +77,7 @@ class JSONFeedItem: NSObject, FeedItem, Decodable {
 
         do {
             let authors = try container.decode([Author].self, forKey: .authors).map { $0.name }
-            if #available(macOS 12, *) {
-                self.authors = authors.formatted(.list(type: .and, width: .narrow))
-            } else {
-                self.authors = authors.joined(separator: ", ")
-            }
+            self.authors = authors.formatted(.list(type: .and, width: .narrow))
         } catch DecodingError.keyNotFound, DecodingError.valueNotFound {
             authors = try container.decodeIfPresent(String.self, forKey: .author)
         }
@@ -91,11 +87,7 @@ class JSONFeedItem: NSObject, FeedItem, Decodable {
                 let superDecoder = try container.superDecoder()
                 let superContainer = try superDecoder.container(keyedBy: JSONFeed.CodingKeys.self)
                 let authors = try superContainer.decode([Author].self, forKey: .authors).map { $0.name }
-                if #available(macOS 12, *) {
-                    self.authors = authors.formatted(.list(type: .and, width: .narrow))
-                } else {
-                    self.authors = authors.joined(separator: ", ")
-                }
+                self.authors = authors.formatted(.list(type: .and, width: .narrow))
             } catch DecodingError.keyNotFound, DecodingError.valueNotFound {
                 authors = try container.decodeIfPresent(String.self, forKey: .author)
             }

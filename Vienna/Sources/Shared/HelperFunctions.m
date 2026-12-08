@@ -20,8 +20,6 @@
 #import "HelperFunctions.h"
 
 @import Darwin;
-@import SystemConfiguration;
-@import WebKit;
 
 #import "Constants.h"
 #import "Preferences.h"
@@ -90,28 +88,6 @@ NSURL *_Nullable urlFromUserString(NSString *_Nonnull urlString)
             stringByAddingPercentEncodingWithAllowedCharacters:extendedCharSet];
         urlComponents.percentEncodedPath = path;
         url = urlComponents.URL;
-    } else {
-        if (@available(macOS 13, *)) {
-            url = nil;
-        } else {
-            // On macOS < 13, NSURLComponents is less capable. When it fails, we
-            // use WebKit to clean up user-entered URLs that might contain umlauts,
-            // diacritics and other IDNA related stuff in the domain, or whatever
-            // may hide in filenames and arguments.
-            NSPasteboard *pasteboard = [NSPasteboard pasteboardWithUniqueName];
-            [pasteboard declareTypes:@[NSPasteboardTypeString] owner:nil];
-            @try {
-                if ([pasteboard setString:urlString forType:NSPasteboardTypeString]) {
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-                    url = [WebView URLFromPasteboard:pasteboard];
-#pragma clang diagnostic pop
-                }
-            } @catch (NSException *exception) {
-                NSLog(@"Failed to convert URL for string %@", urlString);
-            }
-            [pasteboard releaseGlobally];
-        }
     }
     return url;
 }
@@ -207,33 +183,11 @@ NSString * userAgent(void) {
 // https://developer.apple.com/library/archive/samplecode/Reachability/Introduction/Intro.html
 BOOL VNANetworkIsReachable(void)
 {
-    if (@available(macOS 15, *)) {
-        static VNANetworkMonitor *monitor = nil;
-        static dispatch_once_t onceToken;
-        dispatch_once(&onceToken, ^{
-            monitor = [[VNANetworkMonitor alloc] init];
-        });
-        return monitor.isReachable;
-    } else {
-        struct sockaddr address;
-        memset(&address, 0, sizeof(address));
-        address.sa_len = sizeof(address);
-        address.sa_family = AF_INET;
-        SCNetworkReachabilityRef reachabilityRef =
-            SCNetworkReachabilityCreateWithAddress(kCFAllocatorDefault, &address);
-        if (!reachabilityRef) {
-            // Return NO if a reachability reference could not created, since the
-            // network status has not been determined.
-            return NO;
-        }
-        SCNetworkReachabilityFlags flags = 0;
-        Boolean isValid = SCNetworkReachabilityGetFlags(reachabilityRef, &flags);
-        CFRelease(reachabilityRef);
-        if (!isValid) {
-            // Return NO if network status could not be determined.
-            return NO;
-        }
-        return (flags & kSCNetworkReachabilityFlagsReachable);
-    }
+    static VNANetworkMonitor *monitor = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        monitor = [[VNANetworkMonitor alloc] init];
+    });
+    return monitor.isReachable;
 }
 

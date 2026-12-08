@@ -24,7 +24,6 @@
 #import "Constants.h"
 #import "DownloadItem.h"
 #import "NSFileManager+Paths.h"
-#import "NSKeyedUnarchiver+Compatibility.h"
 #import "Preferences.h"
 #import "Vienna-Swift.h"
 
@@ -128,10 +127,9 @@ static NSString * const VNAUserNotificationFileDownloadThreadIdentifier = @"File
         return;
     }
 
-    NSArray<DownloadItem *> *items = nil;
-    Class cls = [DownloadItem class];
-    items = [NSKeyedUnarchiver vna_unarchivedArrayOfObjectsOfClass:cls
-                                                          fromData:archive];
+    NSArray<DownloadItem *> *items = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:[DownloadItem class]
+                                                                              fromData:archive
+                                                                                 error:NULL];
 
     if (items) {
         [self.downloads addObjectsFromArray:items];

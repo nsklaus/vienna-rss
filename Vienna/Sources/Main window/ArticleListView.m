@@ -33,7 +33,6 @@
 #import "EnclosureView.h"
 #import "Database.h"
 #import "Vienna-Swift.h"
-#import "GeneratedAssetSymbols.h"
 #import "AppController.h"
 #import "FilterBarViewController.h"
 #import "VNAArticleCellView.h"

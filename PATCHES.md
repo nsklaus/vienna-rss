@@ -71,3 +71,4 @@ What this fork changes in Vienna, one entry per patch.
 - **No manual folder order** — the sidebar is always sorted by name, kept in order as subscriptions
   are added, renamed or moved; View > Order By, the "reset folder sort" AppleScript command and the
   stored manual order are gone (the database drops its columns when upgraded).
+- **macOS 26 or later** — the code paths, images and workarounds kept for older systems are gone.

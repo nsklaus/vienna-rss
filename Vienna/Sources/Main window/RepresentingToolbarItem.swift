@@ -28,19 +28,5 @@ class RepresentingToolbarItem: NSToolbarItem {
         super.init(itemIdentifier: itemIdentifier)
 
         isBordered = true
-        if #unavailable(macOS 11) {
-            // In macOS 10.15, toolbar items should have a uniform size.
-            minSize = NSToolbarItem.defaultSize
-            maxSize = NSToolbarItem.defaultSize
-        }
-    }
-
-    override var image: NSImage? {
-        didSet {
-            if #unavailable(macOS 11) {
-                // In macOS 10.15, the menu item should not have an image.
-                menuFormRepresentation?.image = nil
-            }
-        }
     }
 }

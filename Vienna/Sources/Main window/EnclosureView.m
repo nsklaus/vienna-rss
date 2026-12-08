@@ -65,15 +65,13 @@
 {
 	[filenameField setCanCopyURLs:YES];
 
-    if (@available(macOS 26, *)) {
-        // Constrain the download button to the trailing layout margin.
-        NSLayoutXAxisAnchor *marginAnchor = self.layoutMarginsGuide.trailingAnchor;
-        NSLayoutXAxisAnchor *downloadButtonAnchor = downloadButton.trailingAnchor;
-        [marginAnchor constraintEqualToAnchor:downloadButtonAnchor].active = YES;
+    // Constrain the download button to the trailing layout margin.
+    NSLayoutXAxisAnchor *marginAnchor = self.layoutMarginsGuide.trailingAnchor;
+    NSLayoutXAxisAnchor *downloadButtonAnchor = downloadButton.trailingAnchor;
+    [marginAnchor constraintEqualToAnchor:downloadButtonAnchor].active = YES;
 
-        // Disable the existing layout constraint to avoid conflicts.
-        self.stackViewTrailingConstraint.active = NO;
-    }
+    // Disable the existing layout constraint to avoid conflicts.
+    self.stackViewTrailingConstraint.active = NO;
 }
 
 /* handleDownloadCompleted
@@ -121,15 +119,11 @@
 	}
 
     NSString *extension = basename.pathExtension;
-    if (@available(macOS 11, *)) {
-        UTType *type = [UTType typeWithFilenameExtension:extension];
-        if (type) {
-            fileImage.image = [NSWorkspace.sharedWorkspace iconForContentType:type];
-        } else {
-            fileImage.image = [NSWorkspace.sharedWorkspace iconForContentType:UTTypeItem];
-        }
+    UTType *type = [UTType typeWithFilenameExtension:extension];
+    if (type) {
+        fileImage.image = [NSWorkspace.sharedWorkspace iconForContentType:type];
     } else {
-        fileImage.image = [NSWorkspace.sharedWorkspace iconForFileType:extension];
+        fileImage.image = [NSWorkspace.sharedWorkspace iconForContentType:UTTypeItem];
     }
 	NSDictionary *linkAttributes = @{
 		NSLinkAttributeName: enclosureURLString,

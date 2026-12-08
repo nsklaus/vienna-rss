@@ -53,11 +53,7 @@ NSString *const UserNotificationContextFileDownloadFailed = @"User Notification 
  any unread articles after the fetch.
  */
 - (void)openWindowAndShowUnreadArticles {
-    if (@available(macOS 14, *)) {
-        [NSApp activate];
-    } else {
-        [NSApp activateIgnoringOtherApps:YES];
-    }
+    [NSApp activate];
     [self showMainWindow:self];
 
     Criteria *unreadCriteria =

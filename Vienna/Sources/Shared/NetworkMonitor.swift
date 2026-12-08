@@ -20,7 +20,6 @@
 import Foundation
 import Network
 
-@available(macOS 10.14, *)
 @objc(VNANetworkMonitor)
 class NetworkMonitor: NSObject {
 

@@ -36,11 +36,6 @@ static CGFloat const VNAHorizontalDistanceConstantTiny = 13.0;
 static CGFloat const VNAHorizontalDistanceConstantSmall = 15.0;
 static CGFloat const VNAHorizontalDistanceConstantMedium = 17.0;
 
-// These constants are only used on systems before macOS 11.
-static CGFloat const VNAFontSizeTiny = 12.0;
-static CGFloat const VNAFontSizeSmall = 13.0;
-static CGFloat const VNAFontSizeMedium = 15.0;
-
 @interface VNAFeedListCellView ()
 
 @property (weak, nonatomic) IBOutlet NSStackView *stackView;
@@ -177,47 +172,32 @@ static CGFloat const VNAFontSizeMedium = 15.0;
 
 - (void)updateViewForSizeMode
 {
+    NSFontTextStyle style;
     switch (self.sizeMode) {
     case VNAFeedListSizeModeTiny:
         self.textFieldLeadingSpace.constant = VNALeadingSpaceConstantTiny;
         self.iconHorizontalDistance.constant = VNAHorizontalDistanceConstantTiny;
-        if (@available(macOS 11, *)) {
-            self.unreadCountBaseline.active = YES;
-            NSFontTextStyle style = NSFontTextStyleCallout;
-            self.textField.font = [self fontForTextStyle:style];
-            self.imageView.symbolConfiguration = [self symbolForTextStyle:style];
-        } else {
-            self.unreadCountBaseline.active = NO;
-            self.textField.font = [NSFont systemFontOfSize:VNAFontSizeTiny];
-        }
+        self.unreadCountBaseline.active = YES;
+        style = NSFontTextStyleCallout;
         break;
     case VNAFeedListSizeModeSmall:
         self.textFieldLeadingSpace.constant = VNALeadingSpaceConstantSmall;
         self.iconHorizontalDistance.constant = VNAHorizontalDistanceConstantSmall;
         self.unreadCountBaseline.active = NO;
-        if (@available(macOS 11, *)) {
-            NSFontTextStyle style = NSFontTextStyleBody;
-            self.textField.font = [self fontForTextStyle:style];
-            self.imageView.symbolConfiguration = [self symbolForTextStyle:style];
-        } else {
-            self.textField.font = [NSFont systemFontOfSize:VNAFontSizeSmall];
-        }
+        style = NSFontTextStyleBody;
         break;
     case VNAFeedListSizeModeMedium:
         self.textFieldLeadingSpace.constant = VNALeadingSpaceConstantMedium;
         self.iconHorizontalDistance.constant = VNAHorizontalDistanceConstantMedium;
         self.unreadCountBaseline.active = NO;
-        if (@available(macOS 11, *)) {
-            NSFontTextStyle style = NSFontTextStyleTitle3;
-            self.textField.font = [self fontForTextStyle:style];
-            self.imageView.symbolConfiguration = [self symbolForTextStyle:style];
-        } else {
-            self.textField.font = [NSFont systemFontOfSize:VNAFontSizeMedium];
-        }
+        style = NSFontTextStyleTitle3;
         break;
     default:
         os_log_fault(VNA_LOG, "Invalid size mode for cell view");
+        return;
     }
+    self.textField.font = [self fontForTextStyle:style];
+    self.imageView.symbolConfiguration = [self symbolForTextStyle:style];
 }
 
 - (void)updateViewForFontTraits

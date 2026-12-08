@@ -41,11 +41,7 @@
     NSMutableArray *appPaths = [[NSMutableArray alloc] initWithCapacity:256];
     
     NSArray *applications;
-    if (@available(macOS 12, *)) {
-        applications = [NSWorkspace.sharedWorkspace URLsForApplicationsToOpenURL:url];
-    } else {
-        applications = (__bridge_transfer NSArray *)LSCopyApplicationURLsForURL((__bridge CFURLRef)url, kLSRolesAll);
-    }
+    applications = [NSWorkspace.sharedWorkspace URLsForApplicationsToOpenURL:url];
     if (applications == nil) {
         return @[];
     }
@@ -147,11 +143,7 @@
         NSOpenPanel *oPanel = [NSOpenPanel openPanel];
         [oPanel setAllowsMultipleSelection:NO];
         [oPanel setCanChooseDirectories:NO];
-        if (@available(macOS 11, *)) {
-            oPanel.allowedContentTypes = @[UTTypeApplicationBundle];
-        } else {
-            oPanel.allowedFileTypes = @[(__bridge NSString *)kUTTypeApplicationBundle];
-        }
+        oPanel.allowedContentTypes = @[UTTypeApplicationBundle];
 
         // Set Applications folder as default directory
         NSArray *applicationFolderPaths = [[NSFileManager defaultManager] URLsForDirectory:NSApplicationDirectory inDomains:NSLocalDomainMask];

@@ -131,36 +131,20 @@
     NSImage *folderImage = nil;
     switch (self.type) {
         case VNAFolderTypeSmart:
-            if (@available(macOS 11, *)) {
-                folderImage = [NSImage imageWithSystemSymbolName:@"gearshape"
-                                        accessibilityDescription:nil];
-            } else {
-                folderImage = [NSImage imageNamed:ACImageNameSmartFolder];
-            }
+            folderImage = [NSImage imageWithSystemSymbolName:@"gearshape"
+                                    accessibilityDescription:nil];
             break;
         case VNAFolderTypeGroup:
-            if (@available(macOS 11, *)) {
-                folderImage = [NSImage imageWithSystemSymbolName:@"folder"
-                                        accessibilityDescription:nil];
-            } else {
-                folderImage = [NSImage imageNamed:ACImageNameRSSFolder];
-            }
+            folderImage = [NSImage imageWithSystemSymbolName:@"folder"
+                                    accessibilityDescription:nil];
             break;
         case VNAFolderTypeTrash:
-            if (@available(macOS 11, *)) {
-                folderImage = [NSImage imageWithSystemSymbolName:@"trash"
-                                        accessibilityDescription:nil];
-            } else {
-                folderImage = [NSImage imageNamed:ACImageNameTrashFolder];
-            }
+            folderImage = [NSImage imageWithSystemSymbolName:@"trash"
+                                    accessibilityDescription:nil];
             break;
         case VNAFolderTypeSearch:
-            if (@available(macOS 11, *)) {
-                folderImage = [NSImage imageWithSystemSymbolName:@"magnifyingglass"
-                                        accessibilityDescription:nil];
-            } else {
-                folderImage = [NSImage imageNamed:ACImageNameSearchFolder];
-            }
+            folderImage = [NSImage imageWithSystemSymbolName:@"magnifyingglass"
+                                    accessibilityDescription:nil];
             break;
         case VNAFolderTypeRSS:
         case VNAFolderTypeOpenReader: {
@@ -168,21 +152,13 @@
             folderImage = [FolderImageCache.defaultCache retrieveImage:homePageSiteRoot];
             folderImage.size = NSMakeSize(16.0, 16.0);
             if (!folderImage || !folderImage.isValid) {
-                if (@available(macOS 11.0, *)) {
-                    folderImage = [NSImage imageNamed:ACImageNameRssSquare];
-                } else {
-                    folderImage = [NSImage imageNamed:ACImageNameRSSFeed];
-                }
+                folderImage = [NSImage imageNamed:ACImageNameRssSquare];
             }
             break;
         }
         default: // Use the generic folder icon for anything else
-            if (@available(macOS 11, *)) {
-                folderImage = [NSImage imageWithSystemSymbolName:@"folder.badge.questionmark"
-                                        accessibilityDescription:nil];
-            } else {
-                folderImage = [NSImage imageNamed:ACImageNameSmallFolder];
-            }
+            folderImage = [NSImage imageWithSystemSymbolName:@"folder.badge.questionmark"
+                                    accessibilityDescription:nil];
             break;
     }
     
@@ -196,11 +172,7 @@
     switch (self.type) {
         case VNAFolderTypeRSS:
         case VNAFolderTypeOpenReader:
-            if (@available(macOS 11.0, *)) {
-                return [NSImage imageNamed:ACImageNameRssSquare];
-            } else {
-                return [NSImage imageNamed:ACImageNameRSSFeed];
-            }
+            return [NSImage imageNamed:ACImageNameRssSquare];
         default:
             return self.image;
     }

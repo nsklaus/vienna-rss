@@ -17,8 +17,6 @@
 
 #import "VNAArticleCellView.h"
 
-#import "GeneratedAssetSymbols.h"
-
 static CGFloat const VNAUnreadGutterWidth = 16.0;
 
 @implementation VNAArticleCellView {
@@ -81,9 +79,7 @@ static CGFloat const VNAUnreadGutterWidth = 16.0;
 {
     NSImageView *view = [NSImageView new];
     view.imageScaling = NSImageScaleProportionallyDown;
-    if (@available(macOS 11, *)) {
-        view.symbolConfiguration = [NSImageSymbolConfiguration configurationWithScale:NSImageSymbolScaleSmall];
-    }
+    view.symbolConfiguration = [NSImageSymbolConfiguration configurationWithScale:NSImageSymbolScaleSmall];
     return view;
 }
 
@@ -202,22 +198,14 @@ static CGFloat const VNAUnreadGutterWidth = 16.0;
     NSImage *unreadImage = nil;
     if (self.showsUnreadDot && self.isUnread) {
         unreadImage = self.isRevised
-            ? [self symbolNamed:@"circlebadge.2.fill" fallback:ACImageNameRevised]
-            : [self symbolNamed:@"circlebadge.fill" fallback:ACImageNameUnread];
+            ? [NSImage imageWithSystemSymbolName:@"circlebadge.2.fill" accessibilityDescription:nil]
+            : [NSImage imageWithSystemSymbolName:@"circlebadge.fill" accessibilityDescription:nil];
     }
     _unreadView.image = unreadImage;
-    _flagView.image = [self symbolNamed:@"flag.fill" fallback:ACImageNameFlagged];
+    _flagView.image = [NSImage imageWithSystemSymbolName:@"flag.fill" accessibilityDescription:nil];
     _flagView.hidden = !self.isFlagged;
-    _enclosureView.image = [self symbolNamed:@"paperclip" fallback:ACImageNameEnclosure];
+    _enclosureView.image = [NSImage imageWithSystemSymbolName:@"paperclip" accessibilityDescription:nil];
     _enclosureView.hidden = !self.hasEnclosure;
-}
-
-- (NSImage *)symbolNamed:(NSString *)name fallback:(NSImageName)fallback
-{
-    if (@available(macOS 11, *)) {
-        return [NSImage imageWithSystemSymbolName:name accessibilityDescription:nil];
-    }
-    return [NSImage imageNamed:fallback];
 }
 
 // MARK: Selection
@@ -248,11 +236,9 @@ static CGFloat const VNAUnreadGutterWidth = 16.0;
     _summaryField.textColor = emphasized ? NSColor.labelColor : NSColor.systemBlueColor;
     _linkField.textColor = emphasized ? NSColor.labelColor : NSColor.systemBlueColor;
 
-    if (@available(macOS 10.14, *)) {
-        NSColor *dotColor = self.isRevised ? NSColor.systemGreenColor : NSColor.controlAccentColor;
-        _unreadView.contentTintColor = emphasized ? nil : dotColor;
-        _flagView.contentTintColor = emphasized ? nil : NSColor.systemOrangeColor;
-    }
+    NSColor *dotColor = self.isRevised ? NSColor.systemGreenColor : NSColor.controlAccentColor;
+    _unreadView.contentTintColor = emphasized ? nil : dotColor;
+    _flagView.contentTintColor = emphasized ? nil : NSColor.systemOrangeColor;
 }
 
 @end

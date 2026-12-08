@@ -29,11 +29,7 @@ class UserNotificationCenter: NSObject {
     @objc static let notificationSettingsURL = {
         var components = URLComponents()
         components.scheme = "x-apple.systempreferences"
-        if #available(macOS 13, *) {
-            components.path = "com.apple.Notifications-Settings.extension"
-        } else {
-            components.path = "com.apple.preference.notifications"
-        }
+        components.path = "com.apple.Notifications-Settings.extension"
         components.queryItems = [
             URLQueryItem(name: "id", value: Bundle.main.bundleIdentifier)
         ]

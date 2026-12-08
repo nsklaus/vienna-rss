@@ -28,7 +28,6 @@
 #import "DownloadItem.h"
 #import "FeedListConstants.h"
 #import "NSFileManager+Paths.h"
-#import "NSKeyedUnarchiver+Compatibility.h"
 #import "SearchMethod.h"
 #import "StringExtensions.h"
 #import "Vienna-Swift.h"
@@ -136,8 +135,9 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         searchMethod = [NSKeyedUnarchiver unarchivedObjectOfClass:[SearchMethod class]
                                                          fromData:[self objectForKey:MAPref_SearchMethod]
                                                             error:NULL];
-        articleSortDescriptors = [NSKeyedUnarchiver vna_unarchivedArrayOfObjectsOfClass:[NSSortDescriptor class]
-                                                                               fromData:[self objectForKey:MAPref_ArticleListSortOrders]];
+        articleSortDescriptors = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:[NSSortDescriptor class]
+                                                                           fromData:[self objectForKey:MAPref_ArticleListSortOrders]
+                                                                              error:NULL];
         // Securely decoded sort descriptors must be explicitely set to allow
         // evaluation, otherwise an exception is thrown.
         for (NSSortDescriptor *descriptor in articleSortDescriptors) {
@@ -795,8 +795,9 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 {
     if (!newSortDescriptors) {
         // Reset to registered default value.
-        articleSortDescriptors = [NSKeyedUnarchiver vna_unarchivedArrayOfObjectsOfClass:[NSSortDescriptor class]
-                                                                               fromData:[self objectForKey:MAPref_ArticleListSortOrders]];
+        articleSortDescriptors = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:[NSSortDescriptor class]
+                                                                           fromData:[self objectForKey:MAPref_ArticleListSortOrders]
+                                                                              error:NULL];
         // Securely decoded sort descriptors must be explicitely set to allow
         // evaluation, otherwise an exception is thrown.
         for (NSSortDescriptor *descriptor in articleSortDescriptors) {

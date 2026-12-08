@@ -144,14 +144,8 @@
     self.folderImages[filename] = image;
 
     NSURL *url = nil;
-    if (@available(macOS 11, *)) {
-        url = [self.cacheDirectoryURL URLByAppendingPathComponent:filename
-                                                 conformingToType:UTTypeTIFF];
-    } else {
-        url = [self.cacheDirectoryURL URLByAppendingPathComponent:filename
-                                                      isDirectory:NO];
-        url = [url URLByAppendingPathExtension:@"tiff"];
-    }
+    url = [self.cacheDirectoryURL URLByAppendingPathComponent:filename
+                                             conformingToType:UTTypeTIFF];
     return [image.TIFFRepresentation writeToURL:url atomically:YES];
 }
 

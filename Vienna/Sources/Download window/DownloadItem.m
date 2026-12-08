@@ -45,12 +45,8 @@ static NSString * const VNACodingKeySize = @"size";
 {
     if (!_image) {
         NSString *extension = self.filename.pathExtension;
-        if (@available(macOS 11, *)) {
-            UTType *contentType = [UTType typeWithFilenameExtension:extension];
-            _image = [NSWorkspace.sharedWorkspace iconForContentType:contentType];
-        } else {
-            _image = [NSWorkspace.sharedWorkspace iconForFileType:extension];
-        }
+        UTType *contentType = [UTType typeWithFilenameExtension:extension];
+        _image = [NSWorkspace.sharedWorkspace iconForContentType:contentType];
         if (!_image.valid) {
             _image = nil;
         } else {
@@ -72,23 +68,9 @@ static NSString * const VNACodingKeySize = @"size";
     self = [self init];
 
     if (self) {
-        if (coder.allowsKeyedCoding) {
-            _filename = [coder decodeObjectOfClass:[NSString class]
-                                            forKey:VNACodingKeyFilename];
-            _size = [coder decodeInt64ForKey:VNACodingKeySize];
-        } else {
-            // NSUnarchiver is deprecated since macOS 10.13 and replaced with
-            // NSKeyedUnarchiver. For backwards-compatibility with NSArchiver,
-            // decoding using NSUnarchiver is still supported.
-            //
-            // Important: The order in which the values are decoded must match
-            // the order in which they were encoded. Changing the code below can
-            // lead to decoding failure.
-            _filename = [coder decodeObject];
-            [coder decodeValueOfObjCType:@encode(long long)
-                                      at:&_size
-                                    size:sizeof(long long)];
-        }
+        _filename = [coder decodeObjectOfClass:[NSString class]
+                                        forKey:VNACodingKeyFilename];
+        _size = [coder decodeInt64ForKey:VNACodingKeySize];
         _state = DownloadStateCompleted;
     }
 
@@ -97,20 +79,8 @@ static NSString * const VNACodingKeySize = @"size";
 
 - (void)encodeWithCoder:(NSCoder *)coder
 {
-    if (coder.allowsKeyedCoding) {
-        [coder encodeObject:self.filename forKey:VNACodingKeyFilename];
-        [coder encodeInt64:self.size forKey:VNACodingKeySize];
-    } else {
-        // NSArchiver is deprecated since macOS 10.13 and replaced with
-        // NSKeyedArchiver. For testing purposes only, encoding with NSArchiver
-        // is still supported.
-        //
-        // Important: The order in which the values are encoded must match the
-        // the order in which they will be decoded. Changing the code below can
-        // lead to decoding failure.
-        [coder encodeObject:self.filename];
-        [coder encodeValueOfObjCType:@encode(long long) at:&_size];
-    }
+    [coder encodeObject:self.filename forKey:VNACodingKeyFilename];
+    [coder encodeInt64:self.size forKey:VNACodingKeySize];
 }
 
 @end

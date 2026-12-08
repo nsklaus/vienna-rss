@@ -22,13 +22,8 @@
 
 @interface WKWebView (Private)
 
-@property (setter=_setTopContentInset:, nonatomic) CGFloat _topContentInset;
-@property (setter=_setAutomaticallyAdjustsContentInsets:, nonatomic) BOOL _automaticallyAdjustsContentInsets;
 
 @property (readonly, nonatomic) BOOL _supportsTextZoom;
 @property (setter=_setTextZoomFactor:, nonatomic) double _textZoomFactor;
-
-// This is implemented by WKWebView.printOperationWithPrintInfo as of macOS 11.
-- (NSPrintOperation *)_printOperationWithPrintInfo:(NSPrintInfo *)printInfo NS_DEPRECATED_MAC(10.12, 11);
 
 @end
