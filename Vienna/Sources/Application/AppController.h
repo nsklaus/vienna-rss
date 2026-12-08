@@ -54,8 +54,6 @@
 -(IBAction)editFolder:(id)sender;
 -(IBAction)openHomePage:(id)sender;
 -(IBAction)viewArticlePages:(id)sender;
--(IBAction)doSelectScript:(id)sender;
--(IBAction)doOpenScriptsFolder:(id)sender;
 -(IBAction)viewSourceHomePage:(id)sender;
 -(IBAction)emptyTrash:(id)sender;
 -(IBAction)refreshAllFolderIcons:(id)sender;
@@ -68,14 +66,12 @@
 -(IBAction)skipFolder:(id)sender;
 -(IBAction)getInfo:(id)sender;
 -(IBAction)unsubscribeFeed:(id)sender;
--(IBAction)setFocusToSearchField:(id)sender;
 -(IBAction)localPerformFindPanelAction:(id)sender;
 -(IBAction)exportSubscriptions:(id)sender;
 -(IBAction)importSubscriptions:(id)sender;
 - (IBAction)searchUsingTreeFilter:(id)sender;
 
 // Public functions
--(void)showUnreadCountOnApplicationIconAndWindowTitle;
 -(void)openURLFromString:(NSString *)urlString;
 -(BOOL)handleKeyDown:(NSEvent *)event;
 -(void)openURLInDefaultBrowser:(NSURL *)url;
@@ -84,7 +80,6 @@
 -(void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url;
 -(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId;
 -(void)markSelectedFoldersRead:(NSArray *)arrayOfFolders;
--(void)doSafeInitialisation;
 -(void)clearUndoStack;
 @property (nonatomic, copy) NSString *searchString;
 @property (nonatomic, readonly) Article *selectedArticle;
@@ -97,6 +92,5 @@
 -(void)blogWithExternalEditor:(NSString *)externalEditorBundleIdentifier;
 -(void)performWebSearch:(SearchMethod *)searchMethod;
 -(void)performAllArticlesSearch;
--(void)searchArticlesWithString:(NSString *)searchString;
 
 @end

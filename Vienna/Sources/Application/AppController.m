@@ -65,22 +65,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 
 @interface AppController () <InfoPanelControllerDelegate, ActivityPanelControllerDelegate, NSMenuItemValidation, NSToolbarItemValidation>
 
--(void)installScriptsFolderWatcher;
--(void)handleFolderSelection:(NSNotification *)nc;
--(void)handleCheckFrequencyChange:(NSNotification *)nc;
--(void)handleShowAppInStatusBar:(NSNotification *)nc;
--(void)setAppStatusBarIcon;
--(void)showAppInStatusBar;
--(void)initSortMenu;
--(void)initShowInListMenu;
--(void)initScriptsMenu;
--(void)doEditFolder:(Folder *)folder;
--(BOOL)installFilename:(NSString *)srcFile toPath:(NSString *)path;
--(void)runAppleScript:(NSString *)scriptName;
--(void)sendBlogEvent:(NSString *)externalEditorBundleIdentifier title:(NSString *)title url:(NSString *)url body:(NSString *)body author:(NSString *)author guid:(NSString *)guid;
--(void)updateSearchPlaceholder;
--(IBAction)cancelAllRefreshesToolbar:(id)sender;
-
 @property (nonatomic) VNADispatchTimer *refreshTimer;
 
 @property (nonatomic) VNAMainWindowController *mainWindowController;
@@ -113,10 +97,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 {
 	if ((self = [super init]) != nil) {
 		scriptPathMappings = [[NSMutableDictionary alloc] init];
-		appStatusItem = nil;
-		scriptsMenuItem = nil;
-		didCompleteInitialisation = NO;
-		searchString = nil;
 	}
 	return self;
 }
@@ -142,10 +122,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
             andSelector:@selector(getUrl:withReplyEvent:)
           forEventClass:kInternetEventClass
              andEventID:kAEGetURL];
-    [em setEventHandler:self
-            andSelector:@selector(getUrl:withReplyEvent:)
-          forEventClass:'WWW!'    // A particularly ancient AppleEvent that dates
-             andEventID:'OURL'];  // back to the Spyglass days.
 }
 
 /* doSafeInitialisation
@@ -786,8 +762,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
                           [Import importFromFile:panel.URL.path];
                       }
                   }];
-    
-    //panel = nil;
 }
 
 /* runAppleScript
@@ -1531,7 +1505,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 }
 
 /* isConnecting
- * Returns whether or not 
+ * Returns whether a refresh is in progress.
  */
 -(BOOL)isConnecting
 {
@@ -2313,8 +2287,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	} else if (theAction == @selector(editFolder:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		return folder && (folder.type == VNAFolderTypeSmart || folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(setFocusToSearchField:)) {
-		return isMainWindowVisible;
 	} else if (theAction == @selector(setSearchMethod:)) {
 		Preferences * prefs = [Preferences standardPreferences];
 		if ([prefs.searchMethod.displayName isEqualToString:[menuItem.representedObject displayName]]) {
