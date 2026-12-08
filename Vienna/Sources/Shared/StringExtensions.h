@@ -38,7 +38,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSString *)vna_stringByRemovingHTML:(NSString *)theString;
 + (NSString *)vna_mapEntityToString:(NSString *)entityString;
 + (NSString *)vna_stringByConvertingHTMLEntities:(NSString *)stringToProcess;
-+ (nullable NSString *)vna_toBase64String:(nullable NSString *)stringToProcess;
 + (NSString *)vna_stringByCleaningURLString:(nullable NSString *)urlString;
 @property (readonly, nonatomic) NSString *vna_firstNonBlankLine;
 @property (readonly, nonatomic) NSString *vna_summaryTextFromHTML;

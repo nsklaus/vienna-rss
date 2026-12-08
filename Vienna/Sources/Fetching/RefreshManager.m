@@ -40,32 +40,16 @@
 #import "HelperFunctions.h"
 #import "VNAYouTubeVideo.h"
 
-typedef NS_ENUM (NSInteger, Redirect301Status) {
-    HTTP301Unknown = 0,
-    HTTP301Pending,
-    HTTP301Unsafe,
-    HTTP301Safe
-};
-
 #define VNA_LOG os_log_create("--", "RefreshManager")
 
 @interface RefreshManager ()
 
 @property (readwrite, copy) NSString * statusMessage;
-@property (nonatomic) NSTimer * unsafe301RedirectionTimer;
-@property (copy) NSString * riskyIPAddress;
-@property (nonatomic) Redirect301Status redirect301Status;
-@property (nonatomic) NSMutableArray * redirect301WaitQueue;
+/// The new URL of each feed whose refresh met a permanent redirect, by folder ID.
+@property (nonatomic, readonly) NSMutableDictionary<NSNumber *, NSString *> *movedFeedURLs;
+/// The feeds whose refresh met a temporary redirect: later redirects do not move them.
+@property (nonatomic, readonly) NSMutableSet<NSNumber *> *temporarilyRedirectedFeeds;
 @property (nonatomic, readonly) NSURLSession * urlSession;
-
--(BOOL)isRefreshingFolder:(Folder *)folder ofType:(RefreshTypes)type;
--(void)getCredentialsForFolder;
--(void)setFolderErrorFlag:(Folder *)folder flag:(BOOL)theFlag;
--(void)setFolderUpdatingFlag:(Folder *)folder flag:(BOOL)theFlag;
--(void)pumpSubscriptionRefresh:(Folder *)folder shouldForceRefresh:(BOOL)force;
--(void)pumpFolderIconRefresh:(Folder *)folder;
--(void)refreshFeed:(Folder *)folder fromURL:(NSURL *)url withLog:(ActivityItem *)aItem shouldForceRefresh:(BOOL)force;
--(NSString *)getRedirectURL:(NSData *)data;
 
 @end
 
@@ -78,6 +62,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     NSOperationQueue *networkQueue;
     dispatch_queue_t _queue;
 }
+
+#pragma mark Setup
 
 /* init
  * Initialise the class.
@@ -104,7 +90,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         [nc addObserver:self selector:@selector(handleWillDeleteFolder:) name:VNADatabaseWillDeleteFolderNotification object:nil];
         [nc addObserver:self selector:@selector(handleChangeConcurrentDownloads:) name:MA_Notify_ConcurrentDownloadsChange object:nil];
         _queue = dispatch_queue_create("uk.co.opencommunity.vienna2.refresh", NULL);
-        _redirect301WaitQueue = [[NSMutableArray alloc] init];
+        _movedFeedURLs = [NSMutableDictionary dictionary];
+        _temporarilyRedirectedFeeds = [NSMutableSet set];
         hasStarted = NO;
     }
     return self;
@@ -122,6 +109,15 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         _refreshManager = [[RefreshManager alloc] init];
     });
     return _refreshManager;
+}
+
+/* dealloc
+ * Clean up after ourselves.
+ */
+-(void)dealloc
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    [_urlSession invalidateAndCancel];
 }
 
 -(void)handleChangeConcurrentDownloads:(NSNotification *)nc
@@ -151,52 +147,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     }
 }
 
-
--(void)handleDidWake:(NSNotification *)nc
-{
-    NSString * currentAddress = [NSHost currentHost].address;
-    if (![currentAddress isEqualToString:self.riskyIPAddress]) {
-        // we might have moved to a new network
-        // so, at the next occurence we should test if we can safely handle
-        // 301 redirects
-        self.redirect301Status = HTTP301Unknown;
-        [self.unsafe301RedirectionTimer invalidate];
-        self.unsafe301RedirectionTimer = nil;
-        NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
-        [workspace.notificationCenter removeObserver:self
-                                                name:NSWorkspaceDidWakeNotification
-                                              object:nil];
-    }
-}
-
-/* handleGotAuthenticationForFolder [delegate]
- * Called when somewhere just provided us the needed authentication for the specified
- * folder. Note that we don't know if the authentication is valid yet - just that a
- * user name and password has been provided.
- */
--(void)handleGotAuthenticationForFolder:(NSNotification *)nc
-{
-    Folder * folder = (Folder *)nc.object;
-    [[Database sharedManager] clearFlag:VNAFolderFlagNeedCredentials forFolder:folder.itemId];
-    [authQueue removeObject:folder];
-    [self refreshSubscriptions:@[folder] ignoringSubscriptionStatus:YES];
-
-    // Get the next one in the queue, if any
-    [self getCredentialsForFolder];
-}
-
-/* handleCancelAuthenticationForFolder
- * Called when somewhere cancelled our request to authenticate the specified
- * folder.
- */
--(void)handleCancelAuthenticationForFolder:(NSNotification *)nc
-{
-    Folder * folder = (Folder *)nc.object;
-    [authQueue removeObject:folder];
-
-    // Get the next one in the queue, if any
-    [self getCredentialsForFolder];
-}
+#pragma mark Refresh requests
 
 /* forceRefreshSubscriptionForFolders
  * Refresh the folders ignoring the cached data, unsubscribed ones included.
@@ -294,30 +245,11 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     [networkQueue cancelAllOperations];
 }
 
-
 /* countOfNewArticles
  */
 -(NSUInteger)countOfNewArticles
 {
     return countOfNewArticles;
-}
-
-/* getCredentialsForFolder
- * Initiate the UI to request the credentials for the specified folder.
- */
--(void)getCredentialsForFolder
-{
-    if (credentialsController == nil) {
-        credentialsController = [[FeedCredentials alloc] init];
-    }
-
-    // Pull next folder out of the queue. The UI will post a
-    // notification when it is done and we can move on to the
-    // next one.
-    if (authQueue.count > 0 && !credentialsController.window.visible) {
-        Folder * folder = authQueue[0];
-        [credentialsController requestCredentialsInWindow:NSApp.mainWindow forFolder:folder];
-    }
 }
 
 /* setFolderErrorFlag
@@ -343,6 +275,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         [folder clearNonPersistedFlag:VNAFolderFlagUpdating];
     }
 }
+
+#pragma mark Folder images
 
 /* pumpFolderIconRefresh
  * Initiate a connect to refresh the icon for a folder.
@@ -395,7 +329,15 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     }];
 } // pumpFolderIconRefresh
 
-#pragma mark Core of feed refresh
+- (void)refreshImageForFolderIfNeeded:(Folder *)folder {
+    if ((folder.flags & VNAFolderFlagCheckForImage)) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self refreshFavIconForFolder:folder];
+        });
+    }
+}
+
+#pragma mark Feed refresh
 
 /* pumpSubscriptionRefresh
  * Spawn a connection to refresh the folder, or queue it for credentials first
@@ -403,11 +345,9 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
  */
 -(void)pumpSubscriptionRefresh:(Folder *)folder shouldForceRefresh:(BOOL)force
 {
-    // If this folder needs credentials, add the folder to the list requiring authentication
-    // and since we can't progress without it, skip this folder on the connection
+    // A folder that needs credentials waits for them.
     if (folder.flags & VNAFolderFlagNeedCredentials) {
-        [authQueue addObject:folder];
-        [self getCredentialsForFolder];
+        [self requestCredentialsForFolder:folder];
         return;
     }
 
@@ -465,11 +405,6 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     [myRequest addValue:
      @"application/rss+xml,application/rdf+xml,application/atom+xml,text/xml,application/xml,application/xhtml+xml,application/feed+json,application/json;q=0.9,text/html;q=0.8,*/*;q=0.5"
                   forHTTPHeaderField:@"Accept"];
-    // if authentication infos are present, try basic authentication first
-    if (![folder.username isEqualToString:@""]) {
-        NSString* usernameAndPassword = [NSString vna_toBase64String:[NSString stringWithFormat:@"%@:%@", folder.username, folder.password]];
-        [myRequest setValue:[NSString stringWithFormat:@"Basic %@", usernameAndPassword] forHTTPHeaderField:@"Authorization"];
-    }
 
     __weak typeof(self)weakSelf = self;
     [self addConnection:myRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
@@ -487,12 +422,12 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     }
 } // refreshFeed
 
-
 // failure callback
 -(void)folderRefreshFailed:(NSMutableURLRequest *)request error:(NSError *)error
 {
     os_log_debug(VNA_LOG, "Refresh of %@ failed. Reason: %{public}@", error.userInfo[NSURLErrorFailingURLErrorKey], error.localizedDescription);
     Folder * folder = ((NSDictionary *)[request vna_userInfo])[@"folder"];
+    [self takeMovedFeedURLForFolder:folder];
     if (error.code == NSURLErrorCancelled) {
         // Stopping the connection isn't an error, so clear any existing error flag.
         [self setFolderErrorFlag:folder flag:NO];
@@ -501,11 +436,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         if ((folder.flags & VNAFolderFlagCheckForImage)) {
             [self refreshFavIconForFolder:folder];
         }
-    } else if (error.code == NSURLErrorUserAuthenticationRequired) { //Error caused by lack of authentication
-        if (![authQueue containsObject:folder]) {
-            [authQueue addObject:folder];
-        }
-        [self getCredentialsForFolder];
+    } else if (error.code == NSURLErrorUserAuthenticationRequired) {
+        [self requestCredentialsForFolder:folder];
     }
     ActivityItem *aItem = (ActivityItem *)((NSDictionary *)[request vna_userInfo])[@"log"];
     [self setFolderErrorFlag:folder flag:YES];
@@ -522,6 +454,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
  */
 -(void)folderRefreshCompleted:(NSMutableURLRequest *)connector response:(NSURLResponse *)response data:(NSData *)receivedData
 {
+    NSString *movedURL = [self takeMovedFeedURLForFolder:((NSDictionary *)[connector vna_userInfo])[@"folder"]];
     dispatch_async(_queue, ^() {
         // TODO : refactor code to separate feed refresh code and UI
 
@@ -587,6 +520,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
                      @"data": receivedData,
                      @"mimeType": SafeString(response.MIMEType),
                      @"lastModifiedString": SafeString(lastModifiedString),
+                     @"movedURL": SafeString(movedURL),
                  }];
             }
         } else { //other HTTP response codes like 404, 403...
@@ -605,12 +539,22 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     });     //block for dispatch_async on _queue
 } // folderRefreshCompleted
 
-- (void)refreshImageForFolderIfNeeded:(Folder *)folder {
-    if ((folder.flags & VNAFolderFlagCheckForImage)) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self refreshFavIconForFolder:folder];
-        });
-    }
+/* getRedirectURL
+ * If the data is an HTML page (starting with <html>) whose head holds a
+ * <meta http-equiv="refresh"> tag, returns the URL that tag redirects to.
+ */
+-(NSString *)getRedirectURL:(NSData *)data
+{
+    static NSRegularExpression *regex;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"\\A *<html>(?:(?!</head>).)*?<meta [^>]*http-equiv=\"refresh\"[^>]*?url=([^\" >]+)"
+                                                          options:NSRegularExpressionCaseInsensitive | NSRegularExpressionDotMatchesLineSeparators
+                                                            error:NULL];
+    });
+    NSString *text = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
+    NSTextCheckingResult *match = [regex firstMatchInString:text options:0 range:NSMakeRange(0, text.length)];
+    return match ? [text substringWithRange:[match rangeAtIndex:1]] : nil;
 }
 
 - (NSString *)getOrCalculateArticleGuid:(id<VNAFeedItem>)newsItem folderId:(NSInteger)folderId articles:(NSMutableArray *)articleArray articleGuidArray:(NSMutableArray *)articleGuidArray {
@@ -713,6 +657,13 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
             [connectorItem setStatus:NSLocalizedString(@"Error parsing data in feed", nil)];
         });
         return;
+    }
+
+    // The feed parses at the URL a permanent redirect gave it: keep that URL.
+    NSString * movedURL = parameters[@"movedURL"];
+    if (movedURL.length > 0) {
+        [dbManager setFeedURL:movedURL forFolder:folderId];
+        [connectorItem appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Feed URL updated to %@", nil), movedURL]];
     }
 
     // Log number of bytes we received
@@ -956,162 +907,131 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     }
 }
 
-/* getRedirectURL
- * If the data is an HTML page (starting with <html>) whose head holds a
- * <meta http-equiv="refresh"> tag, returns the URL that tag redirects to.
- */
--(NSString *)getRedirectURL:(NSData *)data
-{
-    static NSRegularExpression *regex;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        regex = [NSRegularExpression regularExpressionWithPattern:@"\\A *<html>(?:(?!</head>).)*?<meta [^>]*http-equiv=\"refresh\"[^>]*?url=([^\" >]+)"
-                                                          options:NSRegularExpressionCaseInsensitive | NSRegularExpressionDotMatchesLineSeparators
-                                                            error:NULL];
-    });
-    NSString *text = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
-    NSTextCheckingResult *match = [regex firstMatchInString:text options:0 range:NSMakeRange(0, text.length)];
-    return match ? [text substringWithRange:[match rangeAtIndex:1]] : nil;
-}
+#pragma mark Redirects
 
-#pragma mark NSURLSession redirection delegate
+/* willPerformHTTPRedirection [delegate]
+ * Follow every redirect. A permanent one (301, 308) met before any temporary one
+ * gives the feed its new URL, which is saved once the feed parses there.
+ */
 -(void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(
         NSURLRequest *)newRequest completionHandler:(void (^)(NSURLRequest *))completionHandler
 {
     completionHandler(newRequest);
-    NSMutableURLRequest *originalRequest = (NSMutableURLRequest *)task.originalRequest;
-    if ([originalRequest vna_userInfo] != nil) {
-        Folder * folder = (Folder *)[originalRequest vna_userInfo][@"folder"];
-        NSInteger type = [[(NSDictionary *)[originalRequest vna_userInfo] valueForKey:@"type"] integerValue];
-        if (((NSHTTPURLResponse *)response).statusCode == 301 && folder != nil && type == MA_Refresh_Feed) {
-            // We got a permanent redirect from the feed so we probably need to change the feed URL to the new location.
-            [self verify301Status:task];
+    NSDictionary *userInfo = [(NSMutableURLRequest *)task.originalRequest vna_userInfo];
+    Folder *folder = userInfo[@"folder"];
+    if (folder == nil || [userInfo[@"type"] integerValue] != MA_Refresh_Feed) {
+        return;
+    }
+    NSNumber *key = @(folder.itemId);
+    if ([self.temporarilyRedirectedFeeds containsObject:key]) {
+        return;
+    }
+    if (response.statusCode == 301 || response.statusCode == 308) {
+        self.movedFeedURLs[key] = newRequest.URL.absoluteString;
+    } else {
+        [self.temporarilyRedirectedFeeds addObject:key];
+    }
+}
+
+/* takeMovedFeedURLForFolder
+ * Returns the new URL a permanent redirect gave the folder's feed during its
+ * refresh, if any, and forgets the refresh's redirects.
+ */
+-(NSString *)takeMovedFeedURLForFolder:(Folder *)folder
+{
+    NSNumber *key = @(folder.itemId);
+    NSString *movedURL = self.movedFeedURLs[key];
+    [self.movedFeedURLs removeObjectForKey:key];
+    [self.temporarilyRedirectedFeeds removeObject:key];
+    return movedURL;
+}
+
+#pragma mark Credentials
+
+/* requestCredentialsForFolder
+ * Queue the folder for the credentials sheet, which asks for one folder at a time.
+ */
+-(void)requestCredentialsForFolder:(Folder *)folder
+{
+    if (folder != nil && ![authQueue containsObject:folder]) {
+        [authQueue addObject:folder];
+    }
+    [self getCredentialsForFolder];
+}
+
+/* getCredentialsForFolder
+ * Show the credentials sheet for the next queued folder, unless it is already shown.
+ */
+-(void)getCredentialsForFolder
+{
+    if (credentialsController == nil) {
+        credentialsController = [[FeedCredentials alloc] init];
+    }
+
+    // Pull next folder out of the queue. The UI will post a
+    // notification when it is done and we can move on to the
+    // next one.
+    if (authQueue.count > 0 && !credentialsController.window.visible) {
+        Folder * folder = authQueue[0];
+        [credentialsController requestCredentialsInWindow:NSApp.mainWindow forFolder:folder];
+    }
+}
+
+/* handleGotAuthenticationForFolder [delegate]
+ * Called when somewhere just provided us the needed authentication for the specified
+ * folder. Note that we don't know if the authentication is valid yet - just that a
+ * user name and password has been provided.
+ */
+-(void)handleGotAuthenticationForFolder:(NSNotification *)nc
+{
+    Folder * folder = (Folder *)nc.object;
+    [[Database sharedManager] clearFlag:VNAFolderFlagNeedCredentials forFolder:folder.itemId];
+    [authQueue removeObject:folder];
+    [self refreshSubscriptions:@[folder] ignoringSubscriptionStatus:YES];
+
+    // Get the next one in the queue, if any
+    [self getCredentialsForFolder];
+}
+
+/* handleCancelAuthenticationForFolder
+ * Called when somewhere cancelled our request to authenticate the specified
+ * folder.
+ */
+-(void)handleCancelAuthenticationForFolder:(NSNotification *)nc
+{
+    Folder * folder = (Folder *)nc.object;
+    [authQueue removeObject:folder];
+
+    // Get the next one in the queue, if any
+    [self getCredentialsForFolder];
+}
+
+- (void)URLSession:(NSURLSession *)session
+              task:(NSURLSessionTask *)task
+didReceiveChallenge:(NSURLAuthenticationChallenge *)challenge
+ completionHandler:(void (^)(NSURLSessionAuthChallengeDisposition, NSURLCredential *_Nullable))completionHandler
+{
+    if ([challenge.protectionSpace.authenticationMethod isEqualToString:NSURLAuthenticationMethodHTTPBasic] ||
+        [challenge.protectionSpace.authenticationMethod isEqualToString:NSURLAuthenticationMethodHTTPDigest])
+    {
+        // Answer with the folder's credentials once; with none, or when they
+        // were refused, ask the user for them.
+        Folder * folder = ((NSDictionary *)[(NSMutableURLRequest *)task.originalRequest vna_userInfo])[@"folder"];
+        if (folder.username.length > 0 && challenge.previousFailureCount == 0) {
+            NSURLCredential *credential = [NSURLCredential credentialWithUser:folder.username
+                                                                     password:folder.password
+                                                                  persistence:NSURLCredentialPersistenceNone];
+            completionHandler(NSURLSessionAuthChallengeUseCredential, credential);
+        } else {
+            completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
+            [self requestCredentialsForFolder:folder];
         }
+    } else {
+        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, nil);
     }
-}
+} // URLSession
 
-// We got a permanent redirect from the feed
-// We check if we really need to change the feed URL to a new location
-// to avoid issue #380 : https://github.com/ViennaRSS/vienna-rss/issues/380
--(void)verify301Status:(NSURLSessionTask *)task
-{
-    NSMutableURLRequest *originalRequest = ((NSMutableURLRequest *)(task.originalRequest));
-    if (task != nil) {
-        // we might have successive redirections for one task
-        if ([self.redirect301WaitQueue containsObject:task]) {
-            [self.redirect301WaitQueue removeObject:task];
-        }
-        [self.redirect301WaitQueue addObject:task];
-    }
-
-    NSURL * newURL = task.currentRequest.URL;
-    if ([newURL.host isEqualToString:originalRequest.URL.host]) {
-        [self validate301WaitQueue];
-    }
-
-
-    switch (self.redirect301Status) {
-        case HTTP301Unknown: {
-            self.redirect301Status = HTTP301Pending;
-            // build a test request, assuming that
-            // there is no valid reason for
-            // www.example.com to be permanently redirected
-            // (cf RFC 6761 http://www.iana.org/go/rfc6761)
-            NSURL * testURL = [NSURL URLWithString:[NSString stringWithFormat:@"%@://www.example.com", originalRequest.URL.scheme]];
-            NSMutableURLRequest *testRequest = [NSMutableURLRequest requestWithURL:testURL];
-            __weak typeof(self)weakSelf = self;
-            [self   addConnection:testRequest
-                completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-                    if (error) {
-                        NSDictionary *headers = ((NSHTTPURLResponse *)response).allHeaderFields;
-                        NSString *dataStr = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-                        os_log_fault(VNA_LOG, "Test requested failed.\n\nHeaders: %@\n\nData: %@", headers, dataStr);
-                        [weakSelf void301WaitQueue];
-                    } else {
-                    if (![((NSHTTPURLResponse *)response).URL.host isEqualToString:testRequest.URL.host]) {
-                        // we probably have a misconfigured router / proxy
-                        // which redirects permanently every site, even www.example.com
-                        [weakSelf void301WaitQueue];
-                    } else {
-                        // we can now assume that 301 redirects we encounter are safe
-                        [weakSelf validate301WaitQueue];
-                    }
-                    }
-                }];
-        }
-        break;
-
-        case HTTP301Pending:
-            break;
-
-        case HTTP301Unsafe:
-            [self purge301WaitQueue];
-            break;
-
-        case HTTP301Safe:
-            [self process301WaitQueue];
-            break;
-    } /* switch */
-} /* verify301Status */
-
--(void)void301WaitQueue
-{
-    self.redirect301Status = HTTP301Unsafe;
-    // we will not consider 301 redirections as permanent for 24 hours
-    self.unsafe301RedirectionTimer = [NSTimer scheduledTimerWithTimeInterval:24 * 3600
-                                                                      target:self
-                                                                    selector:@selector(reset301Status:)
-                                                                    userInfo:nil
-                                                                     repeats:NO];
-    self.riskyIPAddress = [NSHost currentHost].address;
-    NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
-    [workspace.notificationCenter addObserver:self
-                                     selector:@selector(handleDidWake:)
-                                         name:NSWorkspaceDidWakeNotification
-                                       object:nil];
-    [self purge301WaitQueue];
-}
-
--(void)purge301WaitQueue
-{
-    for (id obj in [self.redirect301WaitQueue reverseObjectEnumerator]) {
-        NSURLSessionTask *theConnector = (NSURLSessionTask *)obj;
-        [self.redirect301WaitQueue removeObject:obj];
-        NSMutableURLRequest * originalRequest = (NSMutableURLRequest *)theConnector.originalRequest;
-        ActivityItem *connectorItem = ((NSDictionary *)[originalRequest vna_userInfo])[@"log"];
-        [connectorItem appendDetail:NSLocalizedString(@"Redirection attempt treated as temporary for safety concern", nil)];
-    }
-}
-
--(void)validate301WaitQueue
-{
-    self.redirect301Status = HTTP301Safe;
-    [self process301WaitQueue];
-}
-
--(void)process301WaitQueue
-{
-    for (id obj in [self.redirect301WaitQueue reverseObjectEnumerator]) {
-        NSURLSessionTask *theConnector = (NSURLSessionTask *)obj;
-        [self.redirect301WaitQueue removeObject:obj];
-        NSString * theNewURLString = theConnector.currentRequest.URL.absoluteString;
-        NSMutableURLRequest * originalRequest = (NSMutableURLRequest *)theConnector.originalRequest;
-        Folder * theFolder = (Folder *)((NSDictionary *)[originalRequest vna_userInfo])[@"folder"];
-        [[Database sharedManager] setFeedURL:theNewURLString forFolder:theFolder.itemId];
-        ActivityItem *connectorItem = ((NSDictionary *)[originalRequest vna_userInfo])[@"log"];
-        [connectorItem appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Feed URL updated to %@",
-                                                                                 nil), theNewURLString]];
-    }
-}
-
--(void)reset301Status:(NSTimer *)timer
-{
-    self.redirect301Status = HTTP301Unknown;
-    [timer invalidate];
-    timer = nil;
-}
-
-#pragma mark Network queue management
+#pragma mark Network queue
 
 /* addConnection
  * Add the specified connection to the connections queue
@@ -1168,49 +1088,4 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     [self updateStatus];
 }
 
-#pragma mark NSURLSession Authentication delegates
-
-- (void)URLSession:(NSURLSession *)session
-              task:(NSURLSessionTask *)task
-didReceiveChallenge:(NSURLAuthenticationChallenge *)challenge
- completionHandler:(void (^)(NSURLSessionAuthChallengeDisposition, NSURLCredential *_Nullable))completionHandler
-{
-    if ([challenge.protectionSpace.authenticationMethod isEqualToString:NSURLAuthenticationMethodHTTPBasic] ||
-        [challenge.protectionSpace.authenticationMethod isEqualToString:NSURLAuthenticationMethodHTTPDigest])
-    {
-        if ([challenge previousFailureCount] == 3) {
-            completionHandler(NSURLSessionAuthChallengeRejectProtectionSpace, nil);
-        } else {
-            NSMutableURLRequest *urlRequest = (NSMutableURLRequest *)(task.originalRequest);
-            Folder * folder = ((NSDictionary *)[urlRequest vna_userInfo])[@"folder"];
-            if (![folder.username isEqualToString:@""]) {
-                NSURLCredential *credential = [NSURLCredential credentialWithUser:folder.username
-                                                                         password:folder.password
-                                                                      persistence:NSURLCredentialPersistenceNone];
-                if (credential) {
-                    completionHandler(NSURLSessionAuthChallengeUseCredential, credential);
-                } else {
-                    completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
-                }
-            } else {
-                if (![authQueue containsObject:folder]) {
-                    [authQueue addObject:folder];
-                }
-                completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
-                [self getCredentialsForFolder];
-            }
-        }
-    } else {
-        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, nil);
-    }
-} // URLSession
-
-/* dealloc
- * Clean up after ourselves.
- */
--(void)dealloc
-{
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-    [_urlSession invalidateAndCancel];
-}
 @end

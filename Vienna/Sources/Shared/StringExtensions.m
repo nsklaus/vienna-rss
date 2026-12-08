@@ -678,10 +678,4 @@
     return newString;
 }
 
-+ (NSString *)vna_toBase64String:(NSString *)string {
-    NSData * data = [string dataUsingEncoding:NSUTF8StringEncoding];
-    NSString * ret = [data base64EncodedStringWithOptions:0];
-    return ret;
-}
-
 @end
