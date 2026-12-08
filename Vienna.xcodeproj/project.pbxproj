@@ -126,6 +126,12 @@
 		F689820A281DD62B0010F4C5 /* XMLFeed.m in Sources */ = {isa = PBXBuildFile; fileRef = F6898209281DD62B0010F4C5 /* XMLFeed.m */; };
 		F68DEBF82A35091600421FAB /* DispatchTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68DEBF72A35091600421FAB /* DispatchTimer.swift */; };
 		F69140E41E71B94200D51BFF /* AppController+Notifications.m in Sources */ = {isa = PBXBuildFile; fileRef = F69140E31E71B94200D51BFF /* AppController+Notifications.m */; };
+		6159AAACA40E83A5BA4405ED /* AppController+Validation.m in Sources */ = {isa = PBXBuildFile; fileRef = 94E095F687E7618187B8BAF2 /* AppController+Validation.m */; };
+		EB7621F808890F07D43C5E22 /* AppController+Subscriptions.m in Sources */ = {isa = PBXBuildFile; fileRef = F1170A189CA51DC10B1C4702 /* AppController+Subscriptions.m */; };
+		906BA704B3020563FD5CA164 /* AppController+StatusItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 7644DE35B2699AE429FB3531 /* AppController+StatusItem.m */; };
+		9D6C826805382B06C9EE7183 /* AppController+Search.m in Sources */ = {isa = PBXBuildFile; fileRef = DC0F2C9B7112D6DF0480DD8A /* AppController+Search.m */; };
+		2DBFC09A5FCA34E33CB3E093 /* AppController+Refresh.m in Sources */ = {isa = PBXBuildFile; fileRef = 349B1BBF48B7CBF7F37D591C /* AppController+Refresh.m */; };
+		159B28E4DF4E5575C94D567D /* AppController+Articles.m in Sources */ = {isa = PBXBuildFile; fileRef = 149F1A6E751E0497F62FD8A1 /* AppController+Articles.m */; };
 		F69743E92ADAC497006C5BBC /* UserNotificationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69743E82ADAC497006C5BBC /* UserNotificationCenter.swift */; };
 		F69743EB2ADAC49D006C5BBC /* UserNotificationCenterDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69743EA2ADAC49D006C5BBC /* UserNotificationCenterDelegate.swift */; };
 		F69743ED2ADAC4A2006C5BBC /* UserNotificationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69743EC2ADAC4A2006C5BBC /* UserNotificationRequest.swift */; };
@@ -380,6 +386,13 @@
 		F68DEBF72A35091600421FAB /* DispatchTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchTimer.swift; sourceTree = "<group>"; };
 		F69140E21E71B94200D51BFF /* AppController+Notifications.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "AppController+Notifications.h"; sourceTree = "<group>"; };
 		F69140E31E71B94200D51BFF /* AppController+Notifications.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+Notifications.m"; sourceTree = "<group>"; };
+		94E095F687E7618187B8BAF2 /* AppController+Validation.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+Validation.m"; sourceTree = "<group>"; };
+		F1170A189CA51DC10B1C4702 /* AppController+Subscriptions.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+Subscriptions.m"; sourceTree = "<group>"; };
+		7644DE35B2699AE429FB3531 /* AppController+StatusItem.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+StatusItem.m"; sourceTree = "<group>"; };
+		DC0F2C9B7112D6DF0480DD8A /* AppController+Search.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+Search.m"; sourceTree = "<group>"; };
+		349B1BBF48B7CBF7F37D591C /* AppController+Refresh.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+Refresh.m"; sourceTree = "<group>"; };
+		149F1A6E751E0497F62FD8A1 /* AppController+Articles.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "AppController+Articles.m"; sourceTree = "<group>"; };
+		C1325179B4B5615AE2C97831 /* AppController+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "AppController+Private.h"; sourceTree = "<group>"; };
 		F695E9E1283CF02D00320578 /* FeedListConstants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FeedListConstants.h; sourceTree = "<group>"; };
 		F695E9E2283D0C8100320578 /* FolderViewDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FolderViewDelegate.h; sourceTree = "<group>"; };
 		F69743E82ADAC497006C5BBC /* UserNotificationCenter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UserNotificationCenter.swift; sourceTree = "<group>"; };
@@ -840,6 +853,13 @@
 				4350284C165DE9DF0018EDB7 /* AppController.m */,
 				F69140E21E71B94200D51BFF /* AppController+Notifications.h */,
 				F69140E31E71B94200D51BFF /* AppController+Notifications.m */,
+				94E095F687E7618187B8BAF2 /* AppController+Validation.m */,
+				F1170A189CA51DC10B1C4702 /* AppController+Subscriptions.m */,
+				7644DE35B2699AE429FB3531 /* AppController+StatusItem.m */,
+				DC0F2C9B7112D6DF0480DD8A /* AppController+Search.m */,
+				349B1BBF48B7CBF7F37D591C /* AppController+Refresh.m */,
+				149F1A6E751E0497F62FD8A1 /* AppController+Articles.m */,
+				C1325179B4B5615AE2C97831 /* AppController+Private.h */,
 				F68DEBF72A35091600421FAB /* DispatchTimer.swift */,
 			);
 			path = Application;
@@ -1310,6 +1330,12 @@
 				F6B7F9CF2E22E7BE005ADB06 /* DownloadViewController.m in Sources */,
 				43BA97FE1664804E00B95F35 /* DSClickableURLTextField.m in Sources */,
 				F69140E41E71B94200D51BFF /* AppController+Notifications.m in Sources */,
+				6159AAACA40E83A5BA4405ED /* AppController+Validation.m in Sources */,
+				EB7621F808890F07D43C5E22 /* AppController+Subscriptions.m in Sources */,
+				906BA704B3020563FD5CA164 /* AppController+StatusItem.m in Sources */,
+				9D6C826805382B06C9EE7183 /* AppController+Search.m in Sources */,
+				2DBFC09A5FCA34E33CB3E093 /* AppController+Refresh.m in Sources */,
+				159B28E4DF4E5575C94D567D /* AppController+Articles.m in Sources */,
 				F69743E92ADAC497006C5BBC /* UserNotificationCenter.swift in Sources */,
 				37C650801816EBAD3C0D9DBF /* NSURL+CaminoExtensions.m in Sources */,
 			);

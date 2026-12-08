@@ -33,56 +33,94 @@
     Database *db;
 }
 
-@property (weak, nonatomic) FoldersTree *foldersTree;
-@property (readonly, nonatomic) NSMenu *searchFieldMenu;
-
-// Menu action items
--(IBAction)reindexDatabase:(id)sender;
--(IBAction)deleteFolder:(id)sender;
--(IBAction)searchUsingToolbarTextField:(id)sender;
--(IBAction)markAllRead:(id)sender;
--(IBAction)markAllSubscriptionsRead:(id)sender;
--(IBAction)renameFolder:(id)sender;
--(IBAction)viewFirstUnread:(id)sender;
--(IBAction)viewNextUnread:(id)sender;
--(IBAction)printDocument:(id)sender;
--(IBAction)newSmartFolder:(id)sender;
--(IBAction)newSubscription:(id)sender;
--(IBAction)newGroupFolder:(id)sender;
--(IBAction)editFolder:(id)sender;
--(IBAction)openHomePage:(id)sender;
--(IBAction)viewArticlePages:(id)sender;
--(IBAction)viewSourceHomePage:(id)sender;
--(IBAction)emptyTrash:(id)sender;
--(IBAction)refreshAllFolderIcons:(id)sender;
--(IBAction)refreshSelectedSubscriptions:(id)sender;
--(IBAction)forceRefreshSelectedSubscriptions:(id)sender;
--(IBAction)refreshAllSubscriptions:(id)sender;
--(IBAction)cancelAllRefreshes:(id)sender;
--(IBAction)showMainWindow:(id)sender;
--(IBAction)skipFolder:(id)sender;
--(IBAction)getInfo:(id)sender;
--(IBAction)unsubscribeFeed:(id)sender;
--(IBAction)localPerformFindPanelAction:(id)sender;
--(IBAction)exportSubscriptions:(id)sender;
--(IBAction)importSubscriptions:(id)sender;
-- (IBAction)searchUsingTreeFilter:(id)sender;
-
-// Public functions
--(void)openURLFromString:(NSString *)urlString;
--(BOOL)handleKeyDown:(NSEvent *)event;
--(void)openURLInDefaultBrowser:(NSURL *)url;
--(void)selectFolder:(NSInteger)folderId;
--(void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url;
--(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId;
--(void)clearUndoStack;
 @property (nonatomic, copy) NSString *searchString;
+@property (nonatomic, getter=isConnecting, readonly) BOOL connecting;
 @property (nonatomic, readonly) Article *selectedArticle;
 @property (nonatomic, readonly) NSInteger currentFolderId;
 @property (nonatomic, readonly) NSString *currentTextSelection;
-@property (nonatomic, getter=isConnecting, readonly) BOOL connecting;
-@property (weak, nonatomic) NSWindow *mainWindow;
 @property (readonly, nonatomic) NSArray *folders;
--(void)performAllArticlesSearch;
+@property (weak, nonatomic) FoldersTree *foldersTree;
+@property (weak, nonatomic) NSWindow *mainWindow;
 
+- (void)openURLFromString:(NSString *)urlString;
+- (void)openURLInDefaultBrowser:(NSURL *)url;
+- (void)selectFolder:(NSInteger)folderId;
+- (IBAction)reindexDatabase:(id)sender;
+- (IBAction)showMainWindow:(id)sender;
+
+@end
+
+@interface AppController (Subscriptions)
+
+- (void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId;
+- (void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url;
+- (void)handleEditFolder:(NSNotification *)nc;
+- (IBAction)deleteFolder:(id)sender;
+- (IBAction)editFolder:(id)sender;
+- (IBAction)emptyTrash:(id)sender;
+- (IBAction)exportSubscriptions:(id)sender;
+- (IBAction)getInfo:(id)sender;
+- (IBAction)importSubscriptions:(id)sender;
+- (IBAction)newGroupFolder:(id)sender;
+- (IBAction)newSmartFolder:(id)sender;
+- (IBAction)newSubscription:(id)sender;
+- (IBAction)renameFolder:(id)sender;
+- (IBAction)unsubscribeFeed:(id)sender;
+
+@end
+
+@interface AppController (Refresh)
+
+- (void)handleCheckFrequencyChange:(NSNotification *)notification;
+- (void)handleRefreshStatusChange:(NSNotification *)nc;
+- (void)refreshAllSubscriptions;
+- (void)scheduleRefreshWithFrequency:(NSInteger)frequency refreshImmediately:(BOOL)refreshImmediately;
+- (IBAction)cancelAllRefreshes:(id)sender;
+- (IBAction)cancelAllRefreshesToolbar:(id)sender;
+- (IBAction)forceRefreshSelectedSubscriptions:(id)sender;
+- (IBAction)refreshAllFolderIcons:(id)sender;
+- (IBAction)refreshAllSubscriptions:(id)sender;
+- (IBAction)refreshSelectedSubscriptions:(id)sender;
+
+@end
+
+@interface AppController (Articles)
+
+- (BOOL)handleKeyDown:(NSEvent *)event;
+- (void)clearUndoStack;
+- (IBAction)markAllRead:(id)sender;
+- (IBAction)markAllSubscriptionsRead:(id)sender;
+- (IBAction)openHomePage:(id)sender;
+- (IBAction)printDocument:(id)sender;
+- (IBAction)skipFolder:(id)sender;
+- (IBAction)viewArticlePages:(id)sender;
+- (IBAction)viewFirstUnread:(id)sender;
+- (IBAction)viewNextUnread:(id)sender;
+- (IBAction)viewSourceHomePage:(id)sender;
+
+@end
+
+@interface AppController (Search)
+
+@property (readonly, nonatomic) NSMenu *searchFieldMenu;
+
+- (void)performAllArticlesSearch;
+- (void)setSearchMethod:(NSMenuItem *)sender;
+- (void)updateSearchPlaceholder;
+- (IBAction)localPerformFindPanelAction:(id)sender;
+- (IBAction)searchUsingToolbarTextField:(id)sender;
+- (IBAction)searchUsingTreeFilter:(id)sender;
+
+@end
+
+@interface AppController (StatusItem)
+
+- (void)handleShowAppInStatusBar:(NSNotification *)nc;
+- (void)handleUpdateUnreadCount:(NSNotification *)nc;
+- (void)showAppInStatusBar;
+- (void)showUnreadCountOnApplicationIconAndWindowTitle;
+
+@end
+
+@interface AppController (Validation) <NSMenuItemValidation, NSToolbarItemValidation>
 @end
