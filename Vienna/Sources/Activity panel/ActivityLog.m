@@ -93,20 +93,12 @@
     return item;
 }
 
-/* sortUsingDescriptors
- * Sort the log using the specified descriptors.
- */
--(void)sortUsingDescriptors:(NSArray *)sortDescriptors
-{
-    [self.log sortUsingDescriptors:sortDescriptors];
-}
-
 #pragma mark Helper methods
 
 /**
  Retrieves the status item in the array corresponding to the source name. On
- return, indexPointer is the index of the item or the index of the item just
- where the status item should be if it was found.
+ return, indexPointer is the index of the item, or the index at which to add
+ it (the end of the log) when it is not found.
  */
 - (ActivityItem *)getStatus:(NSString *)name index:(NSInteger *)indexPointer {
     NSInteger index = 0;
@@ -126,7 +118,7 @@
 #pragma mark Notification handling
 
 /**
- Removes the folder from the log and posts a notification.
+ Removes the folder from the log.
  */
 - (void)handleWillDeleteFolder:(NSNotification *)nc {
     Folder *folder = [[Database sharedManager] folderFromID:[nc.object integerValue]];
@@ -141,9 +133,6 @@
     [self didChange:NSKeyValueChangeRemoval
         valuesAtIndexes:indexes
                  forKey:allItemsKey];
-
-    [NSNotificationCenter.defaultCenter postNotificationName:activityItemStatusUpdatedNotification
-                                                      object:nil];
 }
 
 @end

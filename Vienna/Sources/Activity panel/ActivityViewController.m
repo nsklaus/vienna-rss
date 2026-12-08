@@ -28,18 +28,13 @@
 @interface VNAActivityViewController ()
 
 @property (weak, nonatomic) IBOutlet NSTableView *tableView;
-@property (weak, nonatomic) IBOutlet NSTextView *textView;
+@property (strong, nonatomic) IBOutlet NSArrayController *arrayController;
 
 @property (nonatomic) ActivityLog *activityLog;
 
 @end
 
 @implementation VNAActivityViewController
-
-- (void)dealloc
-{
-    [NSNotificationCenter.defaultCenter removeObserver:self];
-}
 
 - (void)viewDidLoad
 {
@@ -51,16 +46,15 @@
     self.tableView.target = self;
     self.tableView.doubleAction = @selector(showFolderForClickedRow:);
 
-    // Set up to receive notifications when a status changes.
-    [NSNotificationCenter.defaultCenter addObserver:self
-                                           selector:@selector(activityItemStatusDidUpdate:)
-                                               name:activityItemStatusUpdatedNotification
-                                             object:nil];
-    // Set up to receive notifications when the activity log changes.
-    [NSNotificationCenter.defaultCenter addObserver:self
-                                           selector:@selector(activityItemDidUpdateDetails:)
-                                               name:activityItemDetailsUpdatedNotification
-                                             object:nil];
+    // The array controller keeps the list sorted, as the table's saved sort
+    // order says, or by name when there is none, and sorts it again as the
+    // statuses change.
+    NSArray *sortDescriptors = self.tableView.sortDescriptors;
+    if (sortDescriptors.count == 0) {
+        sortDescriptors = @[[self.tableView tableColumnWithIdentifier:@"name"].sortDescriptorPrototype];
+    }
+    self.arrayController.sortDescriptors = sortDescriptors;
+    self.arrayController.automaticallyRearrangesObjects = YES;
 }
 
 // MARK: Actions
@@ -70,10 +64,11 @@
 - (IBAction)showFolderForClickedRow:(id)sender
 {
     NSInteger row = self.tableView.vna_doubleClickedRow;
-    if (row < 0 || row >= (NSInteger)self.activityLog.allItems.count) {
+    NSArray<ActivityItem *> *items = self.arrayController.arrangedObjects;
+    if (row < 0 || row >= (NSInteger)items.count) {
         return;
     }
-    ActivityItem *selectedItem = self.activityLog.allItems[row];
+    ActivityItem *selectedItem = items[row];
     Folder *folder = [Database.sharedManager folderFromName:selectedItem.name];
 
     // If no folder could be resolved by name, try a URL.
@@ -85,46 +80,6 @@
     if (folder) {
         ActivityPanelController *windowController = self.view.window.windowController;
         [windowController.delegate activityPanelControllerDidSelectFolder:folder];
-    }
-}
-
-// MARK: Notifications
-
-// When the details of an item in the activity log change, update the detail
-// view.
-- (void)activityItemDidUpdateDetails:(NSNotification *)notification
-{
-    ActivityItem *item = notification.object;
-    NSInteger selectedRow = self.tableView.selectedRow;
-
-    if (selectedRow >= 0 && item == self.activityLog.allItems[selectedRow]) {
-        self.textView.string = item.details;
-    }
-}
-
-// When the status of an item gets added, removed or changed, reload the data
-// with the log sorted and with the selection preserved.
-- (void)activityItemStatusDidUpdate:(NSNotification *)notification
-{
-    ActivityItem *selectedItem = nil;
-
-    NSInteger selectedRow = self.tableView.selectedRow;
-    if (selectedRow >= 0 && selectedRow < self.activityLog.allItems.count) {
-        selectedItem = self.activityLog.allItems[selectedRow];
-    }
-
-    [ActivityLog.defaultLog sortUsingDescriptors:self.tableView.sortDescriptors];
-
-    if (!selectedItem) {
-        self.textView.string = @"";
-    } else {
-        NSUInteger rowToSelect = [self.activityLog.allItems indexOfObject:selectedItem];
-        if (rowToSelect != NSNotFound) {
-            NSIndexSet *indexes = [NSIndexSet indexSetWithIndex:rowToSelect];
-            [self.tableView selectRowIndexes:indexes byExtendingSelection:NO];
-        } else {
-            [self.tableView deselectAll:nil];
-        }
     }
 }
 

@@ -28,18 +28,7 @@
 
 @implementation ActivityItem
 
-NSNotificationName const activityItemStatusUpdatedNotification = @"Activity Item Status Updated";
-NSNotificationName const activityItemDetailsUpdatedNotification = @"Activity Item Details Updated";
-
 #pragma mark Accessors
-
-- (void)setStatus:(NSString *)status {
-    _status = [status copy];
-
-    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
-    [center postNotificationName:activityItemStatusUpdatedNotification
-                          object:self];
-}
 
 - (NSString *)details {
     NSMutableString *detailString = [NSMutableString stringWithString:@""];
@@ -62,19 +51,19 @@ NSNotificationName const activityItemDetailsUpdatedNotification = @"Activity Ite
 #pragma mark Methods
 
 - (void)clearDetails {
+    [self willChangeValueForKey:@"details"];
     [self.detailsArray removeAllObjects];
+    [self didChangeValueForKey:@"details"];
 }
 
 - (void)appendDetail:(NSString *)string {
     dispatch_async(dispatch_get_main_queue(), ^{
+        [self willChangeValueForKey:@"details"];
         if (!self.detailsArray) {
             self.detailsArray = [NSMutableArray new];
         }
         [self.detailsArray addObject:string];
-
-        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
-        [center postNotificationName:activityItemDetailsUpdatedNotification
-                              object:self];
+        [self didChangeValueForKey:@"details"];
     });
 }
 

@@ -169,7 +169,7 @@
                     </splitView>
                     <connections>
                         <outlet property="tableView" destination="17" id="QAv-RD-iC2"/>
-                        <outlet property="textView" destination="35" id="zJc-yz-Iif"/>
+                        <outlet property="arrayController" destination="ngT-qn-tsD" id="aCt-Lg-SrT"/>
                     </connections>
                 </viewController>
                 <customObject id="Z0u-XE-Ggf" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>

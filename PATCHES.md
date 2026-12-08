@@ -56,6 +56,8 @@ What this fork changes in Vienna, one entry per patch.
 - **Tidier preferences** — five tabs (General, Feeds, Articles, Appearance, Syncing) instead of
   Advanced; settings grouped under right-aligned labels with separator lines, and the window takes
   the size of the selected tab.
+- **Activity window sorted by name** — the feeds are listed by name from the start, kept in order
+  as they refresh; a click on the Status header sorts by status.
 - **Roomier subscription sheets** — New Subscription and Edit Subscription are 500 points wide and
   can be resized; their URL field uses the normal text size instead of the small one.
 

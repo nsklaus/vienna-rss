@@ -22,9 +22,6 @@
 
 @interface ActivityItem : NSObject
 
-extern NSNotificationName const activityItemStatusUpdatedNotification;
-extern NSNotificationName const activityItemDetailsUpdatedNotification;
-
 /**
  The name of the item.
  */

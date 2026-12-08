@@ -44,8 +44,6 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (ActivityItem *)itemByName:(NSString *)name;
 
-- (void)sortUsingDescriptors:(NSArray *)sortDescriptors;
-
 @end
 
 NS_ASSUME_NONNULL_END
