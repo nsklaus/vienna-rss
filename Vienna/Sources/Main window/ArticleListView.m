@@ -178,28 +178,13 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 	articleListFont = nil;
 	articleListTitleFont = nil;
 
-	// Initialize the article columns from saved data
-	NSArray * dataArray = [prefs arrayForKey:MAPref_ArticleListColumns];
-	Database * db = [Database sharedManager];
-	Field * field;
-	NSUInteger  index;
-	
-	for (index = 0; index < dataArray.count;) {
-		NSString * name;
-		NSInteger width = 100;
-		BOOL visible = NO;
-		
-		name = dataArray[index++];
-		if (index < dataArray.count) {
-			visible = [dataArray[index++] integerValue] == YES;
+	// Show the fields saved as shown in the list; until there are any,
+	// the fields keep their default visibility
+	NSArray * shownFields = [prefs arrayForKey:MAPref_ArticleListFields];
+	if (shownFields != nil) {
+		for (Field * field in Database.sharedManager.fields) {
+			field.visible = [shownFields containsObject:field.name];
 		}
-		if (index < dataArray.count) {
-			width = [dataArray[index++] integerValue];
-		}
-		
-		field = [db fieldByName:name];
-		field.visible = visible;
-		field.width = width;
 	}
 	
 	// Set the default fonts
@@ -285,7 +270,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 }
 
 /* saveTableSettings
- * Save the table column settings, specifically the visibility and width.
+ * Save the current folder and article, and the fields shown in the list.
  */
 -(void)saveTableSettings
 {
@@ -296,20 +281,14 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 	[prefs setInteger:self.articleController.currentFolderId forKey:MAPref_CachedFolderID];
 	[prefs setString:(guid != nil ? guid : @"") forKey:MAPref_CachedArticleGUID];
 
-	// An array we need for the settings
-	NSMutableArray * dataArray = [[NSMutableArray alloc] init];
-	
-	// Create the new columns
-	for (Field *field in Database.sharedManager.fields) {
-		[dataArray addObject:field.name];
-		[dataArray addObject:@(field.isVisible)];
-		[dataArray addObject:@(field.width)];
+	// Remember the fields shown in the list
+	NSMutableArray * shownFields = [[NSMutableArray alloc] init];
+	for (Field * field in Database.sharedManager.fields) {
+		if (field.isVisible) {
+			[shownFields addObject:field.name];
+		}
 	}
-	
-	// Save these to the preferences
-	[prefs setObject:dataArray forKey:MAPref_ArticleListColumns];
-
-	// We're done
+	[prefs setObject:shownFields forKey:MAPref_ArticleListFields];
 }
 
 /* setTableViewFont

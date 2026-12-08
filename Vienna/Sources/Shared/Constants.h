@@ -62,7 +62,7 @@ extern NSString * const MAPref_DefaultDatabase;
 extern NSString * const MAPref_DownloadsFolderBookmark;
 extern NSString * const MAPref_SortColumn;
 extern NSString * const MAPref_CheckFrequency;
-extern NSString * const MAPref_ArticleListColumns;
+extern NSString * const MAPref_ArticleListFields;
 extern NSString * const MAPref_CheckForNewArticlesOnStartup;
 extern NSString * const MAPref_ActiveTextSizeMultiplier;
 extern NSString * const MAPref_FolderStates;

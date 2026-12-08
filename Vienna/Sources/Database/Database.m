@@ -404,7 +404,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Read",
                                                       @"Data field name visible in menu/smart folder definition")
                             visible:YES
-                              width:17
                customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationSorting)],
         [[Field alloc] initWithName:MA_Field_Flagged
                                type:VNAFieldTypeFlag
@@ -412,7 +411,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Flagged",
                                                       @"Data field name visible in menu/smart folder definition")
                             visible:YES
-                              width:17
                customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationSorting)],
         [[Field alloc] initWithName:MA_Field_HasEnclosure
                                type:VNAFieldTypeFlag
@@ -420,7 +418,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Enclosure",
                                                       @"Data field name (Y/N) visible in menu/smart folder definition")
                             visible:YES
-                              width:17
                customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationSorting)],
         [[Field alloc] initWithName:MA_Field_Deleted
                                type:VNAFieldTypeFlag
@@ -428,8 +425,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Deleted",
                                                       @"Data field name visible in smart folder definition")
                             visible:NO
-                              width:15
-               customizationOptions:VNAFieldCustomizationResizing],
+               customizationOptions:0],
         [[Field alloc] initWithName:MA_Field_GUID
                                type:VNAFieldTypeInteger
                            sqlField:@"message_id"],
@@ -439,7 +435,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Subject",
                                                       @"Data field name visible in menu/article list/smart folder definition")
                             visible:YES
-                              width:472
                customizationOptions:VNAFieldCustomizationAll],
         [[Field alloc] initWithName:MA_Field_Folder
                                type:VNAFieldTypeFolder
@@ -447,7 +442,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Folder",
                                                       @"Data field name visible in menu/article list/smart folder definition")
                             visible:NO
-                              width:130
                customizationOptions:VNAFieldCustomizationAll],
         [[Field alloc] initWithName:MA_Field_LastUpdate
                                type:VNAFieldTypeDate
@@ -455,7 +449,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Last Update",
                                                       @"Data field name visible in menu/article list/smart folder definition")
                             visible:YES
-                              width:152
                customizationOptions:VNAFieldCustomizationAll],
         [[Field alloc] initWithName:MA_Field_PublicationDate
                                type:VNAFieldTypeDate
@@ -463,7 +456,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Date Published",
                                                       @"Data field name visible in menu/article list/smart folder definition")
                             visible:NO
-                              width:152
                customizationOptions:VNAFieldCustomizationAll],
         [[Field alloc] initWithName:MA_Field_Parent
                                type:VNAFieldTypeInteger
@@ -474,7 +466,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Author",
                                                       @"Data field name visible in menu/article list/smart folder definition")
                             visible:YES
-                              width:138
                customizationOptions:VNAFieldCustomizationAll],
         [[Field alloc] initWithName:MA_Field_Link
                                type:VNAFieldTypeString
@@ -482,32 +473,28 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                         displayName:NSLocalizedString(@"Link",
                                                       @"Data field name visible in menu/article list")
                             visible:NO
-                              width:138
-               customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationResizing)],
+               customizationOptions:VNAFieldCustomizationVisibility],
         [[Field alloc] initWithName:MA_Field_Text
                                type:VNAFieldTypeString
                            sqlField:@"text"
                         displayName:NSLocalizedString(@"Text",
                                                       @"Data field name visible in smart folder definition")
                             visible:NO
-                              width:152
-               customizationOptions:VNAFieldCustomizationResizing],
+               customizationOptions:0],
         [[Field alloc] initWithName:MA_Field_Summary
                                type:VNAFieldTypeString
                            sqlField:@"summary"
                         displayName:NSLocalizedString(@"Summary",
                                                       @"Pseudo field name visible in menu/article list")
                             visible:NO
-                              width:152
-               customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationResizing)],
+               customizationOptions:VNAFieldCustomizationVisibility],
         [[Field alloc] initWithName:MA_Field_Enclosure
                                type:VNAFieldTypeString
                            sqlField:@"enclosure"
                         displayName:NSLocalizedString(@"Enclosure URL",
                                                       @"Data field name (URL) visible in menu/article list")
                             visible:NO
-                              width:100
-               customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationResizing)],
+               customizationOptions:VNAFieldCustomizationVisibility],
         [[Field alloc] initWithName:MA_Field_EnclosureDownloaded
                                type:VNAFieldTypeFlag
                            sqlField:@"enclosuredownloaded_flag"],

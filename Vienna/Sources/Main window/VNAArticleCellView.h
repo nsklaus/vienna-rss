@@ -38,10 +38,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, getter=isFlagged) BOOL flagged;
 @property (nonatomic) BOOL hasEnclosure;
 
-@property (nonatomic, copy, nullable) NSString *title;
-@property (nonatomic, copy, nullable) NSString *detail;
-@property (nonatomic, copy, nullable) NSString *summary;
-@property (nonatomic, copy, nullable) NSString *link;
+/// The text of each line, kept by its label; nil shows an empty line.
+@property (nonatomic, copy, null_resettable) NSString *title;
+@property (nonatomic, copy, null_resettable) NSString *detail;
+@property (nonatomic, copy, null_resettable) NSString *summary;
+@property (nonatomic, copy, null_resettable) NSString *link;
 
 /// The title takes the first font, the other lines the second.
 - (void)setTitleFont:(NSFont *)titleFont otherFont:(NSFont *)otherFont;

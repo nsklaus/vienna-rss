@@ -107,27 +107,43 @@ static CGFloat const VNAUnreadGutterWidth = 16.0;
     _linkField.font = otherFont;
 }
 
+- (NSString *)title
+{
+    return _titleField.stringValue;
+}
+
 - (void)setTitle:(NSString *)title
 {
-    _title = [title copy];
     _titleField.stringValue = title != nil ? title : @"";
+}
+
+- (NSString *)detail
+{
+    return _detailField.stringValue;
 }
 
 - (void)setDetail:(NSString *)detail
 {
-    _detail = [detail copy];
     _detailField.stringValue = detail != nil ? detail : @"";
+}
+
+- (NSString *)summary
+{
+    return _summaryField.stringValue;
 }
 
 - (void)setSummary:(NSString *)summary
 {
-    _summary = [summary copy];
     _summaryField.stringValue = summary != nil ? summary : @"";
+}
+
+- (NSString *)link
+{
+    return _linkField.stringValue;
 }
 
 - (void)setLink:(NSString *)link
 {
-    _link = [link copy];
     _linkField.stringValue = link != nil ? link : @"";
 }
 

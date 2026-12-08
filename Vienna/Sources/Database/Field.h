@@ -31,21 +31,18 @@ typedef NS_ENUM(NSUInteger, VNAFieldType) {
 
 typedef NS_OPTIONS(NSUInteger, VNAFieldCustomizationOptions) {
     VNAFieldCustomizationVisibility = 1 << 0,
-    VNAFieldCustomizationResizing = 1 << 1,
     VNAFieldCustomizationSorting = 1 << 2,
     VNAFieldCustomizationAll = (VNAFieldCustomizationVisibility |
-                                VNAFieldCustomizationResizing |
                                 VNAFieldCustomizationSorting)
 } NS_SWIFT_NAME(Field.CustomizationOptions);
 
-@interface Field : NSObject <NSSecureCoding>
+@interface Field : NSObject
 
 - (instancetype)initWithName:(NSString *)name
                         type:(VNAFieldType)type
                     sqlField:(NSString *)sqlField
                  displayName:(NSString *)displayName
                      visible:(BOOL)isVisible
-                       width:(NSInteger)width
         customizationOptions:(VNAFieldCustomizationOptions)customizationOptions;
 
 - (instancetype)initWithName:(NSString *)name
@@ -67,9 +64,6 @@ typedef NS_OPTIONS(NSUInteger, VNAFieldCustomizationOptions) {
 /// Sets the field type. This must be one of the valid values in the FieldType
 /// enum. The field type is used to govern how the field value is interpreted.
 @property (nonatomic) VNAFieldType type;
-
-/// The default width of the field in the article list view.
-@property (nonatomic) NSInteger width;
 
 /// Whether this field is intended to be visible in the article list view by
 /// default.
