@@ -23,11 +23,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface NSFileManager (Paths)
 
-/// The scripts directory for the current user (Library/Application Scripts or
-/// Library/Scripts/Applications depending on whether sandboxing is enabled).
-@property (readonly, nonatomic) NSURL *vna_applicationScriptsDirectory
-    NS_SWIFT_NAME(applicationScriptsDirectory);
-
 /// The application support directory for the current user (Library/Application
 /// Support).
 @property (readonly, nonatomic) NSURL *vna_applicationSupportDirectory

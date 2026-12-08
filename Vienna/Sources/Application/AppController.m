@@ -31,7 +31,6 @@
 #import "SmartFolder.h"
 #import "NewSubscription.h"
 #import "NewGroupFolder.h"
-#import "ViennaApp.h"
 #import "ActivityPanelController.h"
 #import "Constants.h"
 #import "Preferences.h"
@@ -67,7 +66,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 
 @property (nonatomic) VNAMainWindowController *mainWindowController;
 @property (nonatomic) ArticleController *articleController;
-@property (nonatomic) VNADirectoryMonitor *directoryMonitor;
 @property (weak, nonatomic) NSSearchField *toolbarSearchField;
 @property (nonatomic) NewSubscription *rssFeed;
 
@@ -81,22 +79,9 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
     NewGroupFolder *groupFolder;
     SearchPanel *searchPanel;
 
-    NSMutableDictionary *scriptPathMappings;
     NSStatusItem *appStatusItem;
-    NSMenuItem *scriptsMenuItem;
     BOOL didCompleteInitialisation;
     NSString *searchString;
-}
-
-/* init
- * Class instance initialisation.
- */
--(instancetype)init
-{
-	if ((self = [super init]) != nil) {
-		scriptPathMappings = [[NSMutableDictionary alloc] init];
-	}
-	return self;
 }
 
 /* awakeFromNib
@@ -155,26 +140,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         _rssFeed = [[NewSubscription alloc] initWithDatabase:db];
     }
     return _rssFeed;
-}
-
-/* installScriptsFolderWatcher
- * Install a handler to notify of changes in the scripts folder.
- * The handler is a code block which triggers a refresh of the scripts menu
- */
-- (void)installScriptsFolderWatcher {
-    NSURL *path = NSFileManager.defaultManager.vna_applicationScriptsDirectory;
-    self.directoryMonitor = [[VNADirectoryMonitor alloc] initWithDirectories:@[path]];
-    typeof(self) __weak weakSelf = self;
-    void (^handler)(void) = ^{
-        [weakSelf initScriptsMenu];
-    };
-    NSError *error;
-    [self.directoryMonitor startWithEventHandler:handler
-                                   dispatchQueue:dispatch_get_main_queue()
-                                           error:&error];
-    if (error) {
-        os_log_error(VNA_LOG, "Failed to watch scripts directory. Reason: %{public}@", error.localizedDescription);
-    }
 }
 
 #pragma mark Application Delegate
@@ -236,22 +201,12 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 	SearchMethod * currentSearchMethod = [Preferences standardPreferences].searchMethod;
     self.toolbarSearchField.placeholderString = currentSearchMethod.displayName;
 	
-	// Add Scripts menu if we have any scripts
-	if (!hasOSScriptsMenu()) {
-		[self initScriptsMenu];
-	}
-
 	// Add the app to the status bar if needed.
 	[self showAppInStatusBar];
 
     // User Notification Center delegate
     VNAUserNotificationCenter.current.delegate = self;
 
-	// Register to be notified when the scripts folder changes.
-	if (!hasOSScriptsMenu()) {
-		[self installScriptsFolderWatcher];
-	}
-	
 	// Hook up the key sequence properly now that all NIBs are loaded.
 	self.foldersTree.mainView.nextKeyView = self.articleController.mainArticleView.mainView;
 
@@ -417,16 +372,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
  */
 -(BOOL)application:(NSApplication *)theApplication openFile:(NSString *)filename
 {
-	if ([filename.pathExtension isEqualToString:@"scpt"]) {
-		NSFileManager *fileManager = NSFileManager.defaultManager;
-		NSURL *scriptsURL = fileManager.vna_applicationScriptsDirectory;
-		if ([self installFilename:filename toPath:scriptsURL.path]) {
-			if (!hasOSScriptsMenu()) {
-				[self initScriptsMenu];
-			}
-		}
-		return YES;
-	}
 	if ([filename.pathExtension isEqualToString:@"opml"]) {
         NSAlert *alert = [NSAlert new];
         alert.messageText = NSLocalizedString(@"Import subscriptions from OPML file?", nil);
@@ -461,30 +406,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         }
     }
 	return NO;
-}
-
-/* installFilename
- * Copies the folder at srcFile to the specified path. The path is created if it doesn't already exist and
- * an error is reported if we fail to create the path. The return value is the result of copying the source
- * folder to the new path.
- */
--(BOOL)installFilename:(NSString *)srcFile toPath:(NSString *)path
-{
-	NSString * fullPath = [path stringByAppendingPathComponent:srcFile.lastPathComponent];
-	
-	// Make sure we actually have a destination folder.
-	NSFileManager * fileManager = [NSFileManager defaultManager];
-	BOOL isDir = NO;
-	
-	if (![fileManager fileExistsAtPath:path isDirectory:&isDir]) {
-		if (![fileManager createDirectoryAtPath:path withIntermediateDirectories:YES attributes:NULL error:NULL]) {
-			runOKAlertPanel(NSLocalizedString(@"Cannot create folder", nil), NSLocalizedString(@"The \"%@\" folder cannot be created.", nil), path);
-			return NO;
-		}
-	}
-
-	[fileManager removeItemAtPath:fullPath error:nil];
-	return [fileManager copyItemAtPath:srcFile toPath:fullPath error:nil];
 }
 
 /* searchFieldMenu
@@ -715,35 +636,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
                   }];
 }
 
-/* runAppleScript
- * Run an AppleScript script given a fully qualified path to the script.
- */
--(void)runAppleScript:(NSString *)scriptName
-{
-    NSString *baseScriptName = scriptName.lastPathComponent.stringByDeletingPathExtension;
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
-        NSDictionary *errorDictionary;
-        NSURL *scriptURL = [NSURL fileURLWithPath:scriptName];
-        NSAppleScript *appleScript = [[NSAppleScript alloc] initWithContentsOfURL:scriptURL error:&errorDictionary];
-        if (appleScript == nil) {
-            NSString *errorMessage = [errorDictionary valueForKey:NSAppleScriptErrorMessage];
-            dispatch_async(dispatch_get_main_queue(), ^{
-                runOKAlertPanel([NSString stringWithFormat:NSLocalizedString(@"Error loading script '%@'", nil), baseScriptName],
-                                errorMessage);
-            });
-        } else {
-            NSAppleEventDescriptor *resultEvent = [appleScript executeAndReturnError:&errorDictionary];
-            if (resultEvent == nil) {
-                NSString *errorMessage = [errorDictionary valueForKey:NSAppleScriptErrorMessage];
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    runOKAlertPanel([NSString stringWithFormat:NSLocalizedString(@"AppleScript Error in '%@' script", nil), baseScriptName],
-                                    errorMessage);
-                });
-            }
-        }
-    });
-}
-
 /* initSortMenu
  * Create the sort popup menu.
  */
@@ -812,79 +704,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     if ([object isEqual:NSUserDefaults.standardUserDefaults]) {
         if ([keyPath isEqualToString:MAPref_ShowUnreadCounts]) {
             [self showUnreadCountOnApplicationIconAndWindowTitle];
-        }
-    }
-}
-
-/* initScriptsMenu
- * Look in the Scripts folder and if there are any scripts, add a Scripts menu and populate
- * it with the names of the scripts we've found.
- *
- * Note that there are two places we look for scripts: inside the app resource for scripts that
- * are bundled with the application, and in the standard Mac OSX application script folder which
- * is where the sysem-wide script menu also looks.
- */
-- (void)initScriptsMenu {
-	// Valid script file extensions
-	NSArray * exts = @[@"scpt"];
-	
-	// Dump the current mappings
-	[scriptPathMappings removeAllObjects];
-	
-	// Add scripts within the app resource
-	NSString * path = [[NSBundle mainBundle].sharedSupportPath stringByAppendingPathComponent:@"Scripts"];
-	loadMapFromPath(path, scriptPathMappings, NO, exts);
-	
-	// Add scripts that the user created and stored in the scripts folder
-	NSFileManager *fileManager = NSFileManager.defaultManager;
-	NSURL *scriptsURL = fileManager.vna_applicationScriptsDirectory;
-	loadMapFromPath(scriptsURL.path, scriptPathMappings, NO, exts);
-	
-	// Add the contents of the scriptsPathMappings dictionary keys to the menu sorted
-	// by key name.
-	NSArray * sortedMenuItems = [scriptPathMappings.allKeys sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)];
-	NSInteger count = sortedMenuItems.count;
-
-	// Insert the Scripts menu to the left of the Help menu only if
-	// we actually have any scripts.
-	if (count > 0) {
-        NSMenu *scriptsMenu = [[NSMenu alloc] initWithTitle:@""];
-
-		NSInteger index;
-		for (index = 0; index < count; ++index) {
-			NSMenuItem * menuItem = [[NSMenuItem alloc] initWithTitle:sortedMenuItems[index]
-															   action:@selector(doSelectScript:)
-														keyEquivalent:@""];
-			[scriptsMenu addItem:menuItem];
-		}
-		
-		[scriptsMenu addItem:[NSMenuItem separatorItem]];
-		NSMenuItem * menuItem;
-		
-		menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open Scripts Folder", nil) action:@selector(doOpenScriptsFolder:) keyEquivalent:@""];
-		[scriptsMenu addItem:menuItem];
-		
-		menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"More Scripts…", nil) action:@selector(openScriptsPage:) keyEquivalent:@""];
-		[scriptsMenu addItem:menuItem];
-		
-		// If this is the first call to initScriptsMenu, create the scripts menu. Otherwise we just
-		// update the one we have.
-		if (scriptsMenuItem != nil) {
-			[NSApp.mainMenu removeItem:scriptsMenuItem];
-		}
-
-        scriptsMenuItem = [[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""];
-        scriptsMenuItem.image = [NSImage imageWithSystemSymbolName:@"applescript.fill"
-                                          accessibilityDescription:nil];
-
-		NSInteger helpMenuIndex = NSApp.mainMenu.numberOfItems - 1;
-		[NSApp.mainMenu insertItem:scriptsMenuItem atIndex:helpMenuIndex];
-		scriptsMenuItem.submenu = scriptsMenu;
-    } else {
-        // Remove the menu item if the are no scripts anymore.
-        if (scriptsMenuItem) {
-            [NSApp.mainMenu removeItem:scriptsMenuItem];
-            scriptsMenuItem = nil;
         }
     }
 }
@@ -1170,28 +989,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     }
 }
 
-/* doOpenScriptsFolder
- * Open the standard Vienna scripts folder.
- */
--(IBAction)doOpenScriptsFolder:(id)sender
-{
-	NSFileManager *fileManager = NSFileManager.defaultManager;
-	NSURL *scriptsURL = fileManager.vna_applicationScriptsDirectory;
-	[NSWorkspace.sharedWorkspace openURL:scriptsURL];
-}
-
-/* doSelectScript
- * Run a script selected from the Script menu.
- */
--(IBAction)doSelectScript:(id)sender
-{
-	NSMenuItem * menuItem = (NSMenuItem *)sender;
-	NSString * scriptPath = [scriptPathMappings valueForKey:menuItem.title];
-	if (scriptPath != nil) {
-		[self runAppleScript:scriptPath];
-	}
-}
-
 /* handleRefreshStatusChange
  * Handle a change of the refresh status.
  */
@@ -1261,13 +1058,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
             }];
         }
 	}
-}
-
-- (IBAction)openScriptsPage:(id)sender
-{
-    NSBundle *bundle = NSBundle.mainBundle;
-    NSString *urlString = [bundle objectForInfoDictionaryKey:@"VNAScriptsPage"];
-    [self openURLInDefaultBrowser:[NSURL URLWithString:urlString]];
 }
 
 /* viewArticlePages

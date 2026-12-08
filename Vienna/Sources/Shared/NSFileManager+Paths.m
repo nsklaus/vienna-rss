@@ -25,40 +25,6 @@
 
 @implementation NSFileManager (Paths)
 
-// The NSApplicationScriptsDirectory search path returns a subdirectory in the
-// Library/Application Scripts directory. Vienna currently uses a subdirectory
-// in Library/Scripts/Applications instead. The sandboxing migration performs
-// an automatic migration to Library/Application Scripts/<bundle identifier>
-// and places a symlink at the old location. This code needs to be updated
-// accordingly.
-- (NSURL *)vna_applicationScriptsDirectory {
-    static NSURL *url = nil;
-    if (url) {
-        return url;
-    }
-
-    NSFileManager *fileManager = NSFileManager.defaultManager;
-    NSError *error = nil;
-    // Replace NSLibraryDirectory with NSApplicationScriptsDirectory for
-    // sandboxing.
-    url = [fileManager URLForDirectory:NSLibraryDirectory
-                              inDomain:NSUserDomainMask
-                     appropriateForURL:nil
-                                create:NO
-                                 error:&error];
-    // Remove the following lines for sandboxing.
-    url = [url URLByAppendingPathComponent:@"Scripts/Applications/Vienna"
-                               isDirectory:YES];
-
-    if (!url && error) {
-        const char *function = __PRETTY_FUNCTION__;
-        NSString *description = error.localizedDescription;
-        os_log_fault(VNA_LOG, "%{public}s %{public}@", function, description);
-    }
-
-    return (id _Nonnull)url;
-}
-
 // According to Apple's file-system programming guide, the bundle identifier
 // should be used as the subdirectory name. However, Vienna presently uses the
 // app name instead. This should be changed when Vienna migrates to sandboxing.

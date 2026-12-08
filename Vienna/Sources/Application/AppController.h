@@ -84,7 +84,6 @@
 @property (nonatomic, readonly) NSString *currentTextSelection;
 @property (nonatomic, getter=isConnecting, readonly) BOOL connecting;
 @property (weak, nonatomic) NSWindow *mainWindow;
--(void)runAppleScript:(NSString *)scriptName;
 @property (readonly, nonatomic) NSArray *folders;
 -(void)performAllArticlesSearch;
 

@@ -37,17 +37,12 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-void loadMapFromPath(NSString *path,
-                     NSMutableDictionary *pathMappings,
-                     BOOL foldersOnly,
-                     NSArray * _Nullable validExtensions);
 void runOKAlertPanelPlain(NSString *titleString, NSString *bodyText);
 void runOKAlertPanel(NSString *titleString, NSString *bodyText, ...);
 void runOKAlertSheet(NSString *titleString, NSString *bodyText, ...);
 NSString * _Nullable getDefaultBrowser(void);
 NSURL * _Nullable cleanedUpUrlFromString(NSString * _Nullable urlString);
 NSURL * _Nullable urlFromUserString(NSString *urlString);
-BOOL hasOSScriptsMenu(void);
 NSString * userAgent(void);
 BOOL VNANetworkIsReachable(void);
 

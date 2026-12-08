@@ -25,22 +25,6 @@
 #import "Preferences.h"
 #import "Vienna-Swift.h"
 
-// Determines whether the system-wide script menu is present. This is usually
-// not enabled by default and must be enabled in Script Editor's preferences.
-// This requires the com.apple.security.temporary-exception.shared-preference.*
-// codesigning entitlement with the appropriate key.
-BOOL hasOSScriptsMenu(void)
-{
-    // If the following lines are removed, remember to also remove the
-    // above-mentioned entitlement for "com.apple.scriptmenu".
-    NSString *bundleID = @"com.apple.scriptmenu";
-    NSUserDefaults *userDefaults =
-        [[NSUserDefaults alloc] initWithSuiteName:bundleID];
-    // -boolForKey returns NO if the key is not present. The same applies
-    // if NSUserDefaults could not be initialized.
-    return [userDefaults boolForKey:@"ScriptMenuEnabled"];
-}
-
 /* getDefaultBrowser
  * Return the name of the default system browser.
  */
@@ -90,35 +74,6 @@ NSURL *_Nullable urlFromUserString(NSString *_Nonnull urlString)
         url = urlComponents.URL;
     }
     return url;
-}
-
-/* loadMapFromPath
- * Iterates all files and folders in the specified path and adds them to the given mappings
- * dictionary. If foldersOnly is YES, only folders are added. If foldersOnly is NO then only
- * files are added.
- */
-void loadMapFromPath(NSString * path, NSMutableDictionary * pathMappings, BOOL foldersOnly, NSArray * validExtensions)
-{
-	NSFileManager * fileManager = [NSFileManager defaultManager];
-	NSArray * arrayOfFiles = [fileManager contentsOfDirectoryAtPath:path error:nil];
-	if (arrayOfFiles != nil) {
-		if (validExtensions) {
-			arrayOfFiles = [arrayOfFiles pathsMatchingExtensions:validExtensions];
-		}
-		
-		for (NSString * fileName in arrayOfFiles) {
-			NSString * fullPath = [path stringByAppendingPathComponent:fileName];
-			BOOL isDirectory;
-			
-			if ([fileManager fileExistsAtPath:fullPath isDirectory:&isDirectory] && (isDirectory == foldersOnly)) {
-				if ([fileName isEqualToString:@".DS_Store"]) {
-					continue;
-				}
-
-				[pathMappings setValue:fullPath forKey:fileName.stringByDeletingPathExtension];
-			}
-		}
-	}
 }
 
 void runOKAlertPanelPlain(NSString * titleString, NSString * bodyText) {

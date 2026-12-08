@@ -8,18 +8,6 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Open Scripting Architecture script</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Default</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>com.apple.applescript.script</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
 			<string>OPML document</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
@@ -86,20 +74,14 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>Vienna's blog editor plug-ins use Apple events to share article data. Script plug-ins and AppleScript files may use Apple events as well.</string>
-	<key>NSAppleScriptEnabled</key>
-	<string>YES</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2004–2026 The Vienna RSS Project</string>
 	<key>NSMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSPrincipalClass</key>
-	<string>ViennaApp</string>
+	<string>NSApplication</string>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>
 	<string>YES</string>
-	<key>OSAScriptingDefinition</key>
-	<string>Vienna.sdef</string>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>

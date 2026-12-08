@@ -76,3 +76,5 @@ What this fork changes in Vienna, one entry per patch.
   database drops them when upgraded).
 - **No plugins and no blogging** — the web searches of the search field, the feed-source shortcuts of
   the subscribe sheet, the blog editor and plugin installation are gone.
+- **No AppleScript** — the scripting dictionary, the Scripts menu and its folder are gone; feed: links still
+  open the subscribe sheet.
