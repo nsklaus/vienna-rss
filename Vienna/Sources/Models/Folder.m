@@ -56,33 +56,33 @@
  */
 -(instancetype)initWithId:(NSInteger)newId parentId:(NSInteger)newIdParent name:(NSString *)newName type:(VNAFolderType)newType
 {
-	if ((self = [super init]) != nil) {
-		_itemId = newId;
-		_parentId = newIdParent;
-		unreadCount = 0;
-		childUnreadCount = 0;
-		_type = newType;
+    if ((self = [super init]) != nil) {
+        _itemId = newId;
+        _parentId = newIdParent;
+        unreadCount = 0;
+        childUnreadCount = 0;
+        _type = newType;
         flags = 0;
         nonPersistedFlags = 0;
         _isCached = NO;
-		_containsBodies = NO;
-		_hasPassword = NO;
-		_cachedArticles = [NSCache new];
-		_cachedGuids = [NSMutableArray array];
-		_attributes = [NSMutableDictionary dictionary];
-		self.name = newName;
-		self.lastUpdateString = @"";
-		self.username = @"";
-		_lastUpdate = [NSDate distantPast];
-	}
-	return self;
+        _containsBodies = NO;
+        _hasPassword = NO;
+        _cachedArticles = [NSCache new];
+        _cachedGuids = [NSMutableArray array];
+        _attributes = [NSMutableDictionary dictionary];
+        self.name = newName;
+        self.lastUpdateString = @"";
+        self.username = @"";
+        _lastUpdate = [NSDate distantPast];
+    }
+    return self;
 }
 
 /* unreadCount
  */
 -(NSInteger)unreadCount
 {
-	return unreadCount;
+    return unreadCount;
 }
 
 /* flags
@@ -103,7 +103,7 @@
  */
 -(NSInteger)childUnreadCount
 {
-	return childUnreadCount;
+    return childUnreadCount;
 }
 
 /* feedDescription
@@ -111,7 +111,7 @@
  */
 -(NSString *)feedDescription
 {
-	return SafeString(self.attributes[@"FeedDescription"]);
+    return SafeString(self.attributes[@"FeedDescription"]);
 }
 
 /* homePage
@@ -119,7 +119,7 @@
  */
 -(NSString *)homePage
 {
-	return SafeString(self.attributes[@"HomePage"]);
+    return SafeString(self.attributes[@"HomePage"]);
 }
 
 /*! Folder image
@@ -159,7 +159,7 @@
                                     accessibilityDescription:nil];
             break;
     }
-    
+
     return folderImage;
 }
 
@@ -195,7 +195,7 @@
  */
 -(void)setFeedDescription:(NSString *)newFeedDescription
 {
-	[self.attributes setValue:SafeString([newFeedDescription copy]) forKey:@"FeedDescription"];
+    [self.attributes setValue:SafeString([newFeedDescription copy]) forKey:@"FeedDescription"];
 }
 
 /* setHomePage
@@ -203,7 +203,7 @@
  */
 -(void)setHomePage:(NSString *)newHomePage
 {
-	[self.attributes setValue:SafeString([newHomePage copy]) forKey:@"HomePage"];
+    [self.attributes setValue:SafeString([newHomePage copy]) forKey:@"HomePage"];
 }
 
 /* username
@@ -211,7 +211,7 @@
  */
 -(NSString *)username
 {
-	return [self.attributes valueForKey:@"Username"];
+    return [self.attributes valueForKey:@"Username"];
 }
 
 /* setUsername
@@ -219,7 +219,7 @@
  */
 -(void)setUsername:(NSString *)newUsername
 {
-	[self.attributes setValue:[newUsername copy] forKey:@"Username"];
+    [self.attributes setValue:[newUsername copy] forKey:@"Username"];
 }
 
 /* password
@@ -227,13 +227,13 @@
  */
 -(NSString *)password
 {
-	if (!self.hasPassword) {
-		if (self.username != nil && self.feedURL != nil) {
-			[self.attributes setValue:[VNAKeychain getPasswordFromKeychain:self.username url:self.feedURL] forKey:@"Password"];
-		}
-		self.hasPassword = YES;
-	}
-	return [self.attributes valueForKey:@"Password"];
+    if (!self.hasPassword) {
+        if (self.username != nil && self.feedURL != nil) {
+            [self.attributes setValue:[VNAKeychain getPasswordFromKeychain:self.username url:self.feedURL] forKey:@"Password"];
+        }
+        self.hasPassword = YES;
+    }
+    return [self.attributes valueForKey:@"Password"];
 }
 
 /* setPassword
@@ -241,12 +241,12 @@
  */
 -(void)setPassword:(NSString *)password
 {
-	NSString *newPassword = [password copy];
-	if (self.username != nil && self.feedURL != nil) {
-		[VNAKeychain setPasswordInKeychain:newPassword username:self.username url:self.feedURL];
-	}
-	[self.attributes setValue:newPassword forKey:@"Password"];
-	self.hasPassword = YES;
+    NSString *newPassword = [password copy];
+    if (self.username != nil && self.feedURL != nil) {
+        [VNAKeychain setPasswordInKeychain:newPassword username:self.username url:self.feedURL];
+    }
+    [self.attributes setValue:newPassword forKey:@"Password"];
+    self.hasPassword = YES;
 }
 
 /* lastUpdateString
@@ -254,7 +254,7 @@
  */
 -(NSString *)lastUpdateString
 {
-	return [self.attributes valueForKey:@"LastUpdateString"];
+    return [self.attributes valueForKey:@"LastUpdateString"];
 }
 
 /* setLastUpdateString
@@ -264,7 +264,7 @@
  */
 -(void)setLastUpdateString:(NSString *)newLastUpdateString
 {
-	[self.attributes setValue:[newLastUpdateString copy] forKey:@"LastUpdateString"];
+    [self.attributes setValue:[newLastUpdateString copy] forKey:@"LastUpdateString"];
 }
 
 /* feedURL
@@ -272,7 +272,7 @@
  */
 -(NSString *)feedURL
 {
-	return [self.attributes valueForKey:@"FeedURL"];
+    return [self.attributes valueForKey:@"FeedURL"];
 }
 
 /* setFeedURL
@@ -280,7 +280,7 @@
  */
 -(void)setFeedURL:(NSString *)newURL
 {
-	[self.attributes setValue:[newURL copy] forKey:@"FeedURL"];
+    [self.attributes setValue:[newURL copy] forKey:@"FeedURL"];
 }
 
 /* name
@@ -288,7 +288,7 @@
  */
 -(NSString *)name
 {
-	return [self.attributes valueForKey:@"Name"];
+    return [self.attributes valueForKey:@"Name"];
 }
 
 /* setName
@@ -296,14 +296,14 @@
  */
 -(void)setName:(NSString *)newName
 {
-	[self.attributes setValue:[newName copy] forKey:@"Name"];
+    [self.attributes setValue:[newName copy] forKey:@"Name"];
 }
 
 /* isGroupFolder
  * Used for scripting. Returns YES if this folder is a group folder.
  */
 -(BOOL)isGroupFolder {
-	return self.type == VNAFolderTypeGroup;
+    return self.type == VNAFolderTypeGroup;
 }
 
 /* isSmartFolder
@@ -346,7 +346,7 @@
  */
 -(void)setFlag:(VNAFolderFlag)flagToSet
 {
-	flags |= flagToSet;
+    flags |= flagToSet;
 }
 
 /* clearFlag
@@ -354,7 +354,7 @@
  */
 -(void)clearFlag:(VNAFolderFlag)flagToClear
 {
-	flags &= ~flagToClear;
+    flags &= ~flagToClear;
 }
 
 /* setNonPersistedFlag
@@ -427,7 +427,7 @@
     // Does this article already exist?
     // We're going to ignore here the problem of feeds re-using guids, which is very naughty! Bad feed!
     Article * existingArticle;
-    if ([guidHistory containsObject:articleGuid]) {    
+    if ([guidHistory containsObject:articleGuid]) {
         if ([[Preferences standardPreferences] boolForKey:MAPref_CheckForUpdatedArticles]) {
             // rebuild the cache to be sure
             self.isCached = NO;
@@ -525,11 +525,11 @@
 -(void)clearCache
 {
     @synchronized(self) {
-		[self.cachedArticles removeAllObjects];
-		[self.cachedGuids removeAllObjects];
-		self.isCached = NO;
-		self.containsBodies = NO;
-	}
+        [self.cachedArticles removeAllObjects];
+        [self.cachedGuids removeAllObjects];
+        self.isCached = NO;
+        self.containsBodies = NO;
+    }
 }
 
 /* removeArticleFromCache
@@ -552,7 +552,7 @@
  */
 -(NSInteger)countOfCachedArticles
 {
-	return self.isCached ? (NSInteger)self.cachedGuids.count : -1;
+    return self.isCached ? (NSInteger)self.cachedGuids.count : -1;
 }
 
 /* ensureCache
@@ -673,16 +673,16 @@
  */
 -(NSArray<Article *> *)articlesWithFilter:(NSString *)filterString
 {
-	if ([filterString isEqualToString:@""]
+    if ([filterString isEqualToString:@""]
         && [@[@(VNAFolderTypeGroup), @(VNAFolderTypeRSS)] containsObject:@(self.type)]) {
-		if (self.type == VNAFolderTypeGroup) {
-			NSMutableArray * articles = [NSMutableArray array];
-			NSArray * subFolders = [[Database sharedManager] arrayOfFolders:self.itemId];
-			for (Folder * folder in subFolders) {
+        if (self.type == VNAFolderTypeGroup) {
+            NSMutableArray * articles = [NSMutableArray array];
+            NSArray * subFolders = [[Database sharedManager] arrayOfFolders:self.itemId];
+            for (Folder * folder in subFolders) {
                 [articles addObjectsFromArray:[folder articlesWithFilter:@""]];
-			}
-			return [articles copy];
-		}
+            }
+            return [articles copy];
+        }
         // starting from here, we only deal with feed folders
         @synchronized(self) {
             if (self.isCached && self.containsBodies) {
@@ -751,7 +751,7 @@
  */
 -(NSComparisonResult)folderNameCompare:(Folder *)otherObject
 {
-	return [self.name caseInsensitiveCompare:otherObject.name];
+    return [self.name caseInsensitiveCompare:otherObject.name];
 }
 
 /* folderIDCompare
@@ -759,13 +759,13 @@
  */
 -(NSComparisonResult)folderIDCompare:(Folder *)otherObject
 {
-	if (self.itemId > otherObject.itemId) {
-		return NSOrderedAscending;
-	}
-	if (self.itemId < otherObject.itemId) {
-		return NSOrderedDescending;
-	}
-	return NSOrderedSame;
+    if (self.itemId > otherObject.itemId) {
+        return NSOrderedAscending;
+    }
+    if (self.itemId < otherObject.itemId) {
+        return NSOrderedDescending;
+    }
+    return NSOrderedSame;
 }
 
 /* feedSourceFilePath
@@ -773,12 +773,12 @@
  */
 -(NSString *)feedSourceFilePath
 {
-	NSString * feedSourceFilePath = nil;
-	if (self.type == VNAFolderTypeRSS) {
-		NSString * feedSourceFileName = [NSString stringWithFormat:@"folder%li.xml", (long)self.itemId];
-		feedSourceFilePath = [[Preferences standardPreferences].feedSourcesFolder stringByAppendingPathComponent:feedSourceFileName];
-	}
-	return feedSourceFilePath;
+    NSString * feedSourceFilePath = nil;
+    if (self.type == VNAFolderTypeRSS) {
+        NSString * feedSourceFileName = [NSString stringWithFormat:@"folder%li.xml", (long)self.itemId];
+        feedSourceFilePath = [[Preferences standardPreferences].feedSourcesFolder stringByAppendingPathComponent:feedSourceFileName];
+    }
+    return feedSourceFilePath;
 }
 
 /* objectSpecifier
@@ -786,13 +786,13 @@
  */
 -(NSScriptObjectSpecifier *)objectSpecifier
 {
-	NSArray * folders = APPCONTROLLER.folders;
-	NSUInteger index = [folders indexOfObjectIdenticalTo:self];
-	if (index != NSNotFound) {
-		NSScriptObjectSpecifier *containerRef = APPCONTROLLER.objectSpecifier;
-		return [[NSIndexSpecifier allocWithZone:nil] initWithContainerClassDescription:(NSScriptClassDescription *)NSApp.classDescription containerSpecifier:containerRef key:@"folders" index:index];
-	}
-	return nil;
+    NSArray * folders = APPCONTROLLER.folders;
+    NSUInteger index = [folders indexOfObjectIdenticalTo:self];
+    if (index != NSNotFound) {
+        NSScriptObjectSpecifier *containerRef = APPCONTROLLER.objectSpecifier;
+        return [[NSIndexSpecifier allocWithZone:nil] initWithContainerClassDescription:(NSScriptClassDescription *)NSApp.classDescription containerSpecifier:containerRef key:@"folders" index:index];
+    }
+    return nil;
 }
 
 /* description
@@ -800,7 +800,7 @@
  */
 -(NSString *)description
 {
-	return [NSString stringWithFormat:@"Folder id %li (%@)", (long)self.itemId, self.name];
+    return [NSString stringWithFormat:@"Folder id %li (%@)", (long)self.itemId, self.name];
 }
 
 @end

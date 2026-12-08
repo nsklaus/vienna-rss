@@ -33,13 +33,13 @@
  */
 +(InfoPanelManager *)infoWindowManager
 {
-	// Singleton controller for all info windows
-	static InfoPanelManager * _infoWindowManager = nil;
-	static dispatch_once_t onceToken;
-	dispatch_once(&onceToken, ^{
-			_infoWindowManager = [[InfoPanelManager alloc] init];
-	});
-	return _infoWindowManager;
+    // Singleton controller for all info windows
+    static InfoPanelManager * _infoWindowManager = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+            _infoWindowManager = [[InfoPanelManager alloc] init];
+    });
+    return _infoWindowManager;
 }
 
 /* copyWithZone
@@ -56,22 +56,22 @@
  */
 -(instancetype)init
 {
-	if ((self = [super init]) != nil) {
-		controllerList = [[NSMutableDictionary alloc] initWithCapacity:10];
-		
-		NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-		[nc addObserver:self selector:@selector(handleFolderDeleted:) name:VNADatabaseDidDeleteFolderNotification object:nil];
-		[nc addObserver:self selector:@selector(handleFolderChange:) name:MA_Notify_FolderNameChanged object:nil];
-		[nc addObserver:self selector:@selector(handleFolderChange:) name:MA_Notify_FoldersUpdated object:nil];
-	}
-	return self;
+    if ((self = [super init]) != nil) {
+        controllerList = [[NSMutableDictionary alloc] initWithCapacity:10];
+
+        NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
+        [nc addObserver:self selector:@selector(handleFolderDeleted:) name:VNADatabaseDidDeleteFolderNotification object:nil];
+        [nc addObserver:self selector:@selector(handleFolderChange:) name:MA_Notify_FolderNameChanged object:nil];
+        [nc addObserver:self selector:@selector(handleFolderChange:) name:MA_Notify_FoldersUpdated object:nil];
+    }
+    return self;
 }
 
 /* dealloc
 */
 -(void)dealloc
 {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 /* handleFolderDeleted
@@ -80,15 +80,15 @@
  */
 -(void)handleFolderDeleted:(NSNotification *)nc
 {
-	NSInteger folderId = ((NSNumber *)nc.object).integerValue;
-	NSNumber * folderNumber = @(folderId);
-	InfoPanelController * infoWindow;
-	
-	infoWindow = controllerList[folderNumber];
-	if (infoWindow != nil) {
-		[infoWindow close];
-		[controllerList removeObjectForKey:folderNumber];
-	}
+    NSInteger folderId = ((NSNumber *)nc.object).integerValue;
+    NSNumber * folderNumber = @(folderId);
+    InfoPanelController * infoWindow;
+
+    infoWindow = controllerList[folderNumber];
+    if (infoWindow != nil) {
+        [infoWindow close];
+        [controllerList removeObjectForKey:folderNumber];
+    }
 }
 
 /* handleFolderChange
@@ -97,14 +97,14 @@
  */
 -(void)handleFolderChange:(NSNotification *)nc
 {
-	NSInteger folderId = ((NSNumber *)nc.object).integerValue;
-	NSNumber * folderNumber = @(folderId);
-	InfoPanelController * infoWindow;
-	
-	infoWindow = controllerList[folderNumber];
-	if (infoWindow != nil) {
-		[infoWindow updateFolder];
-	}
+    NSInteger folderId = ((NSNumber *)nc.object).integerValue;
+    NSNumber * folderNumber = @(folderId);
+    InfoPanelController * infoWindow;
+
+    infoWindow = controllerList[folderNumber];
+    if (infoWindow != nil) {
+        [infoWindow updateFolder];
+    }
 }
 
 /**
@@ -115,16 +115,16 @@
  */
 -(void)showInfoWindowForFolder:(NSInteger)folderId block:(void (^)(InfoPanelController *infoPanelController))block
 {
-	NSNumber * folderNumber = @(folderId);
-	InfoPanelController * infoWindow;
+    NSNumber * folderNumber = @(folderId);
+    InfoPanelController * infoWindow;
 
-	infoWindow = controllerList[folderNumber];
-	if (infoWindow == nil) {
-		infoWindow = [[InfoPanelController alloc] initWithFolder:folderId];
+    infoWindow = controllerList[folderNumber];
+    if (infoWindow == nil) {
+        infoWindow = [[InfoPanelController alloc] initWithFolder:folderId];
         block(infoWindow);
-		controllerList[folderNumber] = infoWindow;
-	}
-	[infoWindow showWindow:NSApp.mainWindow];
+        controllerList[folderNumber] = infoWindow;
+    }
+    [infoWindow showWindow:NSApp.mainWindow];
 
 }
 @end

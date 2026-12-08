@@ -312,7 +312,7 @@
                         NSString *descriptionString = [NSString stringWithFormat:@"%@:description", self.mediaPrefix];
                         articleBody =
                             [([itemChildElement elementsForName:descriptionString].firstObject).stringValue mutableCopy];
-                        
+
                         // prepend the group's first thumbnail (e.g. YouTube)
                         NSString *thumbnailString = [NSString stringWithFormat:@"%@:thumbnail", self.mediaPrefix];
                         NSString *thumbnailURL =

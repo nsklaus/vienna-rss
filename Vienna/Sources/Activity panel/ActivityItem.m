@@ -66,16 +66,16 @@ NSNotificationName const activityItemDetailsUpdatedNotification = @"Activity Ite
 }
 
 - (void)appendDetail:(NSString *)string {
-	dispatch_async(dispatch_get_main_queue(), ^{
-		if (!self.detailsArray) {
-			self.detailsArray = [NSMutableArray new];
-		}
-		[self.detailsArray addObject:string];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!self.detailsArray) {
+            self.detailsArray = [NSMutableArray new];
+        }
+        [self.detailsArray addObject:string];
 
-		NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
-		[center postNotificationName:activityItemDetailsUpdatedNotification
-							  object:self];
-	});
+        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+        [center postNotificationName:activityItemDetailsUpdatedNotification
+                              object:self];
+    });
 }
 
 @end

@@ -54,29 +54,29 @@
     self = [super initWithWindowNibName:@"InfoWindow"];
 
     if (self) {
-		_infoFolderId = folderId;
+        _infoFolderId = folderId;
 
         Database *database = [Database sharedManager];
         _cachedFile = [database folderFromID:_infoFolderId].feedSourceFilePath;
     }
 
-	return self;
+    return self;
 }
 
 - (void)dealloc {
-	[NSNotificationCenter.defaultCenter removeObserver:self];
+    [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
 - (void)awakeFromNib {
-	[self updateFolder];
-	[self enableValidateButton];
-	self.window.initialFirstResponder = self.urlField;
-	self.window.delegate = self;
+    [self updateFolder];
+    [self enableValidateButton];
+    self.window.initialFirstResponder = self.urlField;
+    self.window.delegate = self;
 
-	NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-	[nc addObserver:self selector:@selector(handleUrlTextDidChange:) name:NSControlTextDidChangeNotification object:self.urlField];
-	[nc addObserver:self selector:@selector(handleFolderNameTextDidChange:) name:NSControlTextDidChangeNotification object:self.folderName];
-	[self.folderName setEditable:YES];
+    NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
+    [nc addObserver:self selector:@selector(handleUrlTextDidChange:) name:NSControlTextDidChangeNotification object:self.urlField];
+    [nc addObserver:self selector:@selector(handleFolderNameTextDidChange:) name:NSControlTextDidChangeNotification object:self.folderName];
+    [self.folderName setEditable:YES];
 
     // Check if the source file exists. If not, disable the button.
     NSFileManager *fileManager = NSFileManager.defaultManager;
@@ -88,29 +88,29 @@
  */
 -(void)updateFolder
 {
-	Folder * folder = [[Database sharedManager] folderFromID:self.infoFolderId];
-	
-	// Set the window caption
-	NSString * caption = [NSString stringWithFormat:NSLocalizedString(@"%@ Info", @"Title of the Get Info panel. The variable is the name of the feed."), folder.name];
-	self.window.title = caption;
+    Folder * folder = [[Database sharedManager] folderFromID:self.infoFolderId];
 
-	// Set the header details
-	self.folderName.stringValue = folder.name;
-	self.folderImage.image = folder.image; 
-	if ([folder.lastUpdate isEqualToDate:[NSDate distantPast]]) {
-		[self.lastRefreshDate setStringValue:NSLocalizedString(@"Never", nil)];
-	} else {
-		self.lastRefreshDate.stringValue = [NSDateFormatter vna_relativeDateStringFromDate:folder.lastUpdate];
-	}
+    // Set the window caption
+    NSString * caption = [NSString stringWithFormat:NSLocalizedString(@"%@ Info", @"Title of the Get Info panel. The variable is the name of the feed."), folder.name];
+    self.window.title = caption;
 
-	// Fill out the panels
-	self.urlField.stringValue = folder.feedURL;
-	self.username.stringValue = folder.username;
-	self.password.stringValue = folder.password;
-	self.folderDescription.stringValue = folder.feedDescription;
-	self.folderSize.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u articles", nil), (unsigned int)MAX(0, [folder countOfCachedArticles])];
-	self.folderUnread.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u unread", nil), (unsigned int)folder.unreadCount];
-	self.isSubscribed.state = (folder.flags & VNAFolderFlagUnsubscribed) ? NSControlStateValueOff : NSControlStateValueOn;
+    // Set the header details
+    self.folderName.stringValue = folder.name;
+    self.folderImage.image = folder.image;
+    if ([folder.lastUpdate isEqualToDate:[NSDate distantPast]]) {
+        [self.lastRefreshDate setStringValue:NSLocalizedString(@"Never", nil)];
+    } else {
+        self.lastRefreshDate.stringValue = [NSDateFormatter vna_relativeDateStringFromDate:folder.lastUpdate];
+    }
+
+    // Fill out the panels
+    self.urlField.stringValue = folder.feedURL;
+    self.username.stringValue = folder.username;
+    self.password.stringValue = folder.password;
+    self.folderDescription.stringValue = folder.feedDescription;
+    self.folderSize.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u articles", nil), (unsigned int)MAX(0, [folder countOfCachedArticles])];
+    self.folderUnread.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u unread", nil), (unsigned int)folder.unreadCount];
+    self.isSubscribed.state = (folder.flags & VNAFolderFlagUnsubscribed) ? NSControlStateValueOff : NSControlStateValueOn;
 }
 
 /* urlFieldChanged
@@ -118,7 +118,7 @@
  */
 -(IBAction)urlFieldChanged:(id)sender
 {
-	NSString * newUrl = self.urlField.stringValue.vna_trimmed;
+    NSString * newUrl = self.urlField.stringValue.vna_trimmed;
     [[Database sharedManager] setFeedURL:newUrl forFolder:self.infoFolderId];
 }
 
@@ -130,7 +130,7 @@
     if (self.isSubscribed.state == NSControlStateValueOn) {
         [[Database sharedManager] clearFlag:VNAFolderFlagUnsubscribed forFolder:self.infoFolderId];
     } else {
-		[[Database sharedManager] setFlag:VNAFolderFlagUnsubscribed forFolder:self.infoFolderId];
+        [[Database sharedManager] setFlag:VNAFolderFlagUnsubscribed forFolder:self.infoFolderId];
     }
 }
 
@@ -140,7 +140,7 @@
  */
 -(void)handleUrlTextDidChange:(NSNotification *)aNotification
 {
-	[self enableValidateButton];
+    [self enableValidateButton];
 }
 
 /* handleFolderNameTextDidChange [delegate]
@@ -157,7 +157,7 @@
  */
 -(void)enableValidateButton
 {
-	self.validateButton.enabled = !self.urlField.stringValue.vna_isBlank;
+    self.validateButton.enabled = !self.urlField.stringValue.vna_isBlank;
 }
 
 /* validateURL
@@ -193,13 +193,13 @@
  */
 -(IBAction)authenticationChanged:(id)sender
 {
-	NSString * usernameString = self.username.stringValue.vna_trimmed;
-	NSString * passwordString = self.password.stringValue;
-	
-	Database * db = [Database sharedManager];
-	Folder * folder = [db folderFromID:self.infoFolderId];
-	[db setFolderUsername:folder.itemId newUsername:usernameString];
-	folder.password = passwordString;
+    NSString * usernameString = self.username.stringValue.vna_trimmed;
+    NSString * passwordString = self.password.stringValue;
+
+    Database * db = [Database sharedManager];
+    Folder * folder = [db folderFromID:self.infoFolderId];
+    [db setFolderUsername:folder.itemId newUsername:usernameString];
+    folder.password = passwordString;
 }
 
 /* windowShouldClose
@@ -207,11 +207,11 @@
  */
 - (BOOL)windowShouldClose:(id)sender
 {
-	// Set the first responder so any open edit fields get committed.
-	[self.window makeFirstResponder:self.window];
+    // Set the first responder so any open edit fields get committed.
+    [self.window makeFirstResponder:self.window];
 
-	// Go ahead and close the window.
-	return YES;
+    // Go ahead and close the window.
+    return YES;
 }
 
 /*

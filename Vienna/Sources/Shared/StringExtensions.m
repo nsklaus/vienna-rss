@@ -30,7 +30,7 @@
  */
 -(void)vna_replaceString:(NSString *)source withString:(NSString *)dest
 {
-	[self replaceOccurrencesOfString:source withString:dest options:NSLiteralSearch range:NSMakeRange(0, self.length)];
+    [self replaceOccurrencesOfString:source withString:dest options:NSLiteralSearch range:NSMakeRange(0, self.length)];
 }
 
 /* fixupRelativeImgTags
@@ -39,17 +39,17 @@
  */
 -(void)vna_fixupRelativeImgTags:(NSString *)baseURL
 {
-	baseURL = [NSString vna_stringByCleaningURLString:baseURL];
-	if (baseURL == nil) {
-		return;
-	}
-	NSURL * imgBaseURL = [NSURL URLWithString:baseURL];
-	
-	NSUInteger textLength = self.length;
-	NSRange srchRange;
-	
-	srchRange.location = 0;
-	srchRange.length = textLength;
+    baseURL = [NSString vna_stringByCleaningURLString:baseURL];
+    if (baseURL == nil) {
+        return;
+    }
+    NSURL * imgBaseURL = [NSURL URLWithString:baseURL];
+
+    NSUInteger textLength = self.length;
+    NSRange srchRange;
+
+    srchRange.location = 0;
+    srchRange.length = textLength;
     while ((void)((srchRange = [self rangeOfString:@"<img" options:NSLiteralSearch range:srchRange])), srchRange.location != NSNotFound) {
         srchRange.length = textLength - srchRange.location;
         NSRange srcRange = [self rangeOfString:@"src=\"" options:NSLiteralSearch range:srchRange];
@@ -62,7 +62,7 @@
                 ++index;
                 ++srcRange.length;
             }
-            
+
             // Now extract the source parameter
             NSString * srcPath = [self substringWithRange:srcRange];
             if (![srcPath hasPrefix:@"http:"] && ![srcPath hasPrefix:@"https:"] && ![srcPath hasPrefix:@"data:"]) {
@@ -73,7 +73,7 @@
                     textLength = self.length;
                 }
             }
-            
+
             // Start searching again from beyond the URL
             srchRange.location = srcRange.location + srcPath.length;
         } else {
@@ -89,48 +89,48 @@
  */
 -(void)vna_fixupRelativeAnchorTags:(NSString *)baseURL
 {
-	baseURL = [NSString vna_stringByCleaningURLString:baseURL];
-	if (baseURL == nil) {
-		return;
-	}
-	NSURL * anchorBaseURL = [NSURL URLWithString:baseURL];
+    baseURL = [NSString vna_stringByCleaningURLString:baseURL];
+    if (baseURL == nil) {
+        return;
+    }
+    NSURL * anchorBaseURL = [NSURL URLWithString:baseURL];
 
-	NSUInteger textLength = self.length;
-	NSRange srchRange;
+    NSUInteger textLength = self.length;
+    NSRange srchRange;
 
-	srchRange.location = 0;
-	srchRange.length = textLength;
+    srchRange.location = 0;
+    srchRange.length = textLength;
     while ((void)((srchRange = [self rangeOfString:@"<a " options:NSLiteralSearch range:srchRange])), srchRange.location != NSNotFound) {
-		srchRange.length = textLength - srchRange.location;
-		NSRange srcRange = [self rangeOfString:@"href=\"" options:NSLiteralSearch range:srchRange];
-		if (srcRange.location != NSNotFound) {
-			// Find the src parameter range.
-			NSUInteger index = srcRange.location + srcRange.length;
-			srcRange.location += srcRange.length;
-			srcRange.length = 0;
-			while (index < textLength && [self characterAtIndex:index] != '"') {
-				++index;
-				++srcRange.length;
-			}
+        srchRange.length = textLength - srchRange.location;
+        NSRange srcRange = [self rangeOfString:@"href=\"" options:NSLiteralSearch range:srchRange];
+        if (srcRange.location != NSNotFound) {
+            // Find the src parameter range.
+            NSUInteger index = srcRange.location + srcRange.length;
+            srcRange.location += srcRange.length;
+            srcRange.length = 0;
+            while (index < textLength && [self characterAtIndex:index] != '"') {
+                ++index;
+                ++srcRange.length;
+            }
 
-			// Now extract the source parameter
-			NSString * srcPath = [self substringWithRange:srcRange];
-			if (![srcPath hasPrefix:@"http:"] && ![srcPath hasPrefix:@"https:"] && ![srcPath hasPrefix:@"#"]) {
+            // Now extract the source parameter
+            NSString * srcPath = [self substringWithRange:srcRange];
+            if (![srcPath hasPrefix:@"http:"] && ![srcPath hasPrefix:@"https:"] && ![srcPath hasPrefix:@"#"]) {
                 NSURL * anchorURL = [NSURL URLWithString:srcPath relativeToURL:anchorBaseURL];
                 if (anchorURL != nil) {
                     srcPath = anchorURL.absoluteString;
                     [self replaceCharactersInRange:srcRange withString:srcPath];
                     textLength = self.length;
                 }
-			}
+            }
 
-			// Start searching again from beyond the URL
-			srchRange.location = srcRange.location + srcPath.length;
-		} else {
-			++srchRange.location;
-		}
-		srchRange.length = textLength - srchRange.location;
-	}
+            // Start searching again from beyond the URL
+            srchRange.location = srcRange.location + srcPath.length;
+        } else {
+            ++srchRange.location;
+        }
+        srchRange.length = textLength - srchRange.location;
+    }
 }
 
 /* fixupRelativeIframeTags
@@ -139,48 +139,48 @@
  */
 -(void)vna_fixupRelativeIframeTags:(NSString *)baseURL
 {
-	baseURL = [NSString vna_stringByCleaningURLString:baseURL];
-	if (baseURL == nil) {
-		return;
-	}
-	NSURL * imgBaseURL = [NSURL URLWithString:baseURL];
+    baseURL = [NSString vna_stringByCleaningURLString:baseURL];
+    if (baseURL == nil) {
+        return;
+    }
+    NSURL * imgBaseURL = [NSURL URLWithString:baseURL];
 
-	NSUInteger textLength = self.length;
-	NSRange srchRange;
+    NSUInteger textLength = self.length;
+    NSRange srchRange;
 
-	srchRange.location = 0;
-	srchRange.length = textLength;
+    srchRange.location = 0;
+    srchRange.length = textLength;
     while ((void)((srchRange = [self rangeOfString:@"<iframe" options:NSLiteralSearch range:srchRange])), srchRange.location != NSNotFound) {
-		srchRange.length = textLength - srchRange.location;
-		NSRange srcRange = [self rangeOfString:@"src=\"" options:NSLiteralSearch range:srchRange];
-		if (srcRange.location != NSNotFound) {
-			// Find the src parameter range.
-			NSUInteger index = srcRange.location + srcRange.length;
-			srcRange.location += srcRange.length;
-			srcRange.length = 0;
-			while (index < textLength && [self characterAtIndex:index] != '"') {
-				++index;
-				++srcRange.length;
-			}
+        srchRange.length = textLength - srchRange.location;
+        NSRange srcRange = [self rangeOfString:@"src=\"" options:NSLiteralSearch range:srchRange];
+        if (srcRange.location != NSNotFound) {
+            // Find the src parameter range.
+            NSUInteger index = srcRange.location + srcRange.length;
+            srcRange.location += srcRange.length;
+            srcRange.length = 0;
+            while (index < textLength && [self characterAtIndex:index] != '"') {
+                ++index;
+                ++srcRange.length;
+            }
 
-			// Now extract the source parameter
-			NSString * srcPath = [self substringWithRange:srcRange];
-			if (![srcPath hasPrefix:@"http:"] && ![srcPath hasPrefix:@"https:"]) {
+            // Now extract the source parameter
+            NSString * srcPath = [self substringWithRange:srcRange];
+            if (![srcPath hasPrefix:@"http:"] && ![srcPath hasPrefix:@"https:"]) {
                 NSURL * iframeURL = [NSURL URLWithString:srcPath relativeToURL:imgBaseURL];
                 if (iframeURL != nil) {
                     srcPath = iframeURL.absoluteString;
                     [self replaceCharactersInRange:srcRange withString:srcPath];
                     textLength = self.length;
                 }
-			}
+            }
 
-			// Start searching again from beyond the URL
-			srchRange.location = srcRange.location + srcPath.length;
-		} else {
-			++srchRange.location;
-		}
-		srchRange.length = textLength - srchRange.location;
-	}
+            // Start searching again from beyond the URL
+            srchRange.location = srcRange.location + srcPath.length;
+        } else {
+            ++srchRange.location;
+        }
+        srchRange.length = textLength - srchRange.location;
+    }
 }
 @end
 
@@ -191,24 +191,24 @@
  */
 -(NSInteger)vna_hexValue
 {
-	NSInteger count = self.length;
-	NSInteger intValue = 0;
-	NSInteger index = 0;
+    NSInteger count = self.length;
+    NSInteger intValue = 0;
+    NSInteger index = 0;
 
-	while (index < count) {
-		unichar ch = [self characterAtIndex:index];
-		if (ch >= '0' && ch <= '9') {
-			intValue = (intValue * 16) + (ch - '0');
-		} else if (ch >= 'A' && ch <= 'F') {
-			intValue = (intValue * 16) + (ch - 'A' + 10);
-		} else if (ch >= 'a' && ch <= 'f') {
-			intValue = (intValue * 16) + (ch - 'a' + 10);
-		} else {
-			break;
-		}
-		++index;
-	}
-	return intValue;
+    while (index < count) {
+        unichar ch = [self characterAtIndex:index];
+        if (ch >= '0' && ch <= '9') {
+            intValue = (intValue * 16) + (ch - '0');
+        } else if (ch >= 'A' && ch <= 'F') {
+            intValue = (intValue * 16) + (ch - 'A' + 10);
+        } else if (ch >= 'a' && ch <= 'f') {
+            intValue = (intValue * 16) + (ch - 'a' + 10);
+        } else {
+            break;
+        }
+        ++index;
+    }
+    return intValue;
 }
 
 /* summaryTextFromHTML
@@ -218,7 +218,7 @@
  */
 -(NSString *)vna_summaryTextFromHTML
 {
-	return [NSString vna_stringByRemovingHTML:self].vna_normalised;
+    return [NSString vna_stringByRemovingHTML:self].vna_normalised;
 }
 
 /* titleTextFromHTML
@@ -228,7 +228,7 @@
  */
 -(NSString *)vna_titleTextFromHTML
 {
-	return [NSString vna_stringByRemovingHTML:self].vna_firstNonBlankLine;
+    return [NSString vna_stringByRemovingHTML:self].vna_firstNonBlankLine;
 }
 
 /* stringByRemovingHTML
@@ -314,28 +314,28 @@
  */
 -(NSString *)vna_normalised
 {
-	NSMutableString * string = [NSMutableString stringWithString:self];
-	BOOL isInWhitespace = YES;
-	NSInteger length = string.length;
-	NSInteger index = 0;
-	
-	while (index < length) {
-		unichar ch = [string characterAtIndex:index];
-		if (ch == '\r' || ch == '\n' || ch == '\t') {
-			if (!isInWhitespace) {
-				[string replaceCharactersInRange:NSMakeRange(index, 1) withString:@" "];
-			}
-			ch = ' ';
-		}
-		if (ch == ' ' && isInWhitespace) {
-			[string deleteCharactersInRange:NSMakeRange(index, 1)];
-			--index;
-			--length;
-		}
-		isInWhitespace = (ch == ' ');
-		++index;
-	}
-	return string;
+    NSMutableString * string = [NSMutableString stringWithString:self];
+    BOOL isInWhitespace = YES;
+    NSInteger length = string.length;
+    NSInteger index = 0;
+
+    while (index < length) {
+        unichar ch = [string characterAtIndex:index];
+        if (ch == '\r' || ch == '\n' || ch == '\t') {
+            if (!isInWhitespace) {
+                [string replaceCharactersInRange:NSMakeRange(index, 1) withString:@" "];
+            }
+            ch = ' ';
+        }
+        if (ch == ' ' && isInWhitespace) {
+            [string deleteCharactersInRange:NSMakeRange(index, 1)];
+            --index;
+            --length;
+        }
+        isInWhitespace = (ch == ' ');
+        ++index;
+    }
+    return string;
 }
 
 /* firstNonBlankLine
@@ -344,30 +344,30 @@
  */
 -(NSString *)vna_firstNonBlankLine
 {
-	BOOL hasNonEmptyChars = NO;
-	NSUInteger indexOfFirstChr = 0;
-	NSUInteger indexOfLastChr = 0;
-	
-	NSUInteger indexOfChr = 0;
-	NSUInteger length = self.length;
-	while (indexOfChr < length) {
-		unichar ch = [self characterAtIndex:indexOfChr];
-		if (ch == '\r' || ch == '\n') {
-			if (hasNonEmptyChars) {
-				break;
-			}
-		} else {
-			if (ch != ' ' && ch != '\t') {
-				if (!hasNonEmptyChars) {
-					hasNonEmptyChars = YES;
-					indexOfFirstChr = indexOfChr;
-				}
-				indexOfLastChr = indexOfChr;
-			}
-		}
-		++indexOfChr;
-	}
-	return hasNonEmptyChars ? [self substringWithRange:NSMakeRange(indexOfFirstChr, 1u + (indexOfLastChr - indexOfFirstChr))] : @"";
+    BOOL hasNonEmptyChars = NO;
+    NSUInteger indexOfFirstChr = 0;
+    NSUInteger indexOfLastChr = 0;
+
+    NSUInteger indexOfChr = 0;
+    NSUInteger length = self.length;
+    while (indexOfChr < length) {
+        unichar ch = [self characterAtIndex:indexOfChr];
+        if (ch == '\r' || ch == '\n') {
+            if (hasNonEmptyChars) {
+                break;
+            }
+        } else {
+            if (ch != ' ' && ch != '\t') {
+                if (!hasNonEmptyChars) {
+                    hasNonEmptyChars = YES;
+                    indexOfFirstChr = indexOfChr;
+                }
+                indexOfLastChr = indexOfChr;
+            }
+        }
+        ++indexOfChr;
+    }
+    return hasNonEmptyChars ? [self substringWithRange:NSMakeRange(indexOfFirstChr, 1u + (indexOfLastChr - indexOfFirstChr))] : @"";
 }
 
 /* stringByEscapingExtendedCharacters
@@ -376,22 +376,22 @@
  */
 -(NSString *)vna_stringByEscapingExtendedCharacters
 {
-	NSMutableString * escapedString = [NSMutableString stringWithString:self];
-	NSInteger length = escapedString.length;
-	NSInteger index = 0;
+    NSMutableString * escapedString = [NSMutableString stringWithString:self];
+    NSInteger length = escapedString.length;
+    NSInteger index = 0;
 
-	while (index < length) {
-		unichar ch = [escapedString characterAtIndex:index];
-		if (ch <= 127) {
-			++index;
-		} else {
-			NSString * escapedCharacter = [NSString stringWithFormat:@"&#%d;", ch];
-			[escapedString replaceCharactersInRange:NSMakeRange(index, 1) withString:escapedCharacter];
-			index += escapedCharacter.length;
-			length = escapedString.length;
-		}
-	}
-	return escapedString;
+    while (index < length) {
+        unichar ch = [escapedString characterAtIndex:index];
+        if (ch <= 127) {
+            ++index;
+        } else {
+            NSString * escapedCharacter = [NSString stringWithFormat:@"&#%d;", ch];
+            [escapedString replaceCharactersInRange:NSMakeRange(index, 1) withString:escapedCharacter];
+            index += escapedCharacter.length;
+            length = escapedString.length;
+        }
+    }
+    return escapedString;
 }
 
 /* stringByUnescapingExtendedCharacters
@@ -400,24 +400,24 @@
  */
 -(NSString *)vna_stringByUnescapingExtendedCharacters
 {
-	NSMutableString * processedString = [[NSMutableString alloc] initWithString:self];
-	NSUInteger entityStart;
-	NSUInteger entityEnd;
-	
-	entityStart = [processedString vna_indexOfCharacter:'&' fromIndex:0];
-	while (entityStart != NSNotFound) {
-		entityEnd = [processedString vna_indexOfCharacter:';' fromIndex:entityStart + 1];
-		if (entityEnd != NSNotFound) {
-			NSRange entityRange = NSMakeRange(entityStart, (entityEnd - entityStart) + 1);
-			NSRange innerEntityRange = NSMakeRange(entityRange.location + 1, entityRange.length - 2);
-			NSString * entityString = [processedString substringWithRange:innerEntityRange];
-			[processedString replaceCharactersInRange:entityRange withString:[NSString vna_mapEntityToString:entityString]];
-		}
-		entityStart = [processedString vna_indexOfCharacter:'&' fromIndex:entityStart + 1];
-	}
-	
-	NSString * returnString = processedString.vna_trimmed;
-	return returnString;
+    NSMutableString * processedString = [[NSMutableString alloc] initWithString:self];
+    NSUInteger entityStart;
+    NSUInteger entityEnd;
+
+    entityStart = [processedString vna_indexOfCharacter:'&' fromIndex:0];
+    while (entityStart != NSNotFound) {
+        entityEnd = [processedString vna_indexOfCharacter:';' fromIndex:entityStart + 1];
+        if (entityEnd != NSNotFound) {
+            NSRange entityRange = NSMakeRange(entityStart, (entityEnd - entityStart) + 1);
+            NSRange innerEntityRange = NSMakeRange(entityRange.location + 1, entityRange.length - 2);
+            NSString * entityString = [processedString substringWithRange:innerEntityRange];
+            [processedString replaceCharactersInRange:entityRange withString:[NSString vna_mapEntityToString:entityString]];
+        }
+        entityStart = [processedString vna_indexOfCharacter:'&' fromIndex:entityStart + 1];
+    }
+
+    NSString * returnString = processedString.vna_trimmed;
+    return returnString;
 }
 
 /* mapEntityToString
@@ -425,132 +425,132 @@
  */
 +(NSString *)vna_mapEntityToString:(NSString *)entityString
 {
-	static NSMutableDictionary *entityMap;
-	if (entityMap == nil) {
-		entityMap = [@{
-					   @"lt":		@"<",
-					   @"gt":		@">",
-					   @"quot":		@"\"",
-					   @"amp":		@"&",
-					   @"rsquo":	@"'",
-					   @"lsquo":	@"'",
-					   @"apos":		@"'",
-					   @"hellip":	@"...",
-					   @"nbsp":		@" ",
-					   } mutableCopy];
-		
-		// Add entities that map to non-ASCII characters
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA1] forKey:@"iexcl"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA2] forKey:@"cent"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA3] forKey:@"pound"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA4] forKey:@"curren"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA5] forKey:@"yen"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA6] forKey:@"brvbar"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA7] forKey:@"sect"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA8] forKey:@"uml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA9] forKey:@"copy"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAA] forKey:@"ordf"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAB] forKey:@"laquo"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAC] forKey:@"not"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAE] forKey:@"reg"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAF] forKey:@"macr"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB0] forKey:@"deg"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB1] forKey:@"plusmn"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB2] forKey:@"sup2"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB3] forKey:@"sup3"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB4] forKey:@"acute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB5] forKey:@"micro"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB6] forKey:@"para"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB7] forKey:@"middot"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB8] forKey:@"cedil"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB9] forKey:@"sup1"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBA] forKey:@"ordm"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBB] forKey:@"raquo"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBC] forKey:@"frac14"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBD] forKey:@"frac12"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBE] forKey:@"frac34"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBF] forKey:@"iquest"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC0] forKey:@"Agrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC1] forKey:@"Aacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC3] forKey:@"Atilde"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC4] forKey:@"Auml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC5] forKey:@"Aring"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC6] forKey:@"AElig"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC7] forKey:@"Ccedil"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC8] forKey:@"Egrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC9] forKey:@"Eacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCA] forKey:@"Ecirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCB] forKey:@"Euml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCC] forKey:@"Igrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCD] forKey:@"Iacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCE] forKey:@"Icirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCF] forKey:@"Iuml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD0] forKey:@"ETH"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD1] forKey:@"Ntilde"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD2] forKey:@"Ograve"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD3] forKey:@"Oacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD4] forKey:@"Ocirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD5] forKey:@"Otilde"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD6] forKey:@"Ouml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD7] forKey:@"times"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD8] forKey:@"Oslash"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD9] forKey:@"Ugrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDA] forKey:@"Uacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDB] forKey:@"Ucirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDC] forKey:@"Uuml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDD] forKey:@"Yacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDE] forKey:@"THORN"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDF] forKey:@"szlig"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE0] forKey:@"agrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE1] forKey:@"aacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE2] forKey:@"acirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE3] forKey:@"atilde"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE4] forKey:@"auml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE5] forKey:@"aring"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE6] forKey:@"aelig"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE7] forKey:@"ccedil"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE8] forKey:@"egrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE9] forKey:@"eacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEA] forKey:@"ecirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEB] forKey:@"euml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEC] forKey:@"igrave"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xED] forKey:@"iacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEE] forKey:@"icirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEF] forKey:@"iuml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF0] forKey:@"eth"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF1] forKey:@"ntilde"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF2] forKey:@"ograve"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF3] forKey:@"oacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF4] forKey:@"ocirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF5] forKey:@"otilde"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF6] forKey:@"ouml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF7] forKey:@"divide"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF8] forKey:@"oslash"];
+    static NSMutableDictionary *entityMap;
+    if (entityMap == nil) {
+        entityMap = [@{
+                       @"lt":		@"<",
+                       @"gt":		@">",
+                       @"quot":		@"\"",
+                       @"amp":		@"&",
+                       @"rsquo":	@"'",
+                       @"lsquo":	@"'",
+                       @"apos":		@"'",
+                       @"hellip":	@"...",
+                       @"nbsp":		@" ",
+                       } mutableCopy];
+
+        // Add entities that map to non-ASCII characters
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA1] forKey:@"iexcl"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA2] forKey:@"cent"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA3] forKey:@"pound"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA4] forKey:@"curren"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA5] forKey:@"yen"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA6] forKey:@"brvbar"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA7] forKey:@"sect"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA8] forKey:@"uml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xA9] forKey:@"copy"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAA] forKey:@"ordf"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAB] forKey:@"laquo"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAC] forKey:@"not"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAE] forKey:@"reg"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xAF] forKey:@"macr"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB0] forKey:@"deg"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB1] forKey:@"plusmn"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB2] forKey:@"sup2"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB3] forKey:@"sup3"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB4] forKey:@"acute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB5] forKey:@"micro"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB6] forKey:@"para"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB7] forKey:@"middot"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB8] forKey:@"cedil"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xB9] forKey:@"sup1"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBA] forKey:@"ordm"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBB] forKey:@"raquo"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBC] forKey:@"frac14"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBD] forKey:@"frac12"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBE] forKey:@"frac34"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xBF] forKey:@"iquest"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC0] forKey:@"Agrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC1] forKey:@"Aacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC3] forKey:@"Atilde"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC4] forKey:@"Auml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC5] forKey:@"Aring"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC6] forKey:@"AElig"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC7] forKey:@"Ccedil"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC8] forKey:@"Egrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC9] forKey:@"Eacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCA] forKey:@"Ecirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCB] forKey:@"Euml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCC] forKey:@"Igrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCD] forKey:@"Iacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCE] forKey:@"Icirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCF] forKey:@"Iuml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD0] forKey:@"ETH"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD1] forKey:@"Ntilde"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD2] forKey:@"Ograve"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD3] forKey:@"Oacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD4] forKey:@"Ocirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD5] forKey:@"Otilde"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD6] forKey:@"Ouml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD7] forKey:@"times"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD8] forKey:@"Oslash"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xD9] forKey:@"Ugrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDA] forKey:@"Uacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDB] forKey:@"Ucirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDC] forKey:@"Uuml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDD] forKey:@"Yacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDE] forKey:@"THORN"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xDF] forKey:@"szlig"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE0] forKey:@"agrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE1] forKey:@"aacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE2] forKey:@"acirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE3] forKey:@"atilde"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE4] forKey:@"auml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE5] forKey:@"aring"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE6] forKey:@"aelig"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE7] forKey:@"ccedil"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE8] forKey:@"egrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xE9] forKey:@"eacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEA] forKey:@"ecirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEB] forKey:@"euml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEC] forKey:@"igrave"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xED] forKey:@"iacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEE] forKey:@"icirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xEF] forKey:@"iuml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF0] forKey:@"eth"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF1] forKey:@"ntilde"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF2] forKey:@"ograve"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF3] forKey:@"oacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF4] forKey:@"ocirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF5] forKey:@"otilde"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF6] forKey:@"ouml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF7] forKey:@"divide"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF8] forKey:@"oslash"];
         [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xF9] forKey:@"ugrave"];
         [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFA] forKey:@"uacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFB] forKey:@"ucirc"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFC] forKey:@"uuml"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFD] forKey:@"yacute"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFE] forKey:@"thorn"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC3C] forKey:@"sigma"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCA3] forKey:@"Sigma"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0x2022] forKey:@"bull"];
-		[entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0x20AC] forKey:@"euro"];
-	}
-	
-	// Parse off numeric codes of the format #xxx
-	if (entityString.length > 1 && [entityString characterAtIndex:0] == '#') {
-		NSInteger intValue;
-		if ([entityString characterAtIndex:1] == 'x') {
-			intValue = [entityString substringFromIndex:2].vna_hexValue;
-		} else {
-			intValue = [entityString substringFromIndex:1].integerValue;
-		}
-		return [NSString stringWithFormat:@"%C", (unsigned short)MAX(intValue, ' ')];
-	}
-	
-	NSString * mappedString = entityMap[entityString];
-	return mappedString ? mappedString : [NSString stringWithFormat:@"&%@;", entityString];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFB] forKey:@"ucirc"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFC] forKey:@"uuml"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFD] forKey:@"yacute"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xFE] forKey:@"thorn"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xC3C] forKey:@"sigma"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0xCA3] forKey:@"Sigma"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0x2022] forKey:@"bull"];
+        [entityMap setValue:[NSString stringWithFormat:@"%C", (unsigned short)0x20AC] forKey:@"euro"];
+    }
+
+    // Parse off numeric codes of the format #xxx
+    if (entityString.length > 1 && [entityString characterAtIndex:0] == '#') {
+        NSInteger intValue;
+        if ([entityString characterAtIndex:1] == 'x') {
+            intValue = [entityString substringFromIndex:2].vna_hexValue;
+        } else {
+            intValue = [entityString substringFromIndex:1].integerValue;
+        }
+        return [NSString stringWithFormat:@"%C", (unsigned short)MAX(intValue, ' ')];
+    }
+
+    NSString * mappedString = entityMap[entityString];
+    return mappedString ? mappedString : [NSString stringWithFormat:@"&%@;", entityString];
 }
 
 /* indexOfCharacter
@@ -560,12 +560,12 @@
 - (NSUInteger)vna_indexOfCharacter:(unichar)character
                          fromIndex:(NSUInteger)index
 {
-	for (NSUInteger length = self.length; index < length; ++index) {
-		if ([self characterAtIndex:index] == character) {
-			return index;
-		}
-	}
-	return NSNotFound;
+    for (NSUInteger length = self.length; index < length; ++index) {
+        if ([self characterAtIndex:index] == character) {
+            return index;
+        }
+    }
+    return NSNotFound;
 }
 
 /* trim
@@ -573,7 +573,7 @@
  */
 -(NSString *)vna_trimmed
 {
-	return [self stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    return [self stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
 }
 
 /* isBlank
@@ -582,7 +582,7 @@
  */
 -(BOOL)vna_isBlank
 {
-	return self.vna_trimmed.length == 0;
+    return self.vna_trimmed.length == 0;
 }
 
 /* convertStringToValidPath
@@ -591,13 +591,13 @@
  */
 -(NSString *)vna_convertStringToValidPath
 {
-	NSMutableString * baseURLString = [NSMutableString stringWithString:self];
+    NSMutableString * baseURLString = [NSMutableString stringWithString:self];
     [baseURLString replaceOccurrencesOfString:@":" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
-	[baseURLString replaceOccurrencesOfString:@"." withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
-	[baseURLString replaceOccurrencesOfString:@"/" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
-	[baseURLString replaceOccurrencesOfString:@"?" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
-	[baseURLString replaceOccurrencesOfString:@"*" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
-	return baseURLString;
+    [baseURLString replaceOccurrencesOfString:@"." withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
+    [baseURLString replaceOccurrencesOfString:@"/" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
+    [baseURLString replaceOccurrencesOfString:@"?" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
+    [baseURLString replaceOccurrencesOfString:@"*" withString:@"_" options:NSLiteralSearch range:NSMakeRange(0, baseURLString.length)];
+    return baseURLString;
 }
 
 /* baseURL
@@ -612,8 +612,8 @@
  */
 -(NSString *)vna_baseURL
 {
-	NSURL * url = [NSURL URLWithString:self];
-	return (url && url.host) ? [NSString stringWithFormat:@"%@://%@", url.scheme, url.host] : self;
+    NSURL * url = [NSURL URLWithString:self];
+    return (url && url.host) ? [NSString stringWithFormat:@"%@://%@", url.scheme, url.host] : self;
 }
 
 /* host
@@ -628,8 +628,8 @@
  */
 -(NSString *)vna_host
 {
-	NSURL * url = [NSURL URLWithString:self];
-	return (url && url.host) ? url.host : self;
+    NSURL * url = [NSURL URLWithString:self];
+    return (url && url.host) ? url.host : self;
 }
 
 /* vna_caseInsensitiveNumericCompare

@@ -91,37 +91,37 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(instancetype)init
 {
-	if ((self = [super init]) != nil) {
-		// Merge in the user preferences from the defaults.
-		NSDictionary * defaults = self.allocFactoryDefaults;
-		userPrefs = NSUserDefaults.standardUserDefaults;
-		[self migrateEncodedPreferences];
-		[userPrefs registerDefaults:defaults];
+    if ((self = [super init]) != nil) {
+        // Merge in the user preferences from the defaults.
+        NSDictionary * defaults = self.allocFactoryDefaults;
+        userPrefs = NSUserDefaults.standardUserDefaults;
+        [self migrateEncodedPreferences];
+        [userPrefs registerDefaults:defaults];
 
-		// Application-specific folder locations
-		defaultDatabase = [userPrefs stringForKey:MAPref_DefaultDatabase];
-		NSFileManager *fileManager = NSFileManager.defaultManager;
-		NSString *appSupportPath = fileManager.vna_applicationSupportDirectory.path;
-		feedSourcesFolder = [appSupportPath stringByAppendingPathComponent:MA_FeedSourcesFolder_Name];
-		
-		// Load those settings that we cache.
-		refreshFrequency = [self integerForKey:MAPref_CheckFrequency];
-		filterMode = [self integerForKey:MAPref_FilterMode];
-		layout = [self integerForKey:MAPref_Layout];
-		refreshOnStartup = [self boolForKey:MAPref_CheckForNewArticlesOnStartup];
-		markUpdatedAsNew = [self boolForKey:MAPref_CheckForUpdatedArticles];
-		markReadInterval = [userPrefs floatForKey:MAPref_MarkReadInterval];
-		minimumFontSize = [self integerForKey:MAPref_MinimumFontSize];
-		newArticlesNotification = [self integerForKey:MAPref_NewArticlesNotification];
-		enableMinimumFontSize = [self boolForKey:MAPref_UseMinimumFontSize];
-		autoExpireDuration = [self integerForKey:MAPref_AutoExpireDuration];
-		openLinksInBackground = [self boolForKey:MAPref_OpenLinksInBackground];
-		textSizeMultiplier = [userPrefs doubleForKey:MAPref_ActiveTextSizeMultiplier];
-		showFolderImages = [self boolForKey:MAPref_ShowFolderImages];
-		showStatusBar = [self boolForKey:MAPref_ShowStatusBar];
-		showAppInStatusBar = [self boolForKey:MAPref_ShowAppInStatusBar];
-		shouldSaveFeedSource = [self boolForKey:MAPref_ShouldSaveFeedSource];
-		concurrentDownloads = [self integerForKey:MAPref_ConcurrentDownloads];
+        // Application-specific folder locations
+        defaultDatabase = [userPrefs stringForKey:MAPref_DefaultDatabase];
+        NSFileManager *fileManager = NSFileManager.defaultManager;
+        NSString *appSupportPath = fileManager.vna_applicationSupportDirectory.path;
+        feedSourcesFolder = [appSupportPath stringByAppendingPathComponent:MA_FeedSourcesFolder_Name];
+
+        // Load those settings that we cache.
+        refreshFrequency = [self integerForKey:MAPref_CheckFrequency];
+        filterMode = [self integerForKey:MAPref_FilterMode];
+        layout = [self integerForKey:MAPref_Layout];
+        refreshOnStartup = [self boolForKey:MAPref_CheckForNewArticlesOnStartup];
+        markUpdatedAsNew = [self boolForKey:MAPref_CheckForUpdatedArticles];
+        markReadInterval = [userPrefs floatForKey:MAPref_MarkReadInterval];
+        minimumFontSize = [self integerForKey:MAPref_MinimumFontSize];
+        newArticlesNotification = [self integerForKey:MAPref_NewArticlesNotification];
+        enableMinimumFontSize = [self boolForKey:MAPref_UseMinimumFontSize];
+        autoExpireDuration = [self integerForKey:MAPref_AutoExpireDuration];
+        openLinksInBackground = [self boolForKey:MAPref_OpenLinksInBackground];
+        textSizeMultiplier = [userPrefs doubleForKey:MAPref_ActiveTextSizeMultiplier];
+        showFolderImages = [self boolForKey:MAPref_ShowFolderImages];
+        showStatusBar = [self boolForKey:MAPref_ShowStatusBar];
+        showAppInStatusBar = [self boolForKey:MAPref_ShowAppInStatusBar];
+        shouldSaveFeedSource = [self boolForKey:MAPref_ShouldSaveFeedSource];
+        concurrentDownloads = [self integerForKey:MAPref_ConcurrentDownloads];
         _userAgentName = [self stringForKey:MAPref_UserAgentName];
         // if there isn't a choice already set, this saves
         // the default into Preferences file
@@ -137,12 +137,12 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         for (NSSortDescriptor *descriptor in articleSortDescriptors) {
             [descriptor allowEvaluation];
         }
-        
-		if (shouldSaveFeedSource) {
-			[self createFeedSourcesFolderIfNecessary];
-		}
-	}
-	return self;
+
+        if (shouldSaveFeedSource) {
+            [self createFeedSourcesFolderIfNecessary];
+        }
+    }
+    return self;
 }
 
 /* dealloc
@@ -150,7 +150,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)dealloc
 {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 /* allocFactoryDefaults
@@ -158,47 +158,47 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSDictionary *)allocFactoryDefaults
 {
-	// Set the preference defaults
-	NSMutableDictionary * defaultValues = [[NSMutableDictionary alloc] init];
+    // Set the preference defaults
+    NSMutableDictionary * defaultValues = [[NSMutableDictionary alloc] init];
     NSFont *defaultFont = [NSFont fontWithName:@"LucidaGrande" size:11.0];
 
-	NSNumber * boolNo = @NO;
-	NSNumber * boolYes = @YES;
+    NSNumber * boolNo = @NO;
+    NSNumber * boolYes = @YES;
 
-	NSFileManager *fileManager = NSFileManager.defaultManager;
-	NSString *appSupportPath = fileManager.vna_applicationSupportDirectory.path;
+    NSFileManager *fileManager = NSFileManager.defaultManager;
+    NSString *appSupportPath = fileManager.vna_applicationSupportDirectory.path;
     NSSortDescriptor *sortDescriptor = [[NSSortDescriptor alloc] initWithKey:[@"articleData." stringByAppendingString:MA_Field_LastUpdate]
                                                                    ascending:YES];
 
-	defaultValues[MAPref_DefaultDatabase] = [appSupportPath stringByAppendingPathComponent:MA_Database_Name];
-	defaultValues[MAPref_CheckForUpdatedArticles] = boolNo;
-	defaultValues[MAPref_RejectYouTubeShorts] = boolYes;
-	defaultValues[MAPref_MinimumYouTubeVideoLength] = @5;
-	defaultValues[MAPref_ShowUnreadArticlesInBold] = boolYes;
-	defaultValues[MAPref_AlternateArticleListRowColors] = boolYes;
-	defaultValues[MAPref_MarkReadOnOpen] = boolYes;
-	defaultValues[MAPref_CheckForNewArticlesOnStartup] = boolYes;
-	defaultValues[MAPref_CachedFolderID] = @1;
-	defaultValues[MAPref_SortColumn] = MA_Field_LastUpdate;
-	defaultValues[MAPref_CheckFrequency] = @(MA_Default_Check_Frequency);
-	defaultValues[MAPref_MarkReadInterval] = @((float)MA_Default_Read_Interval);
-	defaultValues[MAPref_ActiveTextSizeMultiplier] = @1.0;
-	defaultValues[MAPref_BacktrackQueueSize] = @(MA_Default_BackTrackQueueSize);
-	defaultValues[MAPref_ShowFolderImages] = boolYes;
-	defaultValues[MAPref_OpenLinksInBackground] = boolYes;
-	defaultValues[MAPref_ShowAppInStatusBar] = boolNo;
-	defaultValues[MAPref_ShowStatusBar] = boolYes;
-	defaultValues[MAPref_ShowFilterBar] = boolYes;
-	defaultValues[MAPref_UseMinimumFontSize] = boolNo;
-	defaultValues[MAPref_FilterMode] = @(VNAFilterModeNone);
-	defaultValues[MAPref_MinimumFontSize] = @(MA_Default_MinimumFontSize);
-	defaultValues[MAPref_AutoExpireDuration] = @(MA_Default_AutoExpireDuration);
-	defaultValues[MAPref_IgnoreArticlesOlderThan] = @0;
-	defaultValues[MAPref_Layout] = [NSNumber numberWithInt:VNALayoutPreviewBottom];
-	defaultValues[MAPref_NewArticlesNotification] = [NSNumber numberWithInt:0];
-	defaultValues[MAPref_EmptyTrashNotification] = [NSNumber numberWithInt:VNAEmptyTrashWithWarning];
-	defaultValues[MAPref_ShouldSaveFeedSource] = boolYes;
-	defaultValues[MAPref_ShouldSaveFeedSourceBackup] = boolNo;
+    defaultValues[MAPref_DefaultDatabase] = [appSupportPath stringByAppendingPathComponent:MA_Database_Name];
+    defaultValues[MAPref_CheckForUpdatedArticles] = boolNo;
+    defaultValues[MAPref_RejectYouTubeShorts] = boolYes;
+    defaultValues[MAPref_MinimumYouTubeVideoLength] = @5;
+    defaultValues[MAPref_ShowUnreadArticlesInBold] = boolYes;
+    defaultValues[MAPref_AlternateArticleListRowColors] = boolYes;
+    defaultValues[MAPref_MarkReadOnOpen] = boolYes;
+    defaultValues[MAPref_CheckForNewArticlesOnStartup] = boolYes;
+    defaultValues[MAPref_CachedFolderID] = @1;
+    defaultValues[MAPref_SortColumn] = MA_Field_LastUpdate;
+    defaultValues[MAPref_CheckFrequency] = @(MA_Default_Check_Frequency);
+    defaultValues[MAPref_MarkReadInterval] = @((float)MA_Default_Read_Interval);
+    defaultValues[MAPref_ActiveTextSizeMultiplier] = @1.0;
+    defaultValues[MAPref_BacktrackQueueSize] = @(MA_Default_BackTrackQueueSize);
+    defaultValues[MAPref_ShowFolderImages] = boolYes;
+    defaultValues[MAPref_OpenLinksInBackground] = boolYes;
+    defaultValues[MAPref_ShowAppInStatusBar] = boolNo;
+    defaultValues[MAPref_ShowStatusBar] = boolYes;
+    defaultValues[MAPref_ShowFilterBar] = boolYes;
+    defaultValues[MAPref_UseMinimumFontSize] = boolNo;
+    defaultValues[MAPref_FilterMode] = @(VNAFilterModeNone);
+    defaultValues[MAPref_MinimumFontSize] = @(MA_Default_MinimumFontSize);
+    defaultValues[MAPref_AutoExpireDuration] = @(MA_Default_AutoExpireDuration);
+    defaultValues[MAPref_IgnoreArticlesOlderThan] = @0;
+    defaultValues[MAPref_Layout] = [NSNumber numberWithInt:VNALayoutPreviewBottom];
+    defaultValues[MAPref_NewArticlesNotification] = [NSNumber numberWithInt:0];
+    defaultValues[MAPref_EmptyTrashNotification] = [NSNumber numberWithInt:VNAEmptyTrashWithWarning];
+    defaultValues[MAPref_ShouldSaveFeedSource] = boolYes;
+    defaultValues[MAPref_ShouldSaveFeedSourceBackup] = boolNo;
     defaultValues[MAPref_ShowDetailsOnFeedCredentialsDialog] = boolNo;
     defaultValues[MAPref_ShowEnclosureBar] = boolYes;
     defaultValues[MAPref_MenuEnableActionImages] = boolNo;
@@ -218,7 +218,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     defaultValues[MAPref_UseRelativeDates] = boolYes;
     defaultValues[MAPref_FeedListSizeMode] = [NSNumber numberWithInteger:VNAFeedListSizeModeSmall];
 
-	return [defaultValues copy];
+    return [defaultValues copy];
 }
 
 - (void)migrateEncodedPreferences
@@ -323,7 +323,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setBool:(BOOL)value forKey:(NSString *)defaultName
 {
-	[userPrefs setBool:value forKey:defaultName];
+    [userPrefs setBool:value forKey:defaultName];
 }
 
 /* setInteger
@@ -331,7 +331,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setInteger:(NSInteger)value forKey:(NSString *)defaultName
 {
-	[userPrefs setInteger:value forKey:defaultName];
+    [userPrefs setInteger:value forKey:defaultName];
 }
 
 /* setString
@@ -339,7 +339,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setString:(NSString *)value forKey:(NSString *)defaultName
 {
-	[userPrefs setObject:value forKey:defaultName];
+    [userPrefs setObject:value forKey:defaultName];
 }
 
 /* setArray
@@ -347,7 +347,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setArray:(NSArray *)value forKey:(NSString *)defaultName
 {
-	[userPrefs setObject:value forKey:defaultName];
+    [userPrefs setObject:value forKey:defaultName];
 }
 
 /* setObject
@@ -355,7 +355,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setObject:(id)value forKey:(NSString *)defaultName
 {
-	[userPrefs setObject:value forKey:defaultName];
+    [userPrefs setObject:value forKey:defaultName];
 }
 
 /* boolForKey
@@ -363,7 +363,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)boolForKey:(NSString *)defaultName
 {
-	return [userPrefs boolForKey:defaultName];
+    return [userPrefs boolForKey:defaultName];
 }
 
 /* integerForKey
@@ -371,7 +371,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)integerForKey:(NSString *)defaultName
 {
-	return [userPrefs integerForKey:defaultName];
+    return [userPrefs integerForKey:defaultName];
 }
 
 /* stringForKey
@@ -379,7 +379,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSString *)stringForKey:(NSString *)defaultName
 {
-	return [userPrefs stringForKey:defaultName];
+    return [userPrefs stringForKey:defaultName];
 }
 
 /* arrayForKey
@@ -387,7 +387,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSArray *)arrayForKey:(NSString *)defaultName
 {
-	return [userPrefs arrayForKey:defaultName];
+    return [userPrefs arrayForKey:defaultName];
 }
 
 /* objectForKey
@@ -395,7 +395,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(id)objectForKey:(NSString *)defaultName
 {
-	return [userPrefs objectForKey:defaultName];
+    return [userPrefs objectForKey:defaultName];
 }
 
 - (void)removeObjectForKey:(NSString *)defaultName {
@@ -407,7 +407,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSString *)defaultDatabase
 {
-	return defaultDatabase;
+    return defaultDatabase;
 }
 
 /* setDefaultDatabase
@@ -415,10 +415,10 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setDefaultDatabase:(NSString *)newDatabase
 {
-	if (defaultDatabase != newDatabase) {
-		defaultDatabase = newDatabase;
-		[userPrefs setObject:newDatabase forKey:MAPref_DefaultDatabase];
-	}
+    if (defaultDatabase != newDatabase) {
+        defaultDatabase = newDatabase;
+        [userPrefs setObject:newDatabase forKey:MAPref_DefaultDatabase];
+    }
 }
 
 /* backTrackQueueSize
@@ -426,7 +426,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)backTrackQueueSize
 {
-	return [self integerForKey:MAPref_BacktrackQueueSize];
+    return [self integerForKey:MAPref_BacktrackQueueSize];
 }
 
 /* enableMinimumFontSize
@@ -434,20 +434,20 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)enableMinimumFontSize
 {
-	return enableMinimumFontSize;
+    return enableMinimumFontSize;
 }
 
 -(NSUInteger)concurrentDownloads {
-	return concurrentDownloads;
+    return concurrentDownloads;
 }
 
 -(void)setConcurrentDownloads:(NSUInteger)downloads {
-	if (downloads != concurrentDownloads) {
-		concurrentDownloads = downloads;
-		[self setInteger:downloads forKey:MAPref_ConcurrentDownloads];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ConcurrentDownloadsChange object:nil];
+    if (downloads != concurrentDownloads) {
+        concurrentDownloads = downloads;
+        [self setInteger:downloads forKey:MAPref_ConcurrentDownloads];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ConcurrentDownloadsChange object:nil];
 
-	}
+    }
 }
 
 
@@ -456,7 +456,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)minimumFontSize
 {
-	return minimumFontSize;
+    return minimumFontSize;
 }
 
 /* setMinimumFontSize
@@ -464,12 +464,12 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setMinimumFontSize:(NSInteger)newSize
 {
-	if (newSize != minimumFontSize) {
-		minimumFontSize = newSize;
-		[self setInteger:minimumFontSize forKey:MAPref_MinimumFontSize];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_MinimumFontSizeChange
+    if (newSize != minimumFontSize) {
+        minimumFontSize = newSize;
+        [self setInteger:minimumFontSize forKey:MAPref_MinimumFontSize];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_MinimumFontSizeChange
                                                             object:nil];
-	}
+    }
 }
 
 /* setEnableMinimumFontSize
@@ -477,12 +477,12 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setEnableMinimumFontSize:(BOOL)flag
 {
-	if (enableMinimumFontSize != flag) {
-		enableMinimumFontSize = flag;
-		[self setBool:flag forKey:MAPref_UseMinimumFontSize];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_MinimumFontSizeChange
+    if (enableMinimumFontSize != flag) {
+        enableMinimumFontSize = flag;
+        [self setBool:flag forKey:MAPref_UseMinimumFontSize];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_MinimumFontSizeChange
                                                             object:nil];
-	}
+    }
 }
 
 /* showFolderImages
@@ -490,7 +490,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)showFolderImages
 {
-	return showFolderImages;
+    return showFolderImages;
 }
 
 /* setShowFolderImages
@@ -498,11 +498,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setShowFolderImages:(BOOL)flag
 {
-	if (showFolderImages != flag) {
-		showFolderImages = flag;
-		[self setBool:flag forKey:MAPref_ShowFolderImages];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ShowFolderImages object:nil];
-	}
+    if (showFolderImages != flag) {
+        showFolderImages = flag;
+        [self setBool:flag forKey:MAPref_ShowFolderImages];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ShowFolderImages object:nil];
+    }
 }
 
 /* autoExpireDuration
@@ -511,7 +511,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)autoExpireDuration
 {
-	return autoExpireDuration;
+    return autoExpireDuration;
 }
 
 /* dateBeforeDuration
@@ -540,10 +540,10 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setAutoExpireDuration:(NSInteger)newDuration
 {
-	if (newDuration != autoExpireDuration) {
-		autoExpireDuration = newDuration;
-		[self setInteger:newDuration forKey:MAPref_AutoExpireDuration];
-	}
+    if (newDuration != autoExpireDuration) {
+        autoExpireDuration = newDuration;
+        [self setInteger:newDuration forKey:MAPref_AutoExpireDuration];
+    }
 }
 
 /* layout
@@ -551,7 +551,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)layout
 {
-	return layout;
+    return layout;
 }
 
 /* setLayout
@@ -559,11 +559,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setLayout:(NSInteger)newLayout
 {
-	if (layout != newLayout) {
-		layout = newLayout;
-		[self setInteger:newLayout forKey:MAPref_Layout];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ReadingPaneChange object:nil];
-	}
+    if (layout != newLayout) {
+        layout = newLayout;
+        [self setInteger:newLayout forKey:MAPref_Layout];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ReadingPaneChange object:nil];
+    }
 }
 
 /* setSearchMethod
@@ -571,7 +571,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setSearchMethod:(SearchMethod *)newMethod
 {
-	searchMethod = newMethod;
+    searchMethod = newMethod;
     [self setString:newMethod.identifier forKey:MAPref_SearchMethod];
 }
 
@@ -580,7 +580,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(SearchMethod *)searchMethod
 {
-	return searchMethod;
+    return searchMethod;
 }
 
 
@@ -590,7 +590,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)refreshFrequency
 {
-	return refreshFrequency;
+    return refreshFrequency;
 }
 
 /* setRefreshFrequency
@@ -598,11 +598,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setRefreshFrequency:(NSInteger)newFrequency
 {
-	if (refreshFrequency != newFrequency) {
-		refreshFrequency = newFrequency;
-		[self setInteger:newFrequency forKey:MAPref_CheckFrequency];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_CheckFrequencyChange object:nil];
-	}
+    if (refreshFrequency != newFrequency) {
+        refreshFrequency = newFrequency;
+        [self setInteger:newFrequency forKey:MAPref_CheckFrequency];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_CheckFrequencyChange object:nil];
+    }
 }
 
 /* refreshOnStartup
@@ -610,7 +610,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)refreshOnStartup
 {
-	return refreshOnStartup;
+    return refreshOnStartup;
 }
 
 /* setRefreshOnStartup
@@ -618,11 +618,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setRefreshOnStartup:(BOOL)flag
 {
-	if (flag != refreshOnStartup) {
-		refreshOnStartup = flag;
-		[self setBool:flag forKey:MAPref_CheckForNewArticlesOnStartup];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+    if (flag != refreshOnStartup) {
+        refreshOnStartup = flag;
+        [self setBool:flag forKey:MAPref_CheckForNewArticlesOnStartup];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 /* markReadInterval
@@ -631,7 +631,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(float)markReadInterval
 {
-	return markReadInterval;
+    return markReadInterval;
 }
 
 /* setMarkReadInterval
@@ -640,11 +640,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setMarkReadInterval:(float)newInterval
 {
-	if (newInterval != markReadInterval) {
-		markReadInterval = newInterval;
-		[self setObject:@((float)newInterval) forKey:MAPref_MarkReadInterval];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+    if (newInterval != markReadInterval) {
+        markReadInterval = newInterval;
+        [self setObject:@((float)newInterval) forKey:MAPref_MarkReadInterval];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 /* filterMode
@@ -652,7 +652,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)filterMode
 {
-	return filterMode;
+    return filterMode;
 }
 
 /* setFilterMode
@@ -660,10 +660,10 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setFilterMode:(NSInteger)newMode
 {
-	if (filterMode != newMode) {
-		filterMode = newMode;
-		[self setInteger:filterMode forKey:MAPref_FilterMode];
-	}
+    if (filterMode != newMode) {
+        filterMode = newMode;
+        [self setInteger:filterMode forKey:MAPref_FilterMode];
+    }
 }
 
 /* openLinksInBackground
@@ -671,7 +671,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)openLinksInBackground
 {
-	return openLinksInBackground;
+    return openLinksInBackground;
 }
 
 /* setOpenLinksInBackground
@@ -680,11 +680,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setOpenLinksInBackground:(BOOL)flag
 {
-	if (openLinksInBackground != flag) {
-		openLinksInBackground = flag;
-		[self setBool:flag forKey:MAPref_OpenLinksInBackground];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+    if (openLinksInBackground != flag) {
+        openLinksInBackground = flag;
+        [self setBool:flag forKey:MAPref_OpenLinksInBackground];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 /* markUpdatedAsNew
@@ -692,7 +692,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)markUpdatedAsNew
 {
-	return markUpdatedAsNew;
+    return markUpdatedAsNew;
 }
 
 /* setMarkUpdatedAsNew
@@ -701,11 +701,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setMarkUpdatedAsNew:(BOOL)flag
 {
-	if (markUpdatedAsNew != flag) {
-		markUpdatedAsNew = flag;
-		[self setBool:flag forKey:MAPref_CheckForUpdatedArticles];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+    if (markUpdatedAsNew != flag) {
+        markUpdatedAsNew = flag;
+        [self setBool:flag forKey:MAPref_CheckForUpdatedArticles];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 /* textSizeMultiplier
@@ -713,7 +713,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(CGFloat)textSizeMultiplier
 {
-	return textSizeMultiplier;
+    return textSizeMultiplier;
 }
 
 /* setTextSizeMultiplier
@@ -721,11 +721,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setTextSizeMultiplier:(CGFloat)newValue
 {
-	if (newValue != textSizeMultiplier) {
-		textSizeMultiplier = newValue;
-		[self setObject:@(newValue) forKey:MAPref_ActiveTextSizeMultiplier];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_TextSizeChange object:nil];
-	}
+    if (newValue != textSizeMultiplier) {
+        textSizeMultiplier = newValue;
+        [self setObject:@(newValue) forKey:MAPref_ActiveTextSizeMultiplier];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_TextSizeChange object:nil];
+    }
 }
 
 - (NSFont *)articleListFont
@@ -762,7 +762,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSArray *)articleSortDescriptors
 {
-	return articleSortDescriptors;
+    return articleSortDescriptors;
 }
 
 /* setArticleSortDescriptors
@@ -783,14 +783,14 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         return;
     }
 
-	if (![articleSortDescriptors isEqualToArray:newSortDescriptors]) {
-		articleSortDescriptors = [newSortDescriptors copy];
+    if (![articleSortDescriptors isEqualToArray:newSortDescriptors]) {
+        articleSortDescriptors = [newSortDescriptors copy];
         NSData *archive = [NSKeyedArchiver archivedDataWithRootObject:articleSortDescriptors
                                                 requiringSecureCoding:YES
                                                                 error:NULL];
         [self setObject:archive forKey:MAPref_ArticleListSortOrders];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 /* newArticlesNotification
@@ -798,7 +798,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSInteger)newArticlesNotification
 {
-	return newArticlesNotification;
+    return newArticlesNotification;
 }
 
 /* setNewArticlesNotification
@@ -806,11 +806,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setNewArticlesNotification:(NSInteger)newMethod
 {
-	if (newMethod != newArticlesNotification) {
-		newArticlesNotification = newMethod;
-		[self setInteger:newArticlesNotification forKey:MAPref_NewArticlesNotification];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+    if (newMethod != newArticlesNotification) {
+        newArticlesNotification = newMethod;
+        [self setInteger:newArticlesNotification forKey:MAPref_NewArticlesNotification];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 /* showAppInStatusBar
@@ -818,7 +818,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)showAppInStatusBar
 {
-	return showAppInStatusBar;
+    return showAppInStatusBar;
 }
 
 /* setShowAppInStatusBar
@@ -826,11 +826,11 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setShowAppInStatusBar:(BOOL)show
 {
-	if (showAppInStatusBar != show) {
-		showAppInStatusBar = show;
-		[self setBool:showAppInStatusBar forKey:MAPref_ShowAppInStatusBar];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ShowAppInStatusBarChanged object:nil];
-	}
+    if (showAppInStatusBar != show) {
+        showAppInStatusBar = show;
+        [self setBool:showAppInStatusBar forKey:MAPref_ShowAppInStatusBar];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ShowAppInStatusBarChanged object:nil];
+    }
 }
 
 /* showStatusBar
@@ -838,7 +838,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)showStatusBar
 {
-	return showStatusBar;
+    return showStatusBar;
 }
 
 /* setShowStatusBar
@@ -846,10 +846,10 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setShowStatusBar:(BOOL)show
 {
-	if (showStatusBar != show) {
-		showStatusBar = show;
-		[self setBool:showStatusBar forKey:MAPref_ShowStatusBar];
-	}
+    if (showStatusBar != show) {
+        showStatusBar = show;
+        [self setBool:showStatusBar forKey:MAPref_ShowStatusBar];
+    }
 }
 
 /* showFilterBar
@@ -889,7 +889,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(NSString *)feedSourcesFolder
 {
-	return feedSourcesFolder;
+    return feedSourcesFolder;
 }
 
 /* shouldSaveFeedSource
@@ -897,7 +897,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(BOOL)shouldSaveFeedSource
 {
-	return shouldSaveFeedSource;
+    return shouldSaveFeedSource;
 }
 
 /* setShouldSaveFeedSource
@@ -905,28 +905,28 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
  */
 -(void)setShouldSaveFeedSource:(BOOL)shouldSave
 {
-	if (shouldSaveFeedSource != shouldSave) {
-		shouldSaveFeedSource = shouldSave;
-		if (shouldSaveFeedSource) {
-			[self createFeedSourcesFolderIfNecessary];
-		}
-		[self setBool:shouldSaveFeedSource forKey:MAPref_ShouldSaveFeedSource];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
+    if (shouldSaveFeedSource != shouldSave) {
+        shouldSaveFeedSource = shouldSave;
+        if (shouldSaveFeedSource) {
+            [self createFeedSourcesFolderIfNecessary];
+        }
+        [self setBool:shouldSaveFeedSource forKey:MAPref_ShouldSaveFeedSource];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
+    }
 }
 
 -(void)createFeedSourcesFolderIfNecessary
-{	
-	BOOL isDirectory = NO;
-	if (![[NSFileManager defaultManager] fileExistsAtPath:feedSourcesFolder isDirectory:&isDirectory]) {
-		NSError * error = nil;
-		if (![[NSFileManager defaultManager] createDirectoryAtPath:feedSourcesFolder withIntermediateDirectories:YES attributes:nil error:&error]) {
-			NSLog(@"Could not create feed sources folder at path '%@'. Error: %@", feedSourcesFolder, error.localizedDescription);
-		}
-	} else if (!isDirectory) {
-		// Huh, there's a Sources file there, but it's not a directory.
-		NSLog(@"Could not create feed sources folder, because a non-directory file already exists at path '%@'.", feedSourcesFolder);
-	}
+{
+    BOOL isDirectory = NO;
+    if (![[NSFileManager defaultManager] fileExistsAtPath:feedSourcesFolder isDirectory:&isDirectory]) {
+        NSError * error = nil;
+        if (![[NSFileManager defaultManager] createDirectoryAtPath:feedSourcesFolder withIntermediateDirectories:YES attributes:nil error:&error]) {
+            NSLog(@"Could not create feed sources folder at path '%@'. Error: %@", feedSourcesFolder, error.localizedDescription);
+        }
+    } else if (!isDirectory) {
+        // Huh, there's a Sources file there, but it's not a directory.
+        NSLog(@"Could not create feed sources folder, because a non-directory file already exists at path '%@'.", feedSourcesFolder);
+    }
 }
 
 @end

@@ -33,7 +33,7 @@
     NSData * data = [NSData dataWithContentsOfFile:importFileName.stringByExpandingTildeInPath];
     BOOL hasError = NO;
     NSInteger countImported = 0;
-    
+
     if (data != nil) {
         NSError *error = nil;
         NSXMLDocument *opmlDocument = [[NSXMLDocument alloc] initWithData:data
@@ -47,11 +47,11 @@
             hasError = YES;
         } else {
             NSArray *outlines = [opmlDocument nodesForXPath:@"opml/body/outline" error:nil];
-            
+
             countImported = [self importSubscriptionGroup:outlines underParent:VNAFolderTypeRoot];
         }
     }
-    
+
     // Announce how many we successfully imported
     if (!hasError) {
         NSAlert *alert = [NSAlert new];
@@ -68,59 +68,59 @@
  */
 + (NSInteger)importSubscriptionGroup:(NSArray *)outlines underParent:(NSInteger)parentId
 {
-	NSInteger countImported = 0;
-	
-	for (NSXMLElement *outlineElement in outlines) {
+    NSInteger countImported = 0;
+
+    for (NSXMLElement *outlineElement in outlines) {
         NSString *feedText = ([outlineElement attributeForName:@"text"].stringValue).vna_stringByEscapingExtendedCharacters;
         NSString *feedDescription = ([outlineElement attributeForName:@"description"].stringValue).vna_stringByEscapingExtendedCharacters;
         NSString *feedURL = ([outlineElement attributeForName:@"xmlUrl"].stringValue).vna_stringByEscapingExtendedCharacters;
         NSString *feedHomePage = ([outlineElement attributeForName:@"htmlUrl"].stringValue).vna_stringByEscapingExtendedCharacters;
-        
+
         Database * dbManager = [Database sharedManager];
 
-		// Some OPML exports use 'title' instead of 'text'.
-		if (feedText == nil || feedText.length == 0u) {
+        // Some OPML exports use 'title' instead of 'text'.
+        if (feedText == nil || feedText.length == 0u) {
             NSString * feedTitle = ([outlineElement attributeForName:@"title"].stringValue).vna_stringByEscapingExtendedCharacters;
             if (feedTitle != nil) {
-				feedText = feedTitle;
+                feedText = feedTitle;
             }
-		}
+        }
 
-		// Do double-decoding of the title and description to get around a bug in some commercial newsreaders
-		// where they double-encode characters
-		feedText = feedText.vna_stringByUnescapingExtendedCharacters;
-		feedDescription = feedDescription.vna_stringByUnescapingExtendedCharacters;
-		
-		if (feedURL == nil) {
-			// This is a new group so try to create it. If there's an error then default to adding
-			// the sub-group items under the parent.
-			if (feedText != nil) {
-				NSInteger folderId = [dbManager addFolder:parentId
+        // Do double-decoding of the title and description to get around a bug in some commercial newsreaders
+        // where they double-encode characters
+        feedText = feedText.vna_stringByUnescapingExtendedCharacters;
+        feedDescription = feedDescription.vna_stringByUnescapingExtendedCharacters;
+
+        if (feedURL == nil) {
+            // This is a new group so try to create it. If there's an error then default to adding
+            // the sub-group items under the parent.
+            if (feedText != nil) {
+                NSInteger folderId = [dbManager addFolder:parentId
                                          folderName:feedText type:VNAFolderTypeGroup
                                      canAppendIndex:NO];
                 if (folderId == -1) {
-					folderId = VNAFolderTypeRoot;
+                    folderId = VNAFolderTypeRoot;
                 }
-				countImported += [self importSubscriptionGroup:outlineElement.children underParent:folderId];
-			}
-		} else if (feedText != nil) {
-			Folder * folder;
-			NSInteger folderId;
+                countImported += [self importSubscriptionGroup:outlineElement.children underParent:folderId];
+            }
+        } else if (feedText != nil) {
+            Folder * folder;
+            NSInteger folderId;
 
-			if ((folder = [dbManager folderFromFeedURL:feedURL]) != nil) {
-				folderId = folder.itemId;
-			} else {
-				folderId = [dbManager addRSSFolder:feedText underParent:parentId subscriptionURL:feedURL];
-				++countImported;
-			}
+            if ((folder = [dbManager folderFromFeedURL:feedURL]) != nil) {
+                folderId = folder.itemId;
+            } else {
+                folderId = [dbManager addRSSFolder:feedText underParent:parentId subscriptionURL:feedURL];
+                ++countImported;
+            }
             if (feedDescription != nil) {
                 [dbManager setDescription:feedDescription forFolder:folderId];
             }
             if (feedHomePage != nil) {
                 [dbManager setHomePage:feedHomePage forFolder:folderId];
             }
-		}
-	}
-	return countImported;
+        }
+    }
+    return countImported;
 }
 @end

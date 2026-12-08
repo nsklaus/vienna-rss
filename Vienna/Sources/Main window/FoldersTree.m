@@ -69,14 +69,14 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 - (nullable instancetype)initWithCoder:(NSCoder *)coder
 {
     self = [super initWithCoder:coder];
-	if (self) {
-		// Root node is never displayed since we always display from
-		// the second level down. It simply provides a convenient way
-		// of containing the other nodes.
-		_rootNode = [[TreeNode alloc] initRootNode];
-		_blockSelectionHandler = NO;
-	}
-	return self;
+    if (self) {
+        // Root node is never displayed since we always display from
+        // the second level down. It simply provides a convenient way
+        // of containing the other nodes.
+        _rootNode = [[TreeNode alloc] initRootNode];
+        _blockSelectionHandler = NO;
+    }
+    return self;
 }
 
 /* initialiseFoldersTree
@@ -84,36 +84,36 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)initialiseFoldersTree
 {
-	// Allow a second click in a node to edit the node
-	self.outlineView.doubleAction = @selector(handleDoubleClick:);
-	self.outlineView.target = self;
+    // Allow a second click in a node to edit the node
+    self.outlineView.doubleAction = @selector(handleDoubleClick:);
+    self.outlineView.target = self;
 
-	// Initially size the outline view column to be the correct width
-	[self.outlineView sizeLastColumnToFit];
+    // Initially size the outline view column to be the correct width
+    [self.outlineView sizeLastColumnToFit];
 
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [self updateCellSize:[userDefaults integerForKey:MAPref_FeedListSizeMode]];
 
-	// Register for dragging
-	[self.outlineView registerForDraggedTypes:@[VNAPasteboardTypeFolderList, VNAPasteboardTypeWebURLsWithTitles, NSPasteboardTypeString]];
-	[self.outlineView setVerticalMotionCanBeginDrag:YES];
-	
-	// Make sure selected row is visible
-	[self.outlineView scrollRowToVisible:self.outlineView.selectedRow];
+    // Register for dragging
+    [self.outlineView registerForDraggedTypes:@[VNAPasteboardTypeFolderList, VNAPasteboardTypeWebURLsWithTitles, NSPasteboardTypeString]];
+    [self.outlineView setVerticalMotionCanBeginDrag:YES];
+
+    // Make sure selected row is visible
+    [self.outlineView scrollRowToVisible:self.outlineView.selectedRow];
 
     self.outlineView.accessibilityValueDescription = NSLocalizedString(@"Folders", nil);
-	
-	self.blockSelectionHandler = YES;
-	[self reloadDatabase:[[Preferences standardPreferences] arrayForKey:MAPref_FolderStates]];
-	self.blockSelectionHandler = NO;
 
-	// Register for notifications
-	NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-	[nc addObserver:self selector:@selector(handleFolderUpdate:) name:MA_Notify_FoldersUpdated object:nil];
-	[nc addObserver:self selector:@selector(handleFolderNameChange:) name:MA_Notify_FolderNameChanged object:nil];
-	[nc addObserver:self selector:@selector(handleFolderAdded:) name:MA_Notify_FolderAdded object:nil];
-	[nc addObserver:self selector:@selector(handleFolderDeleted:) name:VNADatabaseDidDeleteFolderNotification object:nil];
-	[nc addObserver:self selector:@selector(handleShowFolderImagesChange:) name:MA_Notify_ShowFolderImages object:nil];
+    self.blockSelectionHandler = YES;
+    [self reloadDatabase:[[Preferences standardPreferences] arrayForKey:MAPref_FolderStates]];
+    self.blockSelectionHandler = NO;
+
+    // Register for notifications
+    NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
+    [nc addObserver:self selector:@selector(handleFolderUpdate:) name:MA_Notify_FoldersUpdated object:nil];
+    [nc addObserver:self selector:@selector(handleFolderNameChange:) name:MA_Notify_FolderNameChanged object:nil];
+    [nc addObserver:self selector:@selector(handleFolderAdded:) name:MA_Notify_FolderAdded object:nil];
+    [nc addObserver:self selector:@selector(handleFolderDeleted:) name:VNADatabaseDidDeleteFolderNotification object:nil];
+    [nc addObserver:self selector:@selector(handleShowFolderImagesChange:) name:MA_Notify_ShowFolderImages object:nil];
 
     [userDefaults addObserver:self
                    forKeyPath:MAPref_FeedListSizeMode
@@ -162,7 +162,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)saveFolderSettings
 {
-	[[Preferences standardPreferences] setArray:self.archiveState forKey:MAPref_FolderStates];
+    [[Preferences standardPreferences] setArray:self.archiveState forKey:MAPref_FolderStates];
 }
 
 /* archiveState
@@ -170,24 +170,24 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSArray *)archiveState
 {
-	NSMutableArray * archiveArray = [NSMutableArray arrayWithCapacity:16];
-	NSInteger count = self.outlineView.numberOfRows;
-	NSInteger index;
+    NSMutableArray * archiveArray = [NSMutableArray arrayWithCapacity:16];
+    NSInteger count = self.outlineView.numberOfRows;
+    NSInteger index;
 
-	for (index = 0; index < count; ++index) {
-		TreeNode * node = (TreeNode *)[self.outlineView itemAtRow:index];
-		BOOL isItemExpanded = [self.outlineView isItemExpanded:node];
-		BOOL isItemSelected = [self.outlineView isRowSelected:index];
+    for (index = 0; index < count; ++index) {
+        TreeNode * node = (TreeNode *)[self.outlineView itemAtRow:index];
+        BOOL isItemExpanded = [self.outlineView isItemExpanded:node];
+        BOOL isItemSelected = [self.outlineView isRowSelected:index];
 
-		if (isItemExpanded || isItemSelected) {
-			NSDictionary * newDict = [NSMutableDictionary dictionary];
-			[newDict setValue:@(node.nodeId) forKey:@"NodeID"];
-			[newDict setValue:@(isItemExpanded) forKey:@"ExpandedState"];
-			[newDict setValue:@(isItemSelected) forKey:@"SelectedState"];
-			[archiveArray addObject:newDict];
-		}
-	}
-	return [archiveArray copy];
+        if (isItemExpanded || isItemSelected) {
+            NSDictionary * newDict = [NSMutableDictionary dictionary];
+            [newDict setValue:@(node.nodeId) forKey:@"NodeID"];
+            [newDict setValue:@(isItemExpanded) forKey:@"ExpandedState"];
+            [newDict setValue:@(isItemSelected) forKey:@"SelectedState"];
+            [archiveArray addObject:newDict];
+        }
+    }
+    return [archiveArray copy];
 }
 
 /* unarchiveState
@@ -196,25 +196,25 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)unarchiveState:(NSArray *)stateArray
 {
-	for (NSDictionary * dict in stateArray) {
-		NSInteger folderId = [[dict valueForKey:@"NodeID"] integerValue];
-		TreeNode * node = [self.rootNode nodeFromID:folderId];
-		if (node != nil) {
-			BOOL doExpandItem = [[dict valueForKey:@"ExpandedState"] boolValue];
-			BOOL doSelectItem = [[dict valueForKey:@"SelectedState"] boolValue];
-			if ([self.outlineView isExpandable:node] && doExpandItem) {
-				[self.outlineView expandItem:node];
-			}
-			if (doSelectItem) {
-				NSInteger row = [self.outlineView rowForItem:node];
-				if (row >= 0) {
-					NSIndexSet * indexes = [NSIndexSet indexSetWithIndex:(NSUInteger)row];
-					[self.outlineView selectRowIndexes:indexes byExtendingSelection:YES];
-				}
-			}
-		}
-	}
-	[self.outlineView sizeToFit];
+    for (NSDictionary * dict in stateArray) {
+        NSInteger folderId = [[dict valueForKey:@"NodeID"] integerValue];
+        TreeNode * node = [self.rootNode nodeFromID:folderId];
+        if (node != nil) {
+            BOOL doExpandItem = [[dict valueForKey:@"ExpandedState"] boolValue];
+            BOOL doSelectItem = [[dict valueForKey:@"SelectedState"] boolValue];
+            if ([self.outlineView isExpandable:node] && doExpandItem) {
+                [self.outlineView expandItem:node];
+            }
+            if (doSelectItem) {
+                NSInteger row = [self.outlineView rowForItem:node];
+                if (row >= 0) {
+                    NSIndexSet * indexes = [NSIndexSet indexSetWithIndex:(NSUInteger)row];
+                    [self.outlineView selectRowIndexes:indexes byExtendingSelection:YES];
+                }
+            }
+        }
+    }
+    [self.outlineView sizeToFit];
 }
 
 /* loadTree
@@ -222,14 +222,14 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)loadTree:(NSArray *)listOfFolders rootNode:(TreeNode *)node
 {
-	for (Folder * folder in listOfFolders) {
-		TreeNode *subNode = [[TreeNode alloc] initWithFolder:folder];
-		[node insertChild:subNode];
-		NSArray * listOfSubFolders = [[Database sharedManager] arrayOfFolders:folder.itemId];
-		if (listOfSubFolders.count) {
-			[self loadTree:listOfSubFolders rootNode:subNode];
-		}
-	}
+    for (Folder * folder in listOfFolders) {
+        TreeNode *subNode = [[TreeNode alloc] initWithFolder:folder];
+        [node insertChild:subNode];
+        NSArray * listOfSubFolders = [[Database sharedManager] arrayOfFolders:folder.itemId];
+        if (listOfSubFolders.count) {
+            [self loadTree:listOfSubFolders rootNode:subNode];
+        }
+    }
 }
 
 /* folders
@@ -238,23 +238,23 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSArray *)folders:(NSInteger)folderId
 {
-	NSMutableArray * array = [NSMutableArray array];
-	TreeNode * node;
+    NSMutableArray * array = [NSMutableArray array];
+    TreeNode * node;
 
     if (!folderId) {
-		node = self.rootNode;
+        node = self.rootNode;
     } else {
-		node = [self.rootNode nodeFromID:folderId];
+        node = [self.rootNode nodeFromID:folderId];
     }
     if (node.folder != nil && (node.folder.type == VNAFolderTypeRSS)) {
-		[array addObject:node.folder];
+        [array addObject:node.folder];
     }
-	node = node.firstChild;
-	while (node != nil) {
-		[array addObjectsFromArray:[self folders:node.nodeId]];
-		node = node.nextSibling;
-	}
-	return [array copy];
+    node = node.firstChild;
+    while (node != nil) {
+        [array addObjectsFromArray:[self folders:node.nodeId]];
+        node = node.nextSibling;
+    }
+    return [array copy];
 }
 
 /* children
@@ -263,20 +263,20 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSArray *)children:(NSInteger)folderId
 {
-	NSMutableArray * array = [NSMutableArray array];
-	TreeNode * node;
+    NSMutableArray * array = [NSMutableArray array];
+    TreeNode * node;
 
-	if (!folderId) {
-		node = self.rootNode;
-	} else {
-		node = [self.rootNode nodeFromID:folderId];
-	}
-	node = node.firstChild;
-	while (node != nil) {
-		[array addObject:node.folder];
-		node = node.nextSibling;
-	}
-	return [array copy];
+    if (!folderId) {
+        node = self.rootNode;
+    } else {
+        node = [self.rootNode nodeFromID:folderId];
+    }
+    node = node.firstChild;
+    while (node != nil) {
+        [array addObject:node.folder];
+        node = node.nextSibling;
+    }
+    return [array copy];
 }
 
 /* updateFolder
@@ -285,16 +285,16 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)updateFolder:(NSInteger)folderId recurseToParents:(BOOL)recurseToParents
 {
-	TreeNode * node = [self.rootNode nodeFromID:folderId];
-	if (node != nil) {
-		[self.outlineView reloadItem:node];
-		if (recurseToParents) {
-			while (node.parentNode != self.rootNode) {
-				node = node.parentNode;
-				[self.outlineView reloadItem:node];
-			}
-		}
-	}
+    TreeNode * node = [self.rootNode nodeFromID:folderId];
+    if (node != nil) {
+        [self.outlineView reloadItem:node];
+        if (recurseToParents) {
+            while (node.parentNode != self.rootNode) {
+                node = node.parentNode;
+                [self.outlineView reloadItem:node];
+            }
+        }
+    }
 }
 
 /* canDeleteFolderAtRow
@@ -302,14 +302,14 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(BOOL)canDeleteFolderAtRow:(NSInteger)row
 {
-	if (row >= 0) {
-		TreeNode * node = [self.outlineView itemAtRow:row];
-		if (node != nil) {
-			Folder * folder = [[Database sharedManager] folderFromID:node.nodeId];
-			return folder && folder.type != VNAFolderTypeSearch && folder.type != VNAFolderTypeTrash && ![Database sharedManager].readOnly && self.outlineView.window.visible;
-		}
-	}
-	return NO;
+    if (row >= 0) {
+        TreeNode * node = [self.outlineView itemAtRow:row];
+        if (node != nil) {
+            Folder * folder = [[Database sharedManager] folderFromID:node.nodeId];
+            return folder && folder.type != VNAFolderTypeSearch && folder.type != VNAFolderTypeTrash && ![Database sharedManager].readOnly && self.outlineView.window.visible;
+        }
+    }
+    return NO;
 }
 
 /* selectFolder
@@ -318,24 +318,24 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(BOOL)selectFolder:(NSInteger)folderId
 {
-	TreeNode * node = [self.rootNode nodeFromID:folderId];
-	if (!node) {
-		return NO;
-	}
+    TreeNode * node = [self.rootNode nodeFromID:folderId];
+    if (!node) {
+        return NO;
+    }
 
-	// Walk up to our parent
-	[self expandToParent:node];
-	NSInteger rowIndex = [self.outlineView rowForItem:node];
-	if (rowIndex >= 0) {
-		self.blockSelectionHandler = YES;
-		[self.outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)rowIndex] byExtendingSelection:NO];
-		[self.outlineView scrollRowToVisible:rowIndex];
-		
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_FolderSelectionChange object:node];
-		self.blockSelectionHandler = NO;
-		return YES;
-	}
-	return NO;
+    // Walk up to our parent
+    [self expandToParent:node];
+    NSInteger rowIndex = [self.outlineView rowForItem:node];
+    if (rowIndex >= 0) {
+        self.blockSelectionHandler = YES;
+        [self.outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)rowIndex] byExtendingSelection:NO];
+        [self.outlineView scrollRowToVisible:rowIndex];
+
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_FolderSelectionChange object:node];
+        self.blockSelectionHandler = NO;
+        return YES;
+    }
+    return NO;
 }
 
 /* expandToParent
@@ -344,10 +344,10 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)expandToParent:(TreeNode *)node
 {
-	if (node.parentNode) {
-		[self expandToParent:node.parentNode];
-		[self.outlineView expandItem:node.parentNode];
-	}
+    if (node.parentNode) {
+        [self expandToParent:node.parentNode];
+        [self.outlineView expandItem:node.parentNode];
+    }
 }
 
 /* nextFolderWithUnreadAfterNode
@@ -361,44 +361,44 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     while (parentOfStartingNode != nil && parentOfStartingNode.parentNode != self.rootNode) {
         parentOfStartingNode = parentOfStartingNode.parentNode;
     }
-	TreeNode * node = startingNode;
+    TreeNode * node = startingNode;
 
-	while (node != nil) {
-		TreeNode * nextNode = nil;
-		TreeNode * parentNode = node.parentNode;
-		if ((node.folder.childUnreadCount > 0) && [self.outlineView isItemExpanded:node]) {
-			nextNode = node.firstChild;
-		}
-		if (nextNode == nil) {
-			nextNode = node.nextSibling;
-		}
-		while (nextNode == nil && parentNode != nil) {
-			nextNode = parentNode.nextSibling;
-			parentNode = parentNode.parentNode;
-		}
-		if (nextNode == nil) {
-			nextNode = self.rootNode.firstChild;
-		}
+    while (node != nil) {
+        TreeNode * nextNode = nil;
+        TreeNode * parentNode = node.parentNode;
+        if ((node.folder.childUnreadCount > 0) && [self.outlineView isItemExpanded:node]) {
+            nextNode = node.firstChild;
+        }
+        if (nextNode == nil) {
+            nextNode = node.nextSibling;
+        }
+        while (nextNode == nil && parentNode != nil) {
+            nextNode = parentNode.nextSibling;
+            parentNode = parentNode.parentNode;
+        }
+        if (nextNode == nil) {
+            nextNode = self.rootNode.firstChild;
+        }
 
-		if ((nextNode.folder.childUnreadCount) && ![self.outlineView isItemExpanded:nextNode]) {
-			return nextNode.nodeId;
-		}
-		
-		if (nextNode.folder.unreadCount) {
-			return nextNode.nodeId;
-		}
+        if ((nextNode.folder.childUnreadCount) && ![self.outlineView isItemExpanded:nextNode]) {
+            return nextNode.nodeId;
+        }
 
-		// If we've gone full circle and not found
-		// anything, we're out of unread articles
-		if (nextNode == startingNode
+        if (nextNode.folder.unreadCount) {
+            return nextNode.nodeId;
+        }
+
+        // If we've gone full circle and not found
+        // anything, we're out of unread articles
+        if (nextNode == startingNode
             || (nextNode == parentOfStartingNode && !nextNode.folder.childUnreadCount))
         {
-			return startingNode.nodeId;
-		}
+            return startingNode.nodeId;
+        }
 
-		node = nextNode;
-	}
-	return -1;
+        node = nextNode;
+    }
+    return -1;
 }
 
 /* firstFolderWithUnread
@@ -406,12 +406,12 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSInteger)firstFolderWithUnread
 {
-	// Get the first Node from the root node.
-	TreeNode * firstNode = self.rootNode.firstChild;
-	
-	// Now get the ID of the next unread node after it and return it.
-	NSInteger nextNodeID = [self nextFolderWithUnreadAfterNode:firstNode];
-	return nextNodeID;
+    // Get the first Node from the root node.
+    TreeNode * firstNode = self.rootNode.firstChild;
+
+    // Now get the ID of the next unread node after it and return it.
+    NSInteger nextNodeID = [self nextFolderWithUnreadAfterNode:firstNode];
+    return nextNodeID;
 }
 
 /* nextFolderWithUnread
@@ -420,12 +420,12 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSInteger)nextFolderWithUnread:(NSInteger)currentFolderId
 {
-	// Get the current Node from the ID.
-	TreeNode * currentNode = [self.rootNode nodeFromID:currentFolderId];
-	
-	// Now get the ID of the next unread node after it and return it.
-	NSInteger nextNodeID = [self nextFolderWithUnreadAfterNode:currentNode];
-	return nextNodeID;
+    // Get the current Node from the ID.
+    TreeNode * currentNode = [self.rootNode nodeFromID:currentFolderId];
+
+    // Now get the ID of the next unread node after it and return it.
+    NSInteger nextNodeID = [self nextFolderWithUnreadAfterNode:currentNode];
+    return nextNodeID;
 }
 
 /* groupParentSelection
@@ -434,8 +434,8 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSInteger)groupParentSelection
 {
-	Folder * folder = [[Database sharedManager] folderFromID:self.actualSelection];
-	return folder ? ((folder.type == VNAFolderTypeGroup) ? folder.itemId : folder.parentId) : VNAFolderTypeRoot;
+    Folder * folder = [[Database sharedManager] folderFromID:self.actualSelection];
+    return folder ? ((folder.type == VNAFolderTypeGroup) ? folder.itemId : folder.parentId) : VNAFolderTypeRoot;
 }
 
 /// Returns the node identifier of the selected folder in the folder list.
@@ -453,7 +453,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     }
 
     TreeNode *node = [self.outlineView itemAtRow:rowIndex];
-	return node.nodeId;
+    return node.nodeId;
 }
 
 /// Returns the total number of folders selected.
@@ -514,7 +514,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)handleShowFolderImagesChange:(NSNotification *)nc
 {
-	[self.outlineView reloadData];
+    [self.outlineView reloadData];
 }
 
 /* handleDoubleClick
@@ -524,14 +524,14 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 {
     TreeNode * node = [self.outlineView itemAtRow:self.outlineView.selectedRow];
 
-	if (node.folder.type == VNAFolderTypeRSS) {
-		NSString * urlString = node.folder.homePage;
+    if (node.folder.type == VNAFolderTypeRSS) {
+        NSString * urlString = node.folder.homePage;
         if (urlString && !urlString.vna_isBlank) {
-			[APPCONTROLLER openURLFromString:urlString];
+            [APPCONTROLLER openURLFromString:urlString];
         }
-	} else if (node.folder.type == VNAFolderTypeSmart) {
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_EditFolder object:node];
-	}
+    } else if (node.folder.type == VNAFolderTypeSmart) {
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_EditFolder object:node];
+    }
 }
 
 /* handleFolderDeleted
@@ -541,35 +541,35 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)handleFolderDeleted:(NSNotification *)nc
 {
-	NSInteger currentFolderId = self.controller.currentFolderId;
-	NSInteger folderId = ((NSNumber *)nc.object).integerValue;
-	TreeNode * thisNode = [self.rootNode nodeFromID:folderId];
-	TreeNode * nextNode;
+    NSInteger currentFolderId = self.controller.currentFolderId;
+    NSInteger folderId = ((NSNumber *)nc.object).integerValue;
+    TreeNode * thisNode = [self.rootNode nodeFromID:folderId];
+    TreeNode * nextNode;
 
-	// First find the next node we'll select
-	if (thisNode.nextSibling != nil) {
-		nextNode = thisNode.nextSibling;
-	} else {
-		nextNode = thisNode.parentNode;
-		if (nextNode.countOfChildren > 1) {
-			nextNode = [nextNode childByIndex:nextNode.countOfChildren - 2];
-		}
-	}
+    // First find the next node we'll select
+    if (thisNode.nextSibling != nil) {
+        nextNode = thisNode.nextSibling;
+    } else {
+        nextNode = thisNode.parentNode;
+        if (nextNode.countOfChildren > 1) {
+            nextNode = [nextNode childByIndex:nextNode.countOfChildren - 2];
+        }
+    }
 
-	// Ask our parent to delete us
-	TreeNode * ourParent = thisNode.parentNode;
-	[ourParent removeChild:thisNode andChildren:YES];
-	[self reloadFolderItem:ourParent reloadChildren:YES];
+    // Ask our parent to delete us
+    TreeNode * ourParent = thisNode.parentNode;
+    [ourParent removeChild:thisNode andChildren:YES];
+    [self reloadFolderItem:ourParent reloadChildren:YES];
 
-	// Send the selection notification ourselves because if we're deleting at the end of
-	// the folder list, the selection won't actually change and outlineViewSelectionDidChange
-	// won't get tripped.
-	if (currentFolderId == folderId) {
-		self.blockSelectionHandler = YES;
-		[self selectFolder:nextNode.nodeId];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_FolderSelectionChange object:nextNode];
-		self.blockSelectionHandler = NO;
-	}
+    // Send the selection notification ourselves because if we're deleting at the end of
+    // the folder list, the selection won't actually change and outlineViewSelectionDidChange
+    // won't get tripped.
+    if (currentFolderId == folderId) {
+        self.blockSelectionHandler = YES;
+        [self selectFolder:nextNode.nodeId];
+        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_FolderSelectionChange object:nextNode];
+        self.blockSelectionHandler = NO;
+    }
 }
 
 /* handleFolderNameChange
@@ -578,25 +578,25 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)handleFolderNameChange:(NSNotification *)nc
 {
-	NSInteger folderId = ((NSNumber *)nc.object).integerValue;
-	TreeNode * node = [self.rootNode nodeFromID:folderId];
-	TreeNode * parentNode = node.parentNode;
+    NSInteger folderId = ((NSNumber *)nc.object).integerValue;
+    TreeNode * node = [self.rootNode nodeFromID:folderId];
+    TreeNode * parentNode = node.parentNode;
 
-	BOOL moveSelection = (folderId == self.actualSelection);
+    BOOL moveSelection = (folderId == self.actualSelection);
 
-	[parentNode sortChildren];
+    [parentNode sortChildren];
 
-	[self reloadFolderItem:parentNode reloadChildren:YES];
-	if (moveSelection) {
-		NSInteger row = [self.outlineView rowForItem:node];
-		if (row >= 0) {
-			self.blockSelectionHandler = YES;
-			NSIndexSet * indexes = [NSIndexSet indexSetWithIndex:(NSUInteger)row];
-			[self.outlineView selectRowIndexes:indexes byExtendingSelection:NO];
-			[self.outlineView scrollRowToVisible:row];
-			self.blockSelectionHandler = NO;
-		}
-	}
+    [self reloadFolderItem:parentNode reloadChildren:YES];
+    if (moveSelection) {
+        NSInteger row = [self.outlineView rowForItem:node];
+        if (row >= 0) {
+            self.blockSelectionHandler = YES;
+            NSIndexSet * indexes = [NSIndexSet indexSetWithIndex:(NSUInteger)row];
+            [self.outlineView selectRowIndexes:indexes byExtendingSelection:NO];
+            [self.outlineView scrollRowToVisible:row];
+            self.blockSelectionHandler = NO;
+        }
+    }
 }
 
 /* handleFolderUpdate
@@ -605,12 +605,12 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)handleFolderUpdate:(NSNotification *)nc
 {
-	NSInteger folderId = ((NSNumber *)nc.object).integerValue;
-	if (folderId == 0) {
-		[self reloadFolderItem:self.rootNode reloadChildren:YES];
-	} else {
-		[self updateFolder:folderId recurseToParents:YES];
-	}
+    NSInteger folderId = ((NSNumber *)nc.object).integerValue;
+    if (folderId == 0) {
+        [self reloadFolderItem:self.rootNode reloadChildren:YES];
+    } else {
+        [self updateFolder:folderId recurseToParents:YES];
+    }
 }
 
 /* handleFolderAdded
@@ -618,18 +618,18 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)handleFolderAdded:(NSNotification *)nc
 {
-	Folder * newFolder = (Folder *)nc.object;
-	NSAssert(newFolder, @"Somehow got a NULL folder object here");
+    Folder * newFolder = (Folder *)nc.object;
+    NSAssert(newFolder, @"Somehow got a NULL folder object here");
 
-	NSInteger parentId = newFolder.parentId;
-	TreeNode * node = (parentId == VNAFolderTypeRoot) ? self.rootNode : [self.rootNode nodeFromID:parentId];
-	
+    NSInteger parentId = newFolder.parentId;
+    TreeNode * node = (parentId == VNAFolderTypeRoot) ? self.rootNode : [self.rootNode nodeFromID:parentId];
+
     if (![self.rootNode nodeFromID:newFolder.itemId]) {
         TreeNode *newNode = [[TreeNode alloc] initWithFolder:newFolder];
         [node insertChild:newNode];
     }
-	[self reloadFolderItem:node reloadChildren:YES];
-	[self selectFolder:newFolder.itemId];
+    [self reloadFolderItem:node reloadChildren:YES];
+    [self selectFolder:newFolder.itemId];
 }
 
 /* reloadFolderItem
@@ -649,29 +649,29 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(NSView *)mainView
 {
-	return self.outlineView;
+    return self.outlineView;
 }
 
 /* renameFolderWithIdentifier
  * Begin in-place editing of the selected folder name.
  */
 -(void)renameFolderWithIdentifier:(NSInteger)folderId
-{	
-	TreeNode * node = [self.rootNode nodeFromID:folderId];
-	NSInteger rowIndex = [self.outlineView rowForItem:node];
-		
-	if (rowIndex != -1) {
+{
+    TreeNode * node = [self.rootNode nodeFromID:folderId];
+    NSInteger rowIndex = [self.outlineView rowForItem:node];
+
+    if (rowIndex != -1) {
         if (self.fieldEditor && self.fieldEditor.delegate) {
             NSTextField *textField = (NSTextField *)self.fieldEditor.delegate;
             [textField abortEditing];
         }
 
-		[self.outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)rowIndex] byExtendingSelection:NO];
-		NSInteger columnIndex = [self.outlineView columnWithIdentifier:@"folderColumns"];
+        [self.outlineView selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)rowIndex] byExtendingSelection:NO];
+        NSInteger columnIndex = [self.outlineView columnWithIdentifier:@"folderColumns"];
         VNAFeedListCellView * cellView = [self.outlineView viewAtColumn:columnIndex row:rowIndex makeIfNecessary:NO];
         cellView.textField.editable = YES;
-		[self.outlineView editColumn:columnIndex row:rowIndex withEvent:nil select:YES];
-	}
+        [self.outlineView editColumn:columnIndex row:rowIndex withEvent:nil select:YES];
+    }
 }
 
 // This is the common pasteboard code for a TreeNode item
@@ -711,24 +711,24 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(BOOL)copyTableSelection:(NSArray *)items toPasteboard:(NSPasteboard *)pboard
 {
-	NSInteger count = items.count;
-	NSMutableArray * pbItems = [NSMutableArray arrayWithCapacity:count];
-	NSInteger index;
+    NSInteger count = items.count;
+    NSMutableArray * pbItems = [NSMutableArray arrayWithCapacity:count];
+    NSInteger index;
 
-	// We'll create the types of data on the clipboard.
+    // We'll create the types of data on the clipboard.
     [pboard prepareForNewContentsWithOptions:NSPasteboardContentsCurrentHostOnly];
 
-	NSInteger countOfItems = 0;
-	for (index = 0; index < count; ++index) {
-		NSPasteboardItem *pboardItem = (NSPasteboardItem *)[self pasteboardWriterForItem:items[index]];
-		if (pboardItem.types) {
-			[pbItems addObject:pboardItem];
-		    ++countOfItems;
-		}
-	}
+    NSInteger countOfItems = 0;
+    for (index = 0; index < count; ++index) {
+        NSPasteboardItem *pboardItem = (NSPasteboardItem *)[self pasteboardWriterForItem:items[index]];
+        if (pboardItem.types) {
+            [pbItems addObject:pboardItem];
+            ++countOfItems;
+        }
+    }
 
-	[pboard writeObjects:pbItems];
-	return countOfItems > 0; 
+    [pboard writeObjects:pbItems];
+    return countOfItems > 0;
 }
 
 /* moveFoldersUndo
@@ -736,7 +736,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)moveFoldersUndo:(id)anObject
 {
-	[self moveFolders:(NSArray *)anObject];
+    [self moveFolders:(NSArray *)anObject];
 }
 
 /* moveFolders
@@ -746,74 +746,74 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(BOOL)moveFolders:(NSArray *)array
 {
-	NSAssert(([array count] % 2) == 0, @"Incorrect number of items in array passed to moveFolders");
-	NSInteger count = array.count;
-	__block NSInteger index = 0;
+    NSAssert(([array count] % 2) == 0, @"Incorrect number of items in array passed to moveFolders");
+    NSInteger count = array.count;
+    __block NSInteger index = 0;
 
-	// Need to create a running undo array
-	NSMutableArray * undoArray = [[NSMutableArray alloc] initWithCapacity:count];
+    // Need to create a running undo array
+    NSMutableArray * undoArray = [[NSMutableArray alloc] initWithCapacity:count];
 
-	// Internal drag and drop so we're just changing the parent IDs around. One thing
-	// we have to watch for is to make sure that we don't re-parent to a subordinate
-	// folder.
-	Database * dbManager = [Database sharedManager];
+    // Internal drag and drop so we're just changing the parent IDs around. One thing
+    // we have to watch for is to make sure that we don't re-parent to a subordinate
+    // folder.
+    Database * dbManager = [Database sharedManager];
 
-	while (index < count) {
-		NSInteger folderId = [array[index++] integerValue];
-		NSInteger newParentId = [array[index++] integerValue];
-		Folder * folder = [dbManager folderFromID:folderId];
-		NSInteger oldParentId = folder.parentId;
+    while (index < count) {
+        NSInteger folderId = [array[index++] integerValue];
+        NSInteger newParentId = [array[index++] integerValue];
+        Folder * folder = [dbManager folderFromID:folderId];
+        NSInteger oldParentId = folder.parentId;
 
-		// The folders are sorted by name: moving under the same parent changes nothing.
-		if (newParentId == oldParentId || ![dbManager setParent:newParentId forFolder:folderId]) {
-			continue;
-		}
-		TreeNode * node = [self.rootNode nodeFromID:folderId];
-		[[self.rootNode nodeFromID:oldParentId] removeChild:node andChildren:NO];
-		[[self.rootNode nodeFromID:newParentId] insertChild:node];
+        // The folders are sorted by name: moving under the same parent changes nothing.
+        if (newParentId == oldParentId || ![dbManager setParent:newParentId forFolder:folderId]) {
+            continue;
+        }
+        TreeNode * node = [self.rootNode nodeFromID:folderId];
+        [[self.rootNode nodeFromID:oldParentId] removeChild:node andChildren:NO];
+        [[self.rootNode nodeFromID:newParentId] insertChild:node];
 
-		// Put at beginning of undoArray in order to undo moves in reverse order.
-		[undoArray insertObject:@(folderId) atIndex:0u];
-		[undoArray insertObject:@(oldParentId) atIndex:1u];
-	}
+        // Put at beginning of undoArray in order to undo moves in reverse order.
+        [undoArray insertObject:@(folderId) atIndex:0u];
+        [undoArray insertObject:@(oldParentId) atIndex:1u];
+    }
 
-	// If undo array is empty, then nothing has been moved.
-	if (undoArray.count == 0u) {
-		return NO;
-	}
+    // If undo array is empty, then nothing has been moved.
+    if (undoArray.count == 0u) {
+        return NO;
+    }
 
-	// Set up to undo this action
-	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
-	[undoManager registerUndoWithTarget:self selector:@selector(moveFoldersUndo:) object:undoArray];
-	[undoManager setActionName:NSLocalizedString(@"Move Folders", nil)];
+    // Set up to undo this action
+    NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
+    [undoManager registerUndoWithTarget:self selector:@selector(moveFoldersUndo:) object:undoArray];
+    [undoManager setActionName:NSLocalizedString(@"Move Folders", nil)];
 
-	// Make the outline control reload its data
-	[self.outlineView reloadData];
+    // Make the outline control reload its data
+    [self.outlineView reloadData];
 
-	// If any parent was a collapsed group, expand it now
-	for (index = 0; index < count; index += 2) {
-		NSInteger newParentId = [array[index + 1] integerValue];
-		if (newParentId != VNAFolderTypeRoot) {
-			TreeNode * parentNode = [self.rootNode nodeFromID:newParentId];
-			if (![self.outlineView isItemExpanded:parentNode] && [self.outlineView isExpandable:parentNode]) {
-				[self.outlineView expandItem:parentNode];
-			}
-		}
-	}
+    // If any parent was a collapsed group, expand it now
+    for (index = 0; index < count; index += 2) {
+        NSInteger newParentId = [array[index + 1] integerValue];
+        if (newParentId != VNAFolderTypeRoot) {
+            TreeNode * parentNode = [self.rootNode nodeFromID:newParentId];
+            if (![self.outlineView isItemExpanded:parentNode] && [self.outlineView isExpandable:parentNode]) {
+                [self.outlineView expandItem:parentNode];
+            }
+        }
+    }
 
-	// Properly set selection back to the original items. This has to be done after the
-	// refresh so that rowForItem returns the new positions.
-	NSMutableIndexSet * selIndexSet = [[NSMutableIndexSet alloc] init];
-	NSInteger selRowIndex = 9999;
-	for (index = 0; index < count; index += 2) {
-		NSInteger folderId = [array[index] integerValue];
-		NSInteger rowIndex = [self.outlineView rowForItem:[self.rootNode nodeFromID:folderId]];
-		selRowIndex = MIN(selRowIndex, rowIndex);
-		[selIndexSet addIndex:rowIndex];
-	}
-	[self.outlineView scrollRowToVisible:selRowIndex];
-	[self.outlineView selectRowIndexes:selIndexSet byExtendingSelection:NO];
-	return YES;
+    // Properly set selection back to the original items. This has to be done after the
+    // refresh so that rowForItem returns the new positions.
+    NSMutableIndexSet * selIndexSet = [[NSMutableIndexSet alloc] init];
+    NSInteger selRowIndex = 9999;
+    for (index = 0; index < count; index += 2) {
+        NSInteger folderId = [array[index] integerValue];
+        NSInteger rowIndex = [self.outlineView rowForItem:[self.rootNode nodeFromID:folderId]];
+        selRowIndex = MIN(selRowIndex, rowIndex);
+        [selIndexSet addIndex:rowIndex];
+    }
+    [self.outlineView scrollRowToVisible:selRowIndex];
+    [self.outlineView selectRowIndexes:selIndexSet byExtendingSelection:NO];
+    return YES;
 } // moveFolders
 
 /* setSearch

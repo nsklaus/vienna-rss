@@ -28,13 +28,13 @@
 @protocol ArticleBaseView <BaseView>
     @property (readonly, nonatomic) BOOL selectFirstUnreadInFolder;
     @property (readonly, nonatomic) BOOL viewNextUnreadInFolder;
-	-(void)scrollToArticle:(NSString *)guid;
-	-(void)refreshFolder:(NSInteger)refreshFlag;
-	@property (nonatomic, readonly) Article *selectedArticle;
-	@property (readonly, nonatomic) NSArray *markedArticleRange;
-	@property (readonly, nonatomic) NSArray *itemsForMarkedRange;
-	-(void)saveTableSettings;
-	-(void)ensureSelectedArticle;
+    -(void)scrollToArticle:(NSString *)guid;
+    -(void)refreshFolder:(NSInteger)refreshFlag;
+    @property (nonatomic, readonly) Article *selectedArticle;
+    @property (readonly, nonatomic) NSArray *markedArticleRange;
+    @property (readonly, nonatomic) NSArray *itemsForMarkedRange;
+    -(void)saveTableSettings;
+    -(void)ensureSelectedArticle;
 
 @property (readonly, nonatomic) VNAFilterBarViewController *filterBarViewController;
 

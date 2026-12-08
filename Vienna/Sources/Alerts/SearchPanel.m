@@ -34,18 +34,18 @@
  */
 -(void)runSearchPanel:(NSWindow *)window
 {
-	if (!searchPanelWindow) {
-		NSArray * objects;
-		[[NSBundle bundleForClass:[self class]] loadNibNamed:@"SearchPanel" owner:self topLevelObjects:&objects];
-		self.topObjects = objects;
-		((NSSearchFieldCell *)searchField.cell).searchMenuTemplate = APPCONTROLLER.searchFieldMenu;
-	}
-	searchLabel.stringValue = NSLocalizedStringWithDefaultValue(@"search.window",
-																nil,
-																NSBundle.mainBundle,
-																@"Search",
-																@"Window title");
-	searchField.stringValue = APPCONTROLLER.searchString ? APPCONTROLLER.searchString : @"";
+    if (!searchPanelWindow) {
+        NSArray * objects;
+        [[NSBundle bundleForClass:[self class]] loadNibNamed:@"SearchPanel" owner:self topLevelObjects:&objects];
+        self.topObjects = objects;
+        ((NSSearchFieldCell *)searchField.cell).searchMenuTemplate = APPCONTROLLER.searchFieldMenu;
+    }
+    searchLabel.stringValue = NSLocalizedStringWithDefaultValue(@"search.window",
+                                                                nil,
+                                                                NSBundle.mainBundle,
+                                                                @"Search",
+                                                                @"Window title");
+    searchField.stringValue = APPCONTROLLER.searchString ? APPCONTROLLER.searchString : @"";
     [window beginSheet:searchPanelWindow completionHandler:nil];
 }
 
@@ -54,7 +54,7 @@
  */
 -(void)setSearchString:(NSString *)newSearchString
 {
-	searchField.stringValue = newSearchString;
+    searchField.stringValue = newSearchString;
 }
 
 /* searchStringChanged
@@ -63,13 +63,13 @@
  */
 -(IBAction)searchStringChanged:(id)sender
 {
-	APPCONTROLLER.searchString = searchField.stringValue;
+    APPCONTROLLER.searchString = searchField.stringValue;
     SearchMethod * currentSearchMethod = [Preferences standardPreferences].searchMethod;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Warc-performSelector-leaks"
     [APPCONTROLLER performSelector:currentSearchMethod.handler withObject:currentSearchMethod];
 #pragma clang diagnostic pop
-	[searchPanelWindow.sheetParent endSheet:searchPanelWindow];
-	[searchPanelWindow orderOut:self];
+    [searchPanelWindow.sheetParent endSheet:searchPanelWindow];
+    [searchPanelWindow orderOut:self];
 }
 @end

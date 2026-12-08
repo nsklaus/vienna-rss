@@ -69,23 +69,23 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
  */
 -(void)doSafeInitialisation
 {
-	if (!didCompleteInitialisation) {
-		[self.foldersTree initialiseFoldersTree];
+    if (!didCompleteInitialisation) {
+        [self.foldersTree initialiseFoldersTree];
 
-		Preferences * prefs = [Preferences standardPreferences];
+        Preferences * prefs = [Preferences standardPreferences];
 
         // Restore the most recent layout
         [self.articleController setLayout:prefs.layout];
 
-		// Select the folder and article from the last session
-		NSInteger previousFolderId = [prefs integerForKey:MAPref_CachedFolderID];
-		NSString * previousArticleGuid = [prefs stringForKey:MAPref_CachedArticleGUID];
-		if (previousArticleGuid.vna_isBlank) {
-			previousArticleGuid = nil;
-		}
-		[self.articleController selectFolderAndArticle:previousFolderId guid:previousArticleGuid];
+        // Select the folder and article from the last session
+        NSInteger previousFolderId = [prefs integerForKey:MAPref_CachedFolderID];
+        NSString * previousArticleGuid = [prefs stringForKey:MAPref_CachedArticleGUID];
+        if (previousArticleGuid.vna_isBlank) {
+            previousArticleGuid = nil;
+        }
+        [self.articleController selectFolderAndArticle:previousFolderId guid:previousArticleGuid];
 
-		[self.mainWindow makeFirstResponder:(previousArticleGuid != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
+        [self.mainWindow makeFirstResponder:(previousArticleGuid != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
 
         // 300s (5m) is the minimum refresh frequency.
         if (prefs.refreshFrequency >= 300) {
@@ -94,9 +94,9 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         } else if (prefs.refreshOnStartup) {
             [self refreshAllSubscriptions];
         }
-		
-	}
-	didCompleteInitialisation = YES;
+
+    }
+    didCompleteInitialisation = YES;
 }
 
 #pragma mark Accessor Methods
@@ -123,7 +123,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
     }
 
     self.mainWindowController = VNAMainWindowController.sharedWindowController;
-	self.mainWindow = self.mainWindowController.window;
+    self.mainWindow = self.mainWindowController.window;
 
     self.foldersTree = self.mainWindowController.foldersTree;
     self.foldersTree.controller = self;
@@ -131,21 +131,21 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
     self.articleController = self.mainWindowController.articleController;
     self.articleController.foldersTree = self.foldersTree;
 
-	self.toolbarSearchField = self.mainWindowController.toolbarSearchField;
-	
-	// Register a bunch of notifications
-	NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-	[nc addObserver:self selector:@selector(handleFolderSelection:) name:MA_Notify_FolderSelectionChange object:nil];
-	[nc addObserver:self selector:@selector(handleCheckFrequencyChange:) name:MA_Notify_CheckFrequencyChange object:nil];
-	[nc addObserver:self selector:@selector(handleEditFolder:) name:MA_Notify_EditFolder object:nil];
-	[nc addObserver:self selector:@selector(handleRefreshStatusChange:) name:MA_Notify_RefreshStatus object:nil];
-	[nc addObserver:self selector:@selector(handleShowAppInStatusBar:) name:MA_Notify_ShowAppInStatusBarChanged object:nil];
-	[nc addObserver:self selector:@selector(handleUpdateUnreadCount:) name:MA_Notify_FoldersUpdated object:nil];
-	//Open Reader Notifications
+    self.toolbarSearchField = self.mainWindowController.toolbarSearchField;
 
-	// Initialize the Sort By and Columns menu
-	[self initSortMenu];
-	[self initShowInListMenu];
+    // Register a bunch of notifications
+    NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
+    [nc addObserver:self selector:@selector(handleFolderSelection:) name:MA_Notify_FolderSelectionChange object:nil];
+    [nc addObserver:self selector:@selector(handleCheckFrequencyChange:) name:MA_Notify_CheckFrequencyChange object:nil];
+    [nc addObserver:self selector:@selector(handleEditFolder:) name:MA_Notify_EditFolder object:nil];
+    [nc addObserver:self selector:@selector(handleRefreshStatusChange:) name:MA_Notify_RefreshStatus object:nil];
+    [nc addObserver:self selector:@selector(handleShowAppInStatusBar:) name:MA_Notify_ShowAppInStatusBarChanged object:nil];
+    [nc addObserver:self selector:@selector(handleUpdateUnreadCount:) name:MA_Notify_FoldersUpdated object:nil];
+    //Open Reader Notifications
+
+    // Initialize the Sort By and Columns menu
+    [self initSortMenu];
+    [self initShowInListMenu];
 
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [userDefaults addObserver:self
@@ -153,36 +153,36 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
                       options:0
                       context:VNAAppControllerObserverContext];
 
-	// Load the styles into the main menu.
+    // Load the styles into the main menu.
 
-	// Show the current unread count on the app icon
-	[self showUnreadCountOnApplicationIconAndWindowTitle];
-	
-	// Create a menu for the search field
-	// The menu title doesn't appear anywhere so we don't localise it. The titles of each
-	// item is localised though.	
-	((NSSearchFieldCell *)self.toolbarSearchField.cell).searchMenuTemplate = self.searchFieldMenu;
-	
-	// Set the placeholder string for the global search field
-	SearchMethod * currentSearchMethod = [Preferences standardPreferences].searchMethod;
+    // Show the current unread count on the app icon
+    [self showUnreadCountOnApplicationIconAndWindowTitle];
+
+    // Create a menu for the search field
+    // The menu title doesn't appear anywhere so we don't localise it. The titles of each
+    // item is localised though.
+    ((NSSearchFieldCell *)self.toolbarSearchField.cell).searchMenuTemplate = self.searchFieldMenu;
+
+    // Set the placeholder string for the global search field
+    SearchMethod * currentSearchMethod = [Preferences standardPreferences].searchMethod;
     self.toolbarSearchField.placeholderString = currentSearchMethod.displayName;
-	
-	// Add the app to the status bar if needed.
-	[self showAppInStatusBar];
+
+    // Add the app to the status bar if needed.
+    [self showAppInStatusBar];
 
     // User Notification Center delegate
     VNAUserNotificationCenter.current.delegate = self;
 
-	// Hook up the key sequence properly now that all NIBs are loaded.
-	self.foldersTree.mainView.nextKeyView = self.articleController.mainArticleView.mainView;
+    // Hook up the key sequence properly now that all NIBs are loaded.
+    self.foldersTree.mainView.nextKeyView = self.articleController.mainArticleView.mainView;
 
     // Initial call needed to have NWPathMonitor completely set up
     (void)VNANetworkIsReachable();
-    
-	// Do safe initialisation.
-	[self performSelector:@selector(doSafeInitialisation)
-			   withObject:nil
-			   afterDelay:0];
+
+    // Do safe initialisation.
+    [self performSelector:@selector(doSafeInitialisation)
+               withObject:nil
+               afterDelay:0];
 
 }
 
@@ -304,24 +304,24 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 -(void)applicationWillTerminate:(NSNotification *)aNotification
 {
     [self unregisterEventHandlers];
-    
-	if (didCompleteInitialisation) {
-		// Put back the original app icon
-		[NSApp.dockTile setBadgeLabel:nil];
-		
-		// Remember the article list column position, sizes, etc.
-		[self.articleController saveTableSettings];
-		[self.foldersTree saveFolderSettings];
-		
-		// Remove "article" directory in cache
-		NSFileManager * fileManager = [NSFileManager defaultManager];
-		NSURL * dirUrl = [fileManager.vna_cachesDirectory URLByAppendingPathComponent:@"article"];
-		[fileManager removeItemAtURL:dirUrl error:nil];
-		
+
+    if (didCompleteInitialisation) {
+        // Put back the original app icon
+        [NSApp.dockTile setBadgeLabel:nil];
+
+        // Remember the article list column position, sizes, etc.
+        [self.articleController saveTableSettings];
+        [self.foldersTree saveFolderSettings];
+
+        // Remove "article" directory in cache
+        NSFileManager * fileManager = [NSFileManager defaultManager];
+        NSURL * dirUrl = [fileManager.vna_cachesDirectory URLByAppendingPathComponent:@"article"];
+        [fileManager removeItemAtURL:dirUrl error:nil];
+
         [[NSNotificationCenter defaultCenter]  removeObserver:self];
-	}
-	[db optimizeDatabase];
-	[db close];
+    }
+    [db optimizeDatabase];
+    [db close];
 }
 
 /* applicationSupportsSecureRestorableState [delegate]
@@ -338,7 +338,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
  */
 -(BOOL)application:(NSApplication *)theApplication openFile:(NSString *)filename
 {
-	if ([filename.pathExtension isEqualToString:@"opml"]) {
+    if ([filename.pathExtension isEqualToString:@"opml"]) {
         NSAlert *alert = [NSAlert new];
         alert.messageText = NSLocalizedString(@"Import subscriptions from OPML file?", nil);
         alert.informativeText = NSLocalizedString(@"Do you really want to import the subscriptions from the specified OPML file?", nil);
@@ -356,7 +356,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         } else {
             return NO;
         }
-	}
+    }
     if ([filename.pathExtension isEqualToString:@"webloc"]) {
         NSURL* url = [NSURL URLFromInetloc:filename];
         if (!self.mainWindow.visible) {
@@ -366,12 +366,12 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
             VNASubscribeViewController *viewController = [VNASubscribeViewController instantiateFromStoryboard];
             viewController.initialURL = url;
             [self.mainWindow.contentViewController presentViewControllerAsSheet:viewController];
-		    return YES;
+            return YES;
         } else {
             return NO;
         }
     }
-	return NO;
+    return NO;
 }
 
 /* reindexDatabase
@@ -379,7 +379,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
  */
 -(IBAction)reindexDatabase:(id)sender
 {
-	[db reindexDatabase];
+    [db reindexDatabase];
 }
 
 /* getUrl
@@ -401,18 +401,18 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  * default system browser.
  */
 - (void)openURLsInDefaultBrowser:(NSArray<NSURL *> *)urlArray {
-	Preferences * prefs = [Preferences standardPreferences];
+    Preferences * prefs = [Preferences standardPreferences];
     BOOL openLinksInBackground = prefs.openLinksInBackground;
-    
+
     if ([urlArray.firstObject.scheme isEqualToString:@"mailto"]) {
         openLinksInBackground = NO;
     }
 
-	// This line is a workaround for OS X bug rdar://4450641
+    // This line is a workaround for OS X bug rdar://4450641
     if (openLinksInBackground) {
-		[self.mainWindow orderFront:self];
+        [self.mainWindow orderFront:self];
     }
-	
+
     NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
     configuration.activates = !openLinksInBackground;
     for (NSURL *url in urlArray) {
@@ -438,11 +438,11 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)openURLInDefaultBrowser:(NSURL *)url
 {
-	if (url == nil) {
-		NSLog(@"Called openURLInDefaultBrowser: with nil url.");
-		return;
-	}
-	[self openURLsInDefaultBrowser:@[url]];
+    if (url == nil) {
+        NSLog(@"Called openURLInDefaultBrowser: with nil url.");
+        return;
+    }
+    [self openURLsInDefaultBrowser:@[url]];
 }
 
 /* openURLFromString
@@ -450,11 +450,11 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)openURLFromString:(NSString *)urlString
 {
-	NSURL * theURL = [NSURL URLWithString:urlString];
-	if (theURL == nil) {
-		theURL = cleanedUpUrlFromString(urlString);
-	}
-	[self openURLInDefaultBrowser:theURL];
+    NSURL * theURL = [NSURL URLWithString:urlString];
+    if (theURL == nil) {
+        theURL = cleanedUpUrlFromString(urlString);
+    }
+    [self openURLInDefaultBrowser:theURL];
 }
 
 /* openVienna
@@ -473,7 +473,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(IBAction)showMainWindow:(id)sender
 {
-	[self.mainWindow makeKeyAndOrderFront:self];
+    [self.mainWindow makeKeyAndOrderFront:self];
 }
 
 /* initSortMenu
@@ -481,10 +481,10 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)initSortMenu
 {
-	NSMenu * sortSubmenu = [NSMenu new];
-	
-	// Add the fields which are sortable to the menu.
-	for (Field *field in db.fields) {
+    NSMenu * sortSubmenu = [NSMenu new];
+
+    // Add the fields which are sortable to the menu.
+    for (Field *field in db.fields) {
         if (field.customizationOptions & VNAFieldCustomizationSorting) {
             NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:field.displayName
                                                               action:@selector(changeSortColumn:)
@@ -492,21 +492,21 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
             menuItem.representedObject = field;
             [sortSubmenu addItem:menuItem];
         }
-	}
-	
-	// Add the separator.
-	[sortSubmenu addItem:[NSMenuItem separatorItem]];
+    }
 
-	// Now add the ascending and descending menu items.
-	NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Ascending", nil) action:@selector(changeSortDirection:) keyEquivalent:@""];
-	menuItem.representedObject = @YES;
-	[sortSubmenu addItem:menuItem];
-	menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Descending", nil) action:@selector(changeSortDirection:) keyEquivalent:@""];
-	menuItem.representedObject = @NO;
-	[sortSubmenu addItem:menuItem];
-	
-	// Set the submenu
-	sortByMenu.submenu = sortSubmenu;
+    // Add the separator.
+    [sortSubmenu addItem:[NSMenuItem separatorItem]];
+
+    // Now add the ascending and descending menu items.
+    NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Ascending", nil) action:@selector(changeSortDirection:) keyEquivalent:@""];
+    menuItem.representedObject = @YES;
+    [sortSubmenu addItem:menuItem];
+    menuItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Descending", nil) action:@selector(changeSortDirection:) keyEquivalent:@""];
+    menuItem.representedObject = @NO;
+    [sortSubmenu addItem:menuItem];
+
+    // Set the submenu
+    sortByMenu.submenu = sortSubmenu;
 }
 
 /* initShowInListMenu
@@ -514,8 +514,8 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)initShowInListMenu
 {
-	NSMenu * showInListSubmenu = [NSMenu new];
-	for (Field *field in db.fields) {
+    NSMenu * showInListSubmenu = [NSMenu new];
+    for (Field *field in db.fields) {
         if (field.customizationOptions & VNAFieldCustomizationVisibility) {
             NSMenuItem *menuItem =
                 [[NSMenuItem alloc] initWithTitle:field.displayName
@@ -524,8 +524,8 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
             menuItem.representedObject = field;
             [showInListSubmenu addItem:menuItem];
         }
-	}
-	showInListMenu.submenu = showInListSubmenu;
+    }
+    showInListMenu.submenu = showInListSubmenu;
 }
 
 - (void)observeValueForKeyPath:(NSString *)keyPath
@@ -553,7 +553,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(NSArray *)folders
 {
-	return [db arrayOfAllFolders];
+    return [db arrayOfAllFolders];
 }
 
 /* selectedArticle
@@ -561,7 +561,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(Article *)selectedArticle
 {
-	return self.articleController.selectedArticle;
+    return self.articleController.selectedArticle;
 }
 
 /* currentFolderId
@@ -570,7 +570,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(NSInteger)currentFolderId
 {
-	return self.articleController.currentFolderId;
+    return self.articleController.currentFolderId;
 }
 
 -(NSString *)currentTextSelection
@@ -587,7 +587,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)selectFolder:(NSInteger)folderId
 {
-	[self.foldersTree selectFolder:folderId];
+    [self.foldersTree selectFolder:folderId];
 }
 
 /* handleFolderSelection
@@ -596,15 +596,15 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 -(void)handleFolderSelection:(NSNotification *)nc
 {
     TreeNode *treeNode = nc.object;
-	
-	// Call through the controller to display the new folder.
-	[self.articleController displayFolder:treeNode.nodeId];
-	[self updateSearchPlaceholder];
-	
-	// Make sure an adequate responder exists
-	if ([self.mainWindow.firstResponder isEqualTo:self.mainWindow]) {
-		[self.mainWindow makeFirstResponder:self.foldersTree.mainView];
-	}
+
+    // Call through the controller to display the new folder.
+    [self.articleController displayFolder:treeNode.nodeId];
+    [self updateSearchPlaceholder];
+
+    // Make sure an adequate responder exists
+    if ([self.mainWindow.firstResponder isEqualTo:self.mainWindow]) {
+        [self.mainWindow makeFirstResponder:self.foldersTree.mainView];
+    }
 
     // If the user selects the unread-articles smart folder, then clear the
     // relevant user notifications.
@@ -637,12 +637,12 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(NSToolbarItem *)toolbarItemWithIdentifier:(NSString *)theIdentifier
 {
-	for (NSToolbarItem * theItem in self.mainWindow.toolbar.visibleItems) {
-		if ([theItem.itemIdentifier isEqualToString:theIdentifier]) {
-			return theItem;
-		}
-	}
-	return nil;
+    for (NSToolbarItem * theItem in self.mainWindow.toolbar.visibleItems) {
+        if ([theItem.itemIdentifier isEqualToString:theIdentifier]) {
+            return theItem;
+        }
+    }
+    return nil;
 }
 
 /* isConnecting
@@ -650,7 +650,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(BOOL)isConnecting
 {
-	return [RefreshManager sharedManager].connecting;
+    return [RefreshManager sharedManager].connecting;
 }
 
 #pragma mark Search string
@@ -661,8 +661,8 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(void)setSearchString:(NSString *)newSearchString
 {
-	searchString = [newSearchString copy];
-	self.toolbarSearchField.stringValue = searchString;
+    searchString = [newSearchString copy];
+    self.toolbarSearchField.stringValue = searchString;
 }
 
 /* searchString
@@ -670,7 +670,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
  */
 -(NSString *)searchString
 {
-	return searchString;
+    return searchString;
 }
 
 // MARK: Info panel delegate
@@ -713,7 +713,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
                       forKeyPath:MAPref_ShowUnreadCounts
                          context:VNAAppControllerObserverContext];
 
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 @end

@@ -33,59 +33,59 @@
  */
 -(NSMenu *)searchFieldMenu
 {
-	NSMenu * cellMenu = [NSMenu new];
-	
-	NSMenuItem * item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Recent Searches", nil) action:NULL keyEquivalent:@""];
-    item.tag = NSSearchFieldRecentsTitleMenuItemTag;
-	[cellMenu insertItem:item atIndex:0];
-	
-	item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Recents", nil) action:NULL keyEquivalent:@""];
-    item.tag = NSSearchFieldRecentsMenuItemTag;
-	[cellMenu insertItem:item atIndex:1];
-	
-	item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Clear Recent Searches", nil) action:NULL keyEquivalent:@""];
-    item.tag = NSSearchFieldClearRecentsMenuItemTag;
-	[cellMenu insertItem:item atIndex:2];
-	
-	SearchMethod * searchMethod;
-	NSString * friendlyName;
+    NSMenu * cellMenu = [NSMenu new];
 
-	[cellMenu addItem: [NSMenuItem separatorItem]];
+    NSMenuItem * item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Recent Searches", nil) action:NULL keyEquivalent:@""];
+    item.tag = NSSearchFieldRecentsTitleMenuItemTag;
+    [cellMenu insertItem:item atIndex:0];
+
+    item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Recents", nil) action:NULL keyEquivalent:@""];
+    item.tag = NSSearchFieldRecentsMenuItemTag;
+    [cellMenu insertItem:item atIndex:1];
+
+    item = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Clear Recent Searches", nil) action:NULL keyEquivalent:@""];
+    item.tag = NSSearchFieldClearRecentsMenuItemTag;
+    [cellMenu insertItem:item atIndex:2];
+
+    SearchMethod * searchMethod;
+    NSString * friendlyName;
+
+    [cellMenu addItem: [NSMenuItem separatorItem]];
 
     NSArray *builtInSearchMethods = @[
         SearchMethod.allArticlesSearchMethod,
         SearchMethod.searchForFoldersMethod
     ];
 
-	// Add all built-in search methods to the menu. 
-	for (searchMethod in builtInSearchMethods) {
-		friendlyName = searchMethod.displayName;
-		item = [[NSMenuItem alloc] initWithTitle:friendlyName
+    // Add all built-in search methods to the menu.
+    for (searchMethod in builtInSearchMethods) {
+        friendlyName = searchMethod.displayName;
+        item = [[NSMenuItem alloc] initWithTitle:friendlyName
                                           action:@selector(setSearchMethod:)
                                    keyEquivalent:@""];
-		item.representedObject = searchMethod;
-		
-		// Is this the currently set search method? If yes, mark it as such.
-		if (searchMethod == [Preferences standardPreferences].searchMethod) {
-			item.state = NSControlStateValueOn;
-		}
-		
+        item.representedObject = searchMethod;
+
+        // Is this the currently set search method? If yes, mark it as such.
+        if (searchMethod == [Preferences standardPreferences].searchMethod) {
+            item.state = NSControlStateValueOn;
+        }
+
         if (searchMethod == SearchMethod.searchForFoldersMethod) {
             [cellMenu addItem:[NSMenuItem separatorItem]];
         }
 
         [cellMenu addItem:item];
-	}
+    }
 
-	return cellMenu;
+    return cellMenu;
 }
 
-/* setSearchMethod 
+/* setSearchMethod
  */
 -(void)setSearchMethod:(NSMenuItem *)sender
 {
-	[Preferences standardPreferences].searchMethod = sender.representedObject;
-	((NSSearchFieldCell *)self.toolbarSearchField.cell).placeholderString = sender.title;
+    [Preferences standardPreferences].searchMethod = sender.representedObject;
+    ((NSSearchFieldCell *)self.toolbarSearchField.cell).placeholderString = sender.title;
 }
 
 /* localPerformFindPanelAction
@@ -97,18 +97,18 @@
 -(IBAction)localPerformFindPanelAction:(id)sender
 {
     NSInteger action = [sender tag];
-	switch (action) {
-		case NSFindPanelActionSetFindString:
-			self.searchString = self.currentTextSelection;
-			break;
-			
-		case NSFindPanelActionShowFindPanel:
-			[self setFocusToSearchField:self];
-			break;
-			
-		default:
-			break;
-	}
+    switch (action) {
+        case NSFindPanelActionSetFindString:
+            self.searchString = self.currentTextSelection;
+            break;
+
+        case NSFindPanelActionShowFindPanel:
+            [self setFocusToSearchField:self];
+            break;
+
+        default:
+            break;
+    }
 }
 
 /* updateSearchPlaceholder
@@ -116,7 +116,7 @@
  */
 -(void)updateSearchPlaceholder
 {
-	self.toolbarSearchField.placeholderString = [Preferences standardPreferences].searchMethod.displayName;
+    self.toolbarSearchField.placeholderString = [Preferences standardPreferences].searchMethod.displayName;
 }
 
 /* setFocusToSearchField
@@ -124,14 +124,14 @@
  */
 -(IBAction)setFocusToSearchField:(id)sender
 {
-	if (self.mainWindow.toolbar.visible && [self toolbarItemWithIdentifier:@"SearchItem"] && self.mainWindow.toolbar.displayMode != NSToolbarDisplayModeLabelOnly) {
-		[self.mainWindow makeFirstResponder:self.toolbarSearchField];
-	} else {
-		if (!searchPanel) {
-			searchPanel = [[SearchPanel alloc] init];
-		}
-		[searchPanel runSearchPanel:self.mainWindow];
-	}
+    if (self.mainWindow.toolbar.visible && [self toolbarItemWithIdentifier:@"SearchItem"] && self.mainWindow.toolbar.displayMode != NSToolbarDisplayModeLabelOnly) {
+        [self.mainWindow makeFirstResponder:self.toolbarSearchField];
+    } else {
+        if (!searchPanel) {
+            searchPanel = [[SearchPanel alloc] init];
+        }
+        [searchPanel runSearchPanel:self.mainWindow];
+    }
 }
 
 - (IBAction)searchUsingTreeFilter:(id)sender
@@ -174,7 +174,7 @@
  */
 -(void)performAllArticlesSearch
 {
-	[self searchArticlesWithString:self.searchString];
+    [self searchArticlesWithString:self.searchString];
 }
 
 /* searchArticlesWithString
@@ -184,14 +184,14 @@
  */
 -(void)searchArticlesWithString:(NSString *)theSearchString
 {
-	if (!theSearchString.vna_isBlank) {
+    if (!theSearchString.vna_isBlank) {
         db.searchString = theSearchString;
         if (self.foldersTree.actualSelection != db.searchFolderId) {
-			[self.foldersTree selectFolder:db.searchFolderId];
+            [self.foldersTree selectFolder:db.searchFolderId];
         } else {
-			[self.articleController reloadArrayOfArticles];
+            [self.articleController reloadArrayOfArticles];
         }
-	}
+    }
 }
 
 @end

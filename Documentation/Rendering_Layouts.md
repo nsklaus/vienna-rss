@@ -3,7 +3,8 @@
 ## Layouts
 
 The main window shows the folder list, the article list and a preview pane. The preview pane sits either below the
-article list or to its right (Bottom and Right, in the View menu); the two layouts differ only in the orientation of that split.
+article list or to its right (Bottom and Right, in the View menu); the two layouts differ only in the orientation of
+that split.
 
 ## WebKit Integration & Content Conversion
 

@@ -43,17 +43,17 @@
  */
 -(void)newGroupFolder:(NSWindow *)window underParent:(NSInteger)itemId
 {
-	if (!newGroupFolderWindow) {
-		NSArray * objects;
-		[[NSBundle bundleForClass:[self class]] loadNibNamed:@"GroupFolder" owner:self topLevelObjects:&objects];
-		self.topObjects = objects;
-		[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(handleTextDidChange:) name:NSControlTextDidChangeNotification object:folderName];
-	}
+    if (!newGroupFolderWindow) {
+        NSArray * objects;
+        [[NSBundle bundleForClass:[self class]] loadNibNamed:@"GroupFolder" owner:self topLevelObjects:&objects];
+        self.topObjects = objects;
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(handleTextDidChange:) name:NSControlTextDidChangeNotification object:folderName];
+    }
 
-	// Reset from the last time we used this sheet.
-	parentId = itemId;
-	folderName.stringValue = @"";
-	[self enableSaveButton];
+    // Reset from the last time we used this sheet.
+    parentId = itemId;
+    folderName.stringValue = @"";
+    [self enableSaveButton];
     [window beginSheet:newGroupFolderWindow completionHandler:nil];
 }
 
@@ -62,21 +62,21 @@
  */
 -(IBAction)doSave:(id)sender
 {
-	NSString * folderNameString = folderName.stringValue.vna_trimmed;
-	
-	// Create the new folder in the database
-	NSInteger newFolderId = [[Database sharedManager] addFolder:parentId
-													 folderName:folderNameString
-														   type:VNAFolderTypeGroup
-												 canAppendIndex:NO];
+    NSString * folderNameString = folderName.stringValue.vna_trimmed;
 
-	// Close the window
-	[newGroupFolderWindow.sheetParent endSheet:newGroupFolderWindow];
-	[newGroupFolderWindow orderOut:self];
-	
-	if (newFolderId != -1) {
-		[APPCONTROLLER selectFolder:newFolderId];
-	}
+    // Create the new folder in the database
+    NSInteger newFolderId = [[Database sharedManager] addFolder:parentId
+                                                     folderName:folderNameString
+                                                           type:VNAFolderTypeGroup
+                                                 canAppendIndex:NO];
+
+    // Close the window
+    [newGroupFolderWindow.sheetParent endSheet:newGroupFolderWindow];
+    [newGroupFolderWindow orderOut:self];
+
+    if (newFolderId != -1) {
+        [APPCONTROLLER selectFolder:newFolderId];
+    }
 }
 
 /* doCancel
@@ -84,8 +84,8 @@
  */
 -(IBAction)doCancel:(id)sender
 {
-	[newGroupFolderWindow.sheetParent endSheet:newGroupFolderWindow];
-	[newGroupFolderWindow orderOut:self];
+    [newGroupFolderWindow.sheetParent endSheet:newGroupFolderWindow];
+    [newGroupFolderWindow orderOut:self];
 }
 
 /* handleTextDidChange [delegate]
@@ -94,7 +94,7 @@
  */
 -(void)handleTextDidChange:(NSNotification *)aNotification
 {
-	[self enableSaveButton];
+    [self enableSaveButton];
 }
 
 /* enableSaveButton
@@ -103,8 +103,8 @@
  */
 -(void)enableSaveButton
 {
-	NSString * folderNameString = folderName.stringValue;
-	saveButton.enabled = !folderNameString.vna_isBlank;
+    NSString * folderNameString = folderName.stringValue;
+    saveButton.enabled = !folderNameString.vna_isBlank;
 }
 
 /* dealloc
@@ -112,6 +112,6 @@
  */
 -(void)dealloc
 {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 @end

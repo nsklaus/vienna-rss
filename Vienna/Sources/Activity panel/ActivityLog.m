@@ -98,7 +98,7 @@
  */
 -(void)sortUsingDescriptors:(NSArray *)sortDescriptors
 {
-	[self.log sortUsingDescriptors:sortDescriptors];
+    [self.log sortUsingDescriptors:sortDescriptors];
 }
 
 #pragma mark Helper methods

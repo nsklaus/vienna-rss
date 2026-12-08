@@ -30,9 +30,9 @@
  */
 -(void)windowDidLoad
 {
-	// Work around a Cocoa bug where the window positions aren't saved
-	[self setShouldCascadeWindows:NO];
-	self.windowFrameAutosaveName = @"downloadWindow";
+    // Work around a Cocoa bug where the window positions aren't saved
+    [self setShouldCascadeWindows:NO];
+    self.windowFrameAutosaveName = @"downloadWindow";
 }
 
 // MARK: - NSWindowDelegate

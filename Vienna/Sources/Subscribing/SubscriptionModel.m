@@ -32,11 +32,11 @@
     if ([rssFeedURL.scheme isEqualToString:@"feed"]) {
         return rssFeedURL;
     }
-    
+
     if ([rssFeedURL.pathExtension isEqualToString:@"rss"] || [rssFeedURL.pathExtension isEqualToString:@"rdf"] || [rssFeedURL.pathExtension isEqualToString:@"xml"]) {
         return rssFeedURL;
     }
-    
+
     // OK. Now we're at the point where can't be reasonably sure that
     // the URL points to a feed. Time to look at the content.
     if (rssFeedURL.scheme == nil) {

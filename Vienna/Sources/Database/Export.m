@@ -38,39 +38,39 @@
 +(NSInteger)exportSubscriptionGroup:(NSXMLElement *)parentElement fromArray:(NSArray *)feedArray
                    inFoldersTree:(FoldersTree *)foldersTree withGroups:(BOOL)groupFlag
 {
-	NSInteger countExported = 0;
-	for (Folder * folder in feedArray) {
-		NSMutableDictionary * itemDict = [[NSMutableDictionary alloc] init];
-		NSString * name = folder.name;
-		if (folder.type == VNAFolderTypeGroup) {
-			NSArray * subFolders = [foldersTree children:folder.itemId];
-			
+    NSInteger countExported = 0;
+    for (Folder * folder in feedArray) {
+        NSMutableDictionary * itemDict = [[NSMutableDictionary alloc] init];
+        NSString * name = folder.name;
+        if (folder.type == VNAFolderTypeGroup) {
+            NSArray * subFolders = [foldersTree children:folder.itemId];
+
             if (!groupFlag) {
-				countExported += [Export exportSubscriptionGroup:parentElement fromArray:subFolders inFoldersTree:foldersTree withGroups:groupFlag];
+                countExported += [Export exportSubscriptionGroup:parentElement fromArray:subFolders inFoldersTree:foldersTree withGroups:groupFlag];
             } else {
-				itemDict[@"text"] = SafeString(name);
+                itemDict[@"text"] = SafeString(name);
                 NSXMLElement *outlineElement = [NSXMLElement elementWithName:@"outline"];
                 [outlineElement setAttributesWithDictionary:itemDict];
                 [parentElement addChild:outlineElement];
-				countExported += [Export exportSubscriptionGroup:outlineElement fromArray:subFolders inFoldersTree:foldersTree withGroups:groupFlag];
-			}
-		} else if (folder.type == VNAFolderTypeRSS) {
-			NSString * link = folder.homePage;
-			NSString * description = folder.feedDescription;
-			NSString * url = folder.feedURL;
+                countExported += [Export exportSubscriptionGroup:outlineElement fromArray:subFolders inFoldersTree:foldersTree withGroups:groupFlag];
+            }
+        } else if (folder.type == VNAFolderTypeRSS) {
+            NSString * link = folder.homePage;
+            NSString * description = folder.feedDescription;
+            NSString * url = folder.feedURL;
 
-			itemDict[@"type"] = @"rss";
-			itemDict[@"text"] = SafeString(name);
+            itemDict[@"type"] = @"rss";
+            itemDict[@"text"] = SafeString(name);
             itemDict[@"htmlUrl"] = SafeString(link);
-			itemDict[@"xmlUrl"] = SafeString(url);
-			itemDict[@"description"] = SafeString(description);
+            itemDict[@"xmlUrl"] = SafeString(url);
+            itemDict[@"description"] = SafeString(description);
             NSXMLElement *outlineElement = [NSXMLElement elementWithName:@"outline"];
             [outlineElement setAttributesWithDictionary:itemDict];
             [parentElement addChild:outlineElement];
-			++countExported;
-		}
-	}
-	return countExported;
+            ++countExported;
+        }
+    }
+    return countExported;
 }
 
 /* exportToFile
@@ -81,18 +81,18 @@
 {
     NSInteger countExported = 0;
     NSXMLDocument *opmlDocument = [Export opmlDocumentFromFolders:foldersArray inFoldersTree:foldersTree withGroups:groupFlag exportCount:&countExported];
-    	// Now write the complete XML to the file
-    
-	NSString * fqFilename = exportFileName.stringByExpandingTildeInPath;
-	if (![[NSFileManager defaultManager] createFileAtPath:fqFilename contents:nil attributes:nil]) {
-		return -1; // Indicate an error condition (impossible number of exports)
-	}
+        // Now write the complete XML to the file
+
+    NSString * fqFilename = exportFileName.stringByExpandingTildeInPath;
+    if (![[NSFileManager defaultManager] createFileAtPath:fqFilename contents:nil attributes:nil]) {
+        return -1; // Indicate an error condition (impossible number of exports)
+    }
 
     NSData *xmlData = [opmlDocument XMLDataWithOptions:NSXMLNodePrettyPrint | NSXMLNodeCompactEmptyElement];
     [xmlData writeToFile:fqFilename atomically:YES];
-    
-	
-	return countExported;
+
+
+    return countExported;
 }
 
 /* exportToFile
@@ -104,24 +104,24 @@
 {
     NSInteger countExported = 0;
     NSArray * folders;
-	if (selectionFlag) {
-		folders = foldersTree.selectedFolders;
-	} else {
-		folders = [foldersTree children:0];
-	}
+    if (selectionFlag) {
+        folders = foldersTree.selectedFolders;
+    } else {
+        folders = [foldersTree children:0];
+    }
     NSXMLDocument *opmlDocument = [Export opmlDocumentFromFolders:folders inFoldersTree:foldersTree withGroups:groupFlag exportCount:&countExported];
-    	// Now write the complete XML to the file
-    
-	NSString * fqFilename = exportFileName.stringByExpandingTildeInPath;
-	if (![[NSFileManager defaultManager] createFileAtPath:fqFilename contents:nil attributes:nil]) {
-		return -1; // Indicate an error condition (impossible number of exports)
-	}
+        // Now write the complete XML to the file
+
+    NSString * fqFilename = exportFileName.stringByExpandingTildeInPath;
+    if (![[NSFileManager defaultManager] createFileAtPath:fqFilename contents:nil attributes:nil]) {
+        return -1; // Indicate an error condition (impossible number of exports)
+    }
 
     NSData *xmlData = [opmlDocument XMLDataWithOptions:NSXMLNodePrettyPrint | NSXMLNodeCompactEmptyElement];
     [xmlData writeToFile:fqFilename atomically:YES];
-    
-	
-	return countExported;
+
+
+    return countExported;
 }
 
 /**
@@ -139,10 +139,10 @@
     opmlDocument.characterEncoding = @"UTF-8";
     opmlDocument.version = @"1.0";
     [opmlDocument setStandalone:YES];
-    
+
     NSXMLElement *opmlElement = [NSXMLElement elementWithName:@"opml"];
     [opmlElement setAttributesWithDictionary:@{@"version": @"1.0"}];
-    
+
     NSXMLElement *headElement = [NSXMLElement elementWithName:@"head"];
     NSXMLElement *title = [NSXMLElement elementWithName:@"title" stringValue:@"Vienna Subscriptions"];
     NSXMLElement *dateCreated = [NSXMLElement elementWithName:@"dateCreated"
@@ -150,13 +150,13 @@
     [headElement addChild:title];
     [headElement addChild:dateCreated];
     [opmlElement addChild:headElement];
-    
+
     NSXMLElement *bodyElement = [NSXMLElement elementWithName:@"body"];
     *countExported = [Export exportSubscriptionGroup:bodyElement fromArray:folders inFoldersTree:foldersTree withGroups:groupFlag];
-    
-    
+
+
     [opmlElement addChild:bodyElement];
-    
+
     [opmlDocument addChild:opmlElement];
     return opmlDocument;
 }

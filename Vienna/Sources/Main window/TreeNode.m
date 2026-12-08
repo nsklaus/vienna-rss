@@ -62,13 +62,13 @@
     if (!children) {
         children = [[NSMutableArray alloc] init];
     }
-	NSUInteger insertIndex = 0;
-	while (insertIndex < children.count
-		   && [child folderNameCompare:children[insertIndex]] != NSOrderedAscending) {
-		++insertIndex;
-	}
-	child.parentNode = self;
-	[children insertObject:child atIndex:insertIndex];
+    NSUInteger insertIndex = 0;
+    while (insertIndex < children.count
+           && [child folderNameCompare:children[insertIndex]] != NSOrderedAscending) {
+        ++insertIndex;
+    }
+    child.parentNode = self;
+    [children insertObject:child atIndex:insertIndex];
 }
 
 /* removeChild
@@ -77,10 +77,10 @@
  */
 -(void)removeChild:(TreeNode *)child andChildren:(BOOL)removeChildrenFlag
 {
-	if (removeChildrenFlag) {
-		[child removeChildren];
-	}
-	[children removeObject:child];
+    if (removeChildrenFlag) {
+        [child removeChildren];
+    }
+    [children removeObject:child];
 }
 
 /* sortChildren
@@ -88,7 +88,7 @@
  */
 -(void)sortChildren
 {
-	[children sortUsingSelector:@selector(folderNameCompare:)];
+    [children sortUsingSelector:@selector(folderNameCompare:)];
 }
 
 /* folderNameCompare
@@ -96,16 +96,16 @@
  */
 -(NSComparisonResult)folderNameCompare:(TreeNode *)otherObject
 {
-	Folder * thisFolder = self.folder;
-	Folder * otherFolder = otherObject.folder;
+    Folder * thisFolder = self.folder;
+    Folder * otherFolder = otherObject.folder;
 
     if (thisFolder.type < otherFolder.type) {
-		return NSOrderedAscending;
+        return NSOrderedAscending;
     }
     if (thisFolder.type > otherFolder.type) {
-		return NSOrderedDescending;
+        return NSOrderedDescending;
     }
-	return [thisFolder.name caseInsensitiveCompare:otherFolder.name];
+    return [thisFolder.name caseInsensitiveCompare:otherFolder.name];
 }
 
 /* removeChildren
@@ -113,7 +113,7 @@
  */
 -(void)removeChildren
 {
-	[children removeAllObjects];
+    [children removeAllObjects];
 }
 
 /* nodeFromID
@@ -122,18 +122,18 @@
  */
 -(TreeNode *)nodeFromID:(NSInteger)n
 {
-	if (self.nodeId == n) {
-		return self;
-	}
-	
-	TreeNode * theNode;
-	
-	for (TreeNode * node in children) {
-		if ((theNode = [node nodeFromID:n]) != nil) {
-			return theNode;
-		}
-	}
-	return nil;
+    if (self.nodeId == n) {
+        return self;
+    }
+
+    TreeNode * theNode;
+
+    for (TreeNode * node in children) {
+        if ((theNode = [node nodeFromID:n]) != nil) {
+            return theNode;
+        }
+    }
+    return nil;
 }
 
 /* childByIndex
@@ -141,8 +141,8 @@
  */
 -(TreeNode *)childByIndex:(NSInteger)index
 {
-	NSAssert(index>=0 && index < children.count, @"index beyond limits in childByIndex:");
-	return children[index];
+    NSAssert(index>=0 && index < children.count, @"index beyond limits in childByIndex:");
+    return children[index];
 }
 
 /* indexOfChild
@@ -162,12 +162,12 @@
  */
 -(TreeNode *)nextSibling
 {
-	TreeNode *parentNode = self.parentNode;
-	NSInteger childIndex = [parentNode indexOfChild:self];
-	if (childIndex == NSNotFound || ++childIndex >= parentNode.countOfChildren) {
-		return nil;
-	}
-	return [parentNode childByIndex:childIndex];
+    TreeNode *parentNode = self.parentNode;
+    NSInteger childIndex = [parentNode indexOfChild:self];
+    if (childIndex == NSNotFound || ++childIndex >= parentNode.countOfChildren) {
+        return nil;
+    }
+    return [parentNode childByIndex:childIndex];
 }
 
 /* firstChild
@@ -175,10 +175,10 @@
  */
 -(TreeNode *)firstChild
 {
-	if (children.count == 0) {
-		return nil;
-	}
-	return children[0];
+    if (children.count == 0) {
+        return nil;
+    }
+    return children[0];
 }
 
 /* nodeName
@@ -188,11 +188,11 @@
  */
 -(NSString *)nodeName
 {
-	Folder *folder = self.folder;
-	if (folder != nil) {
-		return folder.name;
-	} 
-	return @"";
+    Folder *folder = self.folder;
+    if (folder != nil) {
+        return folder.name;
+    }
+    return @"";
 }
 
 /* countOfChildren
@@ -200,7 +200,7 @@
  */
 -(NSUInteger)countOfChildren
 {
-	return children.count;
+    return children.count;
 }
 
 /* description
@@ -208,7 +208,7 @@
  */
 -(NSString *)description
 {
-	return [NSString stringWithFormat:@"%@ (Parent=%@, # of children=%ld)",
+    return [NSString stringWithFormat:@"%@ (Parent=%@, # of children=%ld)",
             self.folder.name, self.parentNode, (unsigned long)children.count];
 }
 

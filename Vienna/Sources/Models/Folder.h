@@ -25,7 +25,7 @@
 
 /**
  Folder types
- 
+
  - VNAFolderTypeRoot: the abstract root folder
  - VNAFolderTypeSmart: the articles are dynamically collected by a custom query
  - VNAFolderTypeGroup: a folder used to group other folders
@@ -44,7 +44,7 @@ typedef NS_ENUM(NSInteger, VNAFolderType) {
 
 /**
  Folder flags
- 
+
  - VNAFolderFlagCheckForImage: asks the refresh code to update the folder image
  - VNAFolderFlagNeedCredentials: feed requires credentials which is not yet obtained
  - VNAFolderFlagError: inform the user that the feed has an error

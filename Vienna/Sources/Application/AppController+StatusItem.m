@@ -26,7 +26,7 @@
 
 - (void)handleUpdateUnreadCount:(NSNotification *)nc
 {
-	[self showUnreadCountOnApplicationIconAndWindowTitle];
+    [self showUnreadCountOnApplicationIconAndWindowTitle];
 }
 
 /* showUnreadCountOnApplicationIconAndWindowTitle
@@ -59,26 +59,26 @@
  */
 -(void)showAppInStatusBar
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	if (prefs.showAppInStatusBar && appStatusItem == nil) {
-		appStatusItem = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
+    Preferences * prefs = [Preferences standardPreferences];
+    if (prefs.showAppInStatusBar && appStatusItem == nil) {
+        appStatusItem = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
         [self setAppStatusBarIcon];
-		
+
         NSMenu * statusBarMenu = [NSMenu new];
         [statusBarMenu addItemWithTitle:NSLocalizedString(@"Show Main Window…", @"Title of a menu item")
                                  action:@selector(openVienna:)
                           keyEquivalent:@""];
         [statusBarMenu addItem:[NSMenuItem separatorItem]];
-		[statusBarMenu addItemWithTitle:NSLocalizedString(@"New Subscription…", @"Title of a menu item in menu bar icon")
-								 action:@selector(newSubscription:)
-						  keyEquivalent:@""];
-		[statusBarMenu addItem:[NSMenuItem separatorItem]];
-		[statusBarMenu addItemWithTitle:NSLocalizedString(@"Refresh All Subscriptions", @"Title of a menu item")
-								 action:@selector(refreshAllSubscriptions:)
-						  keyEquivalent:@""];
-		[statusBarMenu addItemWithTitle:NSLocalizedString(@"Mark All Subscriptions as Read", @"Title of a menu item")
-								 action:@selector(markAllSubscriptionsRead:)
-						  keyEquivalent:@""];
+        [statusBarMenu addItemWithTitle:NSLocalizedString(@"New Subscription…", @"Title of a menu item in menu bar icon")
+                                 action:@selector(newSubscription:)
+                          keyEquivalent:@""];
+        [statusBarMenu addItem:[NSMenuItem separatorItem]];
+        [statusBarMenu addItemWithTitle:NSLocalizedString(@"Refresh All Subscriptions", @"Title of a menu item")
+                                 action:@selector(refreshAllSubscriptions:)
+                          keyEquivalent:@""];
+        [statusBarMenu addItemWithTitle:NSLocalizedString(@"Mark All Subscriptions as Read", @"Title of a menu item")
+                                 action:@selector(markAllSubscriptionsRead:)
+                          keyEquivalent:@""];
         [statusBarMenu addItem:[NSMenuItem separatorItem]];
         [statusBarMenu addItemWithTitle:NSLocalizedStringWithDefaultValue(@"quitVienna.menuItem",
                                                                           nil,
@@ -87,11 +87,11 @@
                                                                           @"Title of a menu item")
                                  action:@selector(terminate:)
                           keyEquivalent:@""];
-		appStatusItem.menu = statusBarMenu;
-	} else if (!prefs.showAppInStatusBar && appStatusItem != nil) {
-		[NSStatusBar.systemStatusBar removeStatusItem:appStatusItem];
-		appStatusItem = nil;
-	}
+        appStatusItem.menu = statusBarMenu;
+    } else if (!prefs.showAppInStatusBar && appStatusItem != nil) {
+        [NSStatusBar.systemStatusBar removeStatusItem:appStatusItem];
+        appStatusItem = nil;
+    }
 }
 
 /* setAppStatusBarIcon
@@ -136,7 +136,7 @@
  */
 -(void)handleShowAppInStatusBar:(NSNotification *)nc
 {
-	[self showAppInStatusBar];
+    [self showAppInStatusBar];
 }
 
 @end

@@ -49,13 +49,13 @@
 {
     self = [super initWithCoder:coder];
     if (self) {
-		enclosureURLString = nil;
+        enclosureURLString = nil;
 
-		// Register to be notified when a download completes.
-		NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-		[nc addObserver:self selector:@selector(handleDownloadCompleted:) name:MA_Notify_DownloadCompleted object:nil];
-	}
-	return self;
+        // Register to be notified when a download completes.
+        NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
+        [nc addObserver:self selector:@selector(handleDownloadCompleted:) name:MA_Notify_DownloadCompleted object:nil];
+    }
+    return self;
 }
 
 /* awakeFromNib
@@ -63,7 +63,7 @@
  */
 -(void)awakeFromNib
 {
-	[filenameField setCanCopyURLs:YES];
+    [filenameField setCanCopyURLs:YES];
 
     // Constrain the download button to the trailing layout margin.
     NSLayoutXAxisAnchor *marginAnchor = self.layoutMarginsGuide.trailingAnchor;
@@ -80,9 +80,9 @@
  */
 -(void)handleDownloadCompleted:(NSNotification *)notification
 {
-	if (enclosureURLString != nil) {
-		[self setEnclosureFile:enclosureURLString];
-	}
+    if (enclosureURLString != nil) {
+        [self setEnclosureFile:enclosureURLString];
+    }
 }
 
 /* setEnclosureFile
@@ -92,31 +92,31 @@
 -(void)setEnclosureFile:(NSString *)newFilename
 {
 
-	// Keep this for the download/open
+    // Keep this for the download/open
     NSURL *enclosureUrl = cleanedUpUrlFromString(newFilename);
     enclosureURLString = enclosureUrl.absoluteString;
 
-	NSString * basename = enclosureUrl.lastPathComponent;
-	if (basename==nil) {
-		return;
-	}
+    NSString * basename = enclosureUrl.lastPathComponent;
+    if (basename==nil) {
+        return;
+    }
 
-	// Find the file's likely location in Finder and see if it is already there.
-	// We'll set the options in the pane based on whether the file is there or not.
-	NSString * destPath = [DownloadManager fullDownloadPath:basename];
-	if (![DownloadManager isFileDownloaded:destPath]) {
-		[downloadButton setTitle:NSLocalizedString(@"Download", nil)];
-		[downloadButton sizeToFit];
-		downloadButton.action = @selector(downloadFile:);
-		[filenameLabel setStringValue:NSLocalizedString(@"This article contains an enclosed file.", nil)];
-	} else {
-		NSString * appPath = [[NSWorkspace sharedWorkspace] vna_defaultHandlerApplicationForFile:destPath];
+    // Find the file's likely location in Finder and see if it is already there.
+    // We'll set the options in the pane based on whether the file is there or not.
+    NSString * destPath = [DownloadManager fullDownloadPath:basename];
+    if (![DownloadManager isFileDownloaded:destPath]) {
+        [downloadButton setTitle:NSLocalizedString(@"Download", nil)];
+        [downloadButton sizeToFit];
+        downloadButton.action = @selector(downloadFile:);
+        [filenameLabel setStringValue:NSLocalizedString(@"This article contains an enclosed file.", nil)];
+    } else {
+        NSString * appPath = [[NSWorkspace sharedWorkspace] vna_defaultHandlerApplicationForFile:destPath];
         NSString *displayName = [[[NSFileManager defaultManager] displayNameAtPath:appPath] stringByDeletingPathExtension];
         [downloadButton setTitle:[NSString stringWithFormat:NSLocalizedString(@"Open with %@", "Name the application which should open a file"), displayName]];
         [downloadButton sizeToFit];
         downloadButton.action = @selector(openFile:);
         [filenameLabel setStringValue:NSLocalizedString(@"Click the Open button to open this file.", nil)];
-	}
+    }
 
     NSString *extension = basename.pathExtension;
     UTType *type = [UTType typeWithFilenameExtension:extension];
@@ -125,12 +125,12 @@
     } else {
         fileImage.image = [NSWorkspace.sharedWorkspace iconForContentType:UTTypeItem];
     }
-	NSDictionary *linkAttributes = @{
-		NSLinkAttributeName: enclosureURLString,
+    NSDictionary *linkAttributes = @{
+        NSLinkAttributeName: enclosureURLString,
         NSUnderlineStyleAttributeName: @(NSUnderlineStyleSingle),
-	};
-	NSAttributedString * link = [[NSAttributedString alloc] initWithString:basename attributes:linkAttributes];
-	filenameField.attributedStringValue = link;
+    };
+    NSAttributedString * link = [[NSAttributedString alloc] initWithString:basename attributes:linkAttributes];
+    filenameField.attributedStringValue = link;
 }
 
 /* downloadFile
@@ -138,7 +138,7 @@
  */
 -(IBAction)downloadFile:(id)sender
 {
-	[[DownloadManager sharedInstance] downloadFileFromURL:enclosureURLString];
+    [[DownloadManager sharedInstance] downloadFileFromURL:enclosureURLString];
 }
 
 /* openFile
@@ -146,8 +146,8 @@
  */
 -(IBAction)openFile:(id)sender
 {
-	NSString * basename = [NSURL URLWithString:enclosureURLString].lastPathComponent;
-	NSString * destPath = [DownloadManager fullDownloadPath:basename];
+    NSString * basename = [NSURL URLWithString:enclosureURLString].lastPathComponent;
+    NSString * destPath = [DownloadManager fullDownloadPath:basename];
 
     NSURL *url = [NSURL fileURLWithPath:destPath];
     [NSWorkspace.sharedWorkspace openURL:url];
@@ -166,7 +166,7 @@
  */
 -(void)dealloc
 {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
-	enclosureURLString=nil;
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    enclosureURLString=nil;
 }
 @end

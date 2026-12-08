@@ -22,7 +22,7 @@
 
 @protocol BaseView
 @required
-	-(void)performFindPanelAction:(NSInteger)tag;
-	@property (nonatomic, readonly) NSView *mainView;
+    -(void)performFindPanelAction:(NSInteger)tag;
+    @property (nonatomic, readonly) NSView *mainView;
 @end
 

@@ -38,42 +38,42 @@
  */
 -(BOOL)validateCommonToolbarAndMenuItems:(SEL)theAction validateFlag:(BOOL *)validateFlag
 {
-	BOOL isMainWindowVisible = self.mainWindow.visible;
-	
-	*validateFlag = NO;
-    
-	if (theAction == @selector(refreshAllSubscriptions:) || theAction == @selector(cancelAllRefreshesToolbar:)) {
-		*validateFlag = !db.readOnly;
-		return YES;
-	}
+    BOOL isMainWindowVisible = self.mainWindow.visible;
 
-	if (theAction == @selector(newSubscription:)) {
-		*validateFlag = !db.readOnly && isMainWindowVisible;
-		return YES;
-	}
-	if (theAction == @selector(newSmartFolder:)) {
-		*validateFlag = !db.readOnly && isMainWindowVisible;
-		return YES;
-	}
-	if (theAction == @selector(skipFolder:)) {
-		*validateFlag = !db.readOnly && isMainWindowVisible && db.countOfUnread > 0;
-		return YES;
-	}
-	if (theAction == @selector(getInfo:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		*validateFlag = (folder.type == VNAFolderTypeRSS) && isMainWindowVisible;
-		return YES;
-	}
-	if (theAction == @selector(forceRefreshSelectedSubscriptions:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		VNAFolderType folderType = folder.type;
-		*validateFlag = (folderType == VNAFolderTypeRSS) && isMainWindowVisible;
-		return YES;
-	}
-	if (theAction == @selector(viewNextUnread:)) {
-		*validateFlag = db.countOfUnread > 0 && isMainWindowVisible;
-		return YES;
-	}
+    *validateFlag = NO;
+
+    if (theAction == @selector(refreshAllSubscriptions:) || theAction == @selector(cancelAllRefreshesToolbar:)) {
+        *validateFlag = !db.readOnly;
+        return YES;
+    }
+
+    if (theAction == @selector(newSubscription:)) {
+        *validateFlag = !db.readOnly && isMainWindowVisible;
+        return YES;
+    }
+    if (theAction == @selector(newSmartFolder:)) {
+        *validateFlag = !db.readOnly && isMainWindowVisible;
+        return YES;
+    }
+    if (theAction == @selector(skipFolder:)) {
+        *validateFlag = !db.readOnly && isMainWindowVisible && db.countOfUnread > 0;
+        return YES;
+    }
+    if (theAction == @selector(getInfo:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        *validateFlag = (folder.type == VNAFolderTypeRSS) && isMainWindowVisible;
+        return YES;
+    }
+    if (theAction == @selector(forceRefreshSelectedSubscriptions:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        VNAFolderType folderType = folder.type;
+        *validateFlag = (folderType == VNAFolderTypeRSS) && isMainWindowVisible;
+        return YES;
+    }
+    if (theAction == @selector(viewNextUnread:)) {
+        *validateFlag = db.countOfUnread > 0 && isMainWindowVisible;
+        return YES;
+    }
     if (theAction == @selector(markAllRead:)) {
         Folder *folder = [db folderFromID:self.foldersTree.actualSelection];
         if (folder.type == VNAFolderTypeRSS) {
@@ -83,14 +83,14 @@
         }
         return YES;
     }
-	if (theAction == @selector(emptyTrash:)) {
-		*validateFlag = !db.readOnly;
-		return YES;
-	}
-	if (theAction == @selector(searchUsingToolbarTextField:)) {
-		*validateFlag = isMainWindowVisible;
-	}
-	return NO;
+    if (theAction == @selector(emptyTrash:)) {
+        *validateFlag = !db.readOnly;
+        return YES;
+    }
+    if (theAction == @selector(searchUsingToolbarTextField:)) {
+        *validateFlag = isMainWindowVisible;
+    }
+    return NO;
 }
 
 /* validateToolbarItem
@@ -98,9 +98,9 @@
  */
 -(BOOL)validateToolbarItem:(NSToolbarItem *)toolbarItem
 {
-	BOOL flag;
-	[self validateCommonToolbarAndMenuItems:toolbarItem.action validateFlag:&flag];
-	return (flag && (NSApp.active));
+    BOOL flag;
+    [self validateCommonToolbarAndMenuItems:toolbarItem.action validateFlag:&flag];
+    return (flag && (NSApp.active));
 }
 
 /* validateMenuItem
@@ -109,92 +109,92 @@
  */
 -(BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
-	SEL	theAction = menuItem.action;
-	BOOL isMainWindowVisible = self.mainWindow.visible;
-	BOOL flag;
-	
-	if ([self validateCommonToolbarAndMenuItems:theAction validateFlag:&flag]) {
-		return flag;
-	}
-	if (theAction == @selector(printDocument:)) {
-		if (!isMainWindowVisible) {
-			return NO;
-		}
-		return self.selectedArticle != nil;
-	} else if (theAction == @selector(newGroupFolder:)) {
-		return !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(makeTextStandardSize:)) {
+    SEL theAction = menuItem.action;
+    BOOL isMainWindowVisible = self.mainWindow.visible;
+    BOOL flag;
+
+    if ([self validateCommonToolbarAndMenuItems:theAction validateFlag:&flag]) {
+        return flag;
+    }
+    if (theAction == @selector(printDocument:)) {
+        if (!isMainWindowVisible) {
+            return NO;
+        }
+        return self.selectedArticle != nil;
+    } else if (theAction == @selector(newGroupFolder:)) {
+        return !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(makeTextStandardSize:)) {
         return NO;
-	} else if (theAction == @selector(makeTextLarger:)) {
+    } else if (theAction == @selector(makeTextLarger:)) {
         return NO;
-	} else if (theAction == @selector(makeTextSmaller:)) {
+    } else if (theAction == @selector(makeTextSmaller:)) {
         return NO;
-	} else if (theAction == @selector(unsubscribeFeed:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		if (folder) {
-			if (folder.isUnsubscribed) {
-				[menuItem setTitle:NSLocalizedString(@"Resubscribe to Feed", nil)];
-			} else {
-				[menuItem setTitle:NSLocalizedString(@"Unsubscribe from Feed", nil)];
-			}
-		}
-		return folder && (folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(deleteFolder:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		if (folder.type == VNAFolderTypeSearch) {
-			menuItem.title = NSLocalizedStringWithDefaultValue(@"delete.menuItem",
-															   nil,
-															   NSBundle.mainBundle,
-															   @"Delete",
-															   @"Title of a menu item");
-		} else {
-			[menuItem setTitle:NSLocalizedString(@"Delete…", @"Title of a menu item")];
-		}
-		return folder && folder.type != VNAFolderTypeTrash && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(refreshSelectedSubscriptions:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeGroup) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(refreshAllFolderIcons:)) {
-		return !self.connecting && !db.readOnly;
-	} else if (theAction == @selector(renameFolder:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		return folder && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(markAllSubscriptionsRead:)) {
-		return !db.readOnly && isMainWindowVisible && db.countOfUnread > 0;
-	} else if (theAction == @selector(importSubscriptions:)) {
-		return !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(cancelAllRefreshes:)) {
-		return !db.readOnly && self.connecting;
-	} else if (theAction == @selector(viewSourceHomePage:)) {
-		Article * thisArticle = self.selectedArticle;
-		Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
-		return folder && (thisArticle || folder.type == VNAFolderTypeRSS) && (folder.homePage && !folder.homePage.vna_isBlank && isMainWindowVisible);
-	} else if (theAction == @selector(viewArticlePages:)) {
-		Article * thisArticle = self.selectedArticle;
-		if (thisArticle != nil) {
-			return (thisArticle.link && !thisArticle.link.vna_isBlank && isMainWindowVisible);
-		}
-		return NO;
-	} else if (theAction == @selector(exportSubscriptions:)) {
-		return isMainWindowVisible;
-	} else if (theAction == @selector(reindexDatabase:)) {
-		return !self.connecting && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(editFolder:)) {
-		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		return folder && (folder.type == VNAFolderTypeSmart || folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(setSearchMethod:)) {
-		Preferences * prefs = [Preferences standardPreferences];
-		if (prefs.searchMethod == menuItem.representedObject) {
-			menuItem.state = NSControlStateValueOn;
-		} else { 
-			menuItem.state = NSControlStateValueOff;
-		}
-		return YES;
-	} else if (theAction == @selector(openVienna:)) {
+    } else if (theAction == @selector(unsubscribeFeed:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        if (folder) {
+            if (folder.isUnsubscribed) {
+                [menuItem setTitle:NSLocalizedString(@"Resubscribe to Feed", nil)];
+            } else {
+                [menuItem setTitle:NSLocalizedString(@"Unsubscribe from Feed", nil)];
+            }
+        }
+        return folder && (folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(deleteFolder:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        if (folder.type == VNAFolderTypeSearch) {
+            menuItem.title = NSLocalizedStringWithDefaultValue(@"delete.menuItem",
+                                                               nil,
+                                                               NSBundle.mainBundle,
+                                                               @"Delete",
+                                                               @"Title of a menu item");
+        } else {
+            [menuItem setTitle:NSLocalizedString(@"Delete…", @"Title of a menu item")];
+        }
+        return folder && folder.type != VNAFolderTypeTrash && !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(refreshSelectedSubscriptions:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeGroup) && !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(refreshAllFolderIcons:)) {
+        return !self.connecting && !db.readOnly;
+    } else if (theAction == @selector(renameFolder:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        return folder && !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(markAllSubscriptionsRead:)) {
+        return !db.readOnly && isMainWindowVisible && db.countOfUnread > 0;
+    } else if (theAction == @selector(importSubscriptions:)) {
+        return !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(cancelAllRefreshes:)) {
+        return !db.readOnly && self.connecting;
+    } else if (theAction == @selector(viewSourceHomePage:)) {
+        Article * thisArticle = self.selectedArticle;
+        Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
+        return folder && (thisArticle || folder.type == VNAFolderTypeRSS) && (folder.homePage && !folder.homePage.vna_isBlank && isMainWindowVisible);
+    } else if (theAction == @selector(viewArticlePages:)) {
+        Article * thisArticle = self.selectedArticle;
+        if (thisArticle != nil) {
+            return (thisArticle.link && !thisArticle.link.vna_isBlank && isMainWindowVisible);
+        }
+        return NO;
+    } else if (theAction == @selector(exportSubscriptions:)) {
+        return isMainWindowVisible;
+    } else if (theAction == @selector(reindexDatabase:)) {
+        return !self.connecting && !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(editFolder:)) {
+        Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+        return folder && (folder.type == VNAFolderTypeSmart || folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
+    } else if (theAction == @selector(setSearchMethod:)) {
+        Preferences * prefs = [Preferences standardPreferences];
+        if (prefs.searchMethod == menuItem.representedObject) {
+            menuItem.state = NSControlStateValueOn;
+        } else {
+            menuItem.state = NSControlStateValueOff;
+        }
+        return YES;
+    } else if (theAction == @selector(openVienna:)) {
         return self.mainWindow.isKeyWindow == false;
     }
 
-	return YES;
+    return YES;
 }
 
 @end

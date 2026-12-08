@@ -87,8 +87,8 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 {
     self = [super initWithCoder:coder];
     if (self) {
-		blockSelectionHandler = NO;
-		markReadTimer = nil;
+        blockSelectionHandler = NO;
+        markReadTimer = nil;
         _filterBarViewController = [VNAFilterBarViewController instantiateFromNib];
     }
     return self;
@@ -125,27 +125,27 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 
     [self.contentStackView addView:self.articleTextView inGravity:NSStackViewGravityTop];
 
-	Preferences * prefs = [Preferences standardPreferences];
+    Preferences * prefs = [Preferences standardPreferences];
 
-	// Mark the start of the init phase
-	isAppInitialising = YES;
+    // Mark the start of the init phase
+    isAppInitialising = YES;
 
     articleText.listView = self;
 
     NSScrollView *articleListScrollView = articleList.enclosingScrollView;
     self.filterBarViewController.filterBarContainer = articleListScrollView;
 
-	// Set the reading pane orientation
-	[self setOrientation:prefs.layout];
-	
-	// Initialise the article list view
-	[self initTableView];
+    // Set the reading pane orientation
+    [self setOrientation:prefs.layout];
 
-	// Make sure we skip the column filter button in the Tab order
+    // Initialise the article list view
+    [self initTableView];
+
+    // Make sure we skip the column filter button in the Tab order
     articleList.nextKeyView = self.articleTextView;
 
-	// Done initialising
-	isAppInitialising = NO;
+    // Done initialising
+    isAppInitialising = NO;
 
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [userDefaults addObserver:self
@@ -171,68 +171,68 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)initTableView
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	
-	// Variable initialization here
-	articleListFont = nil;
-	articleListTitleFont = nil;
+    Preferences * prefs = [Preferences standardPreferences];
 
-	// Show the fields saved as shown in the list; until there are any,
-	// the fields keep their default visibility
-	NSArray * shownFields = [prefs arrayForKey:MAPref_ArticleListFields];
-	if (shownFields != nil) {
-		for (Field * field in Database.sharedManager.fields) {
-			field.visible = [shownFields containsObject:field.name];
-		}
-	}
-	
-	// Set the default fonts
-	[self setTableViewFont];
-	
-	// A single column, as wide as the list, holds one article row
-	NSTableColumn * column = [[NSTableColumn alloc] initWithIdentifier:VNAArticleCellViewIdentifier];
-	column.resizingMask = NSTableColumnAutoresizingMask;
-	[articleList addTableColumn:column];
-	articleList.headerView = nil;
-	[articleList sizeLastColumnToFit];
+    // Variable initialization here
+    articleListFont = nil;
+    articleListTitleFont = nil;
 
-	NSMenu *articleListMenu = [[NSMenu alloc] init];
+    // Show the fields saved as shown in the list; until there are any,
+    // the fields keep their default visibility
+    NSArray * shownFields = [prefs arrayForKey:MAPref_ArticleListFields];
+    if (shownFields != nil) {
+        for (Field * field in Database.sharedManager.fields) {
+            field.visible = [shownFields containsObject:field.name];
+        }
+    }
 
-	[articleListMenu addItemWithTitle:NSLocalizedStringWithDefaultValue(@"markRead.menuItem",
-																		nil,
-																		NSBundle.mainBundle,
-																		@"Mark Read",
-																		@"Title of a menu item")
+    // Set the default fonts
+    [self setTableViewFont];
+
+    // A single column, as wide as the list, holds one article row
+    NSTableColumn * column = [[NSTableColumn alloc] initWithIdentifier:VNAArticleCellViewIdentifier];
+    column.resizingMask = NSTableColumnAutoresizingMask;
+    [articleList addTableColumn:column];
+    articleList.headerView = nil;
+    [articleList sizeLastColumnToFit];
+
+    NSMenu *articleListMenu = [[NSMenu alloc] init];
+
+    [articleListMenu addItemWithTitle:NSLocalizedStringWithDefaultValue(@"markRead.menuItem",
+                                                                        nil,
+                                                                        NSBundle.mainBundle,
+                                                                        @"Mark Read",
+                                                                        @"Title of a menu item")
                                action:@selector(toggleRead:)
-						keyEquivalent:@""];
-	[articleListMenu addItemWithTitle:NSLocalizedString(@"Mark Flagged", @"Title of a menu item")
-							   action:@selector(toggleFlag:)
-						keyEquivalent:@""];
-	[articleListMenu addItemWithTitle:NSLocalizedString(@"Delete Article", @"Title of a menu item")
-							   action:@selector(delete:)
-						keyEquivalent:@""];
-	[articleListMenu addItemWithTitle:NSLocalizedString(@"Restore Article", @"Title of a menu item")
-							   action:@selector(restore:)
-						keyEquivalent:@""];
-	[articleListMenu addItemWithTitle:NSLocalizedString(@"Download Enclosure", @"Title of a menu item")
-							   action:@selector(downloadEnclosure:)
-						keyEquivalent:@""];
-	[articleListMenu addItem:[NSMenuItem separatorItem]];
-	[articleListMenu addItemWithTitle:NSLocalizedString(@"Open Subscription Home Page", @"Title of a menu item")
-							   action:@selector(viewSourceHomePage:)
-						keyEquivalent:@""];
-	[articleListMenu addItemWithTitle:NSLocalizedString(@"Open Article Page", @"Title of a menu item")
-							   action:@selector(viewArticlePages:)
-						keyEquivalent:@""];
+                        keyEquivalent:@""];
+    [articleListMenu addItemWithTitle:NSLocalizedString(@"Mark Flagged", @"Title of a menu item")
+                               action:@selector(toggleFlag:)
+                        keyEquivalent:@""];
+    [articleListMenu addItemWithTitle:NSLocalizedString(@"Delete Article", @"Title of a menu item")
+                               action:@selector(delete:)
+                        keyEquivalent:@""];
+    [articleListMenu addItemWithTitle:NSLocalizedString(@"Restore Article", @"Title of a menu item")
+                               action:@selector(restore:)
+                        keyEquivalent:@""];
+    [articleListMenu addItemWithTitle:NSLocalizedString(@"Download Enclosure", @"Title of a menu item")
+                               action:@selector(downloadEnclosure:)
+                        keyEquivalent:@""];
+    [articleListMenu addItem:[NSMenuItem separatorItem]];
+    [articleListMenu addItemWithTitle:NSLocalizedString(@"Open Subscription Home Page", @"Title of a menu item")
+                               action:@selector(viewSourceHomePage:)
+                        keyEquivalent:@""];
+    [articleListMenu addItemWithTitle:NSLocalizedString(@"Open Article Page", @"Title of a menu item")
+                               action:@selector(viewArticlePages:)
+                        keyEquivalent:@""];
 
-	articleListMenu.delegate = self;
-	articleList.menu = articleListMenu;
+    articleListMenu.delegate = self;
+    articleList.menu = articleListMenu;
 
-	// Set the target for double-click actions
-	articleList.doubleAction = @selector(doubleClickRow:);
+    // Set the target for double-click actions
+    articleList.doubleAction = @selector(doubleClickRow:);
     articleList.delegate = self;
     articleList.dataSource = self;
-	articleList.target = self;
+    articleList.target = self;
     articleList.accessibilityValueDescription = NSLocalizedString(@"Articles", nil);
 }
 
@@ -242,9 +242,9 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(IBAction)doubleClickRow:(id)sender
 {
-	if (articleList.clickedRow != -1) {
-		[self.appController viewArticlePages:sender];
-	}
+    if (articleList.clickedRow != -1) {
+        [self.appController viewArticlePages:sender];
+    }
 }
 
 /* ensureSelectedArticle
@@ -264,8 +264,8 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)updateVisibleFields
 {
-	[self updateArticleListRowHeight];
-	[articleList reloadData];
+    [self updateArticleListRowHeight];
+    [articleList reloadData];
 }
 
 /* saveTableSettings
@@ -273,21 +273,21 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)saveTableSettings
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	
-	// Remember the current folder and article
-    NSString * guid = self.selectedArticle.guid;
-	[prefs setInteger:self.articleController.currentFolderId forKey:MAPref_CachedFolderID];
-	[prefs setString:(guid != nil ? guid : @"") forKey:MAPref_CachedArticleGUID];
+    Preferences * prefs = [Preferences standardPreferences];
 
-	// Remember the fields shown in the list
-	NSMutableArray * shownFields = [[NSMutableArray alloc] init];
-	for (Field * field in Database.sharedManager.fields) {
-		if (field.isVisible) {
-			[shownFields addObject:field.name];
-		}
-	}
-	[prefs setObject:shownFields forKey:MAPref_ArticleListFields];
+    // Remember the current folder and article
+    NSString * guid = self.selectedArticle.guid;
+    [prefs setInteger:self.articleController.currentFolderId forKey:MAPref_CachedFolderID];
+    [prefs setString:(guid != nil ? guid : @"") forKey:MAPref_CachedArticleGUID];
+
+    // Remember the fields shown in the list
+    NSMutableArray * shownFields = [[NSMutableArray alloc] init];
+    for (Field * field in Database.sharedManager.fields) {
+        if (field.isVisible) {
+            [shownFields addObject:field.name];
+        }
+    }
+    [prefs setObject:shownFields forKey:MAPref_ArticleListFields];
 }
 
 /* setTableViewFont
@@ -296,10 +296,10 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)setTableViewFont
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	articleListFont = prefs.articleListFont;
-	articleListTitleFont = [prefs boolForKey:MAPref_ShowUnreadArticlesInBold] ? [[NSFontManager sharedFontManager] convertWeight:YES ofFont:articleListFont] : articleListFont;
-	[self updateArticleListRowHeight];
+    Preferences * prefs = [Preferences standardPreferences];
+    articleListFont = prefs.articleListFont;
+    articleListTitleFont = [prefs boolForKey:MAPref_ShowUnreadArticlesInBold] ? [[NSFontManager sharedFontManager] convertWeight:YES ofFont:articleListFont] : articleListFont;
+    [self updateArticleListRowHeight];
 }
 
 /* setUpCellView
@@ -308,12 +308,12 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)setUpCellView:(VNAArticleCellView *)cellView
 {
-	Database * db = [Database sharedManager];
-	[cellView setTitleFont:articleListTitleFont otherFont:articleListFont];
-	cellView.showsUnreadDot = [db fieldByName:MA_Field_Read].isVisible;
-	cellView.showsDetailLine = self.detailFields.count > 0;
-	cellView.showsSummaryLine = [db fieldByName:MA_Field_Summary].isVisible;
-	cellView.showsLinkLine = [db fieldByName:MA_Field_Link].isVisible;
+    Database * db = [Database sharedManager];
+    [cellView setTitleFont:articleListTitleFont otherFont:articleListFont];
+    cellView.showsUnreadDot = [db fieldByName:MA_Field_Read].isVisible;
+    cellView.showsDetailLine = self.detailFields.count > 0;
+    cellView.showsSummaryLine = [db fieldByName:MA_Field_Summary].isVisible;
+    cellView.showsLinkLine = [db fieldByName:MA_Field_Link].isVisible;
 }
 
 /* updateArticleListRowHeight
@@ -322,16 +322,16 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)updateArticleListRowHeight
 {
-	if (articleListFont == nil) {
-		return;
-	}
-	VNAArticleCellView * sizingView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
-	[self setUpCellView:sizingView];
-	sizingView.title = @"X";
-	sizingView.detail = @"X";
-	sizingView.summary = @"X";
-	sizingView.link = @"X";
-	articleList.rowHeight = ceil(sizingView.fittingSize.height);
+    if (articleListFont == nil) {
+        return;
+    }
+    VNAArticleCellView * sizingView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
+    [self setUpCellView:sizingView];
+    sizingView.title = @"X";
+    sizingView.detail = @"X";
+    sizingView.summary = @"X";
+    sizingView.link = @"X";
+    articleList.rowHeight = ceil(sizingView.fittingSize.height);
 }
 
 /* detailFields
@@ -340,16 +340,16 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(NSArray<Field *> *)detailFields
 {
-	NSArray * ownPlace = @[MA_Field_Read, MA_Field_Flagged, MA_Field_HasEnclosure,
-						   MA_Field_Subject, MA_Field_Summary, MA_Field_Link];
-	NSMutableArray<Field *> * fields = [NSMutableArray array];
-	for (Field * field in Database.sharedManager.fields) {
-		if (field.isVisible && (field.customizationOptions & VNAFieldCustomizationVisibility)
-			&& ![ownPlace containsObject:field.name]) {
-			[fields addObject:field];
-		}
-	}
-	return fields;
+    NSArray * ownPlace = @[MA_Field_Read, MA_Field_Flagged, MA_Field_HasEnclosure,
+                           MA_Field_Subject, MA_Field_Summary, MA_Field_Link];
+    NSMutableArray<Field *> * fields = [NSMutableArray array];
+    for (Field * field in Database.sharedManager.fields) {
+        if (field.isVisible && (field.customizationOptions & VNAFieldCustomizationVisibility)
+            && ![ownPlace containsObject:field.name]) {
+            [fields addObject:field];
+        }
+    }
+    return fields;
 }
 
 /* stringForField
@@ -357,25 +357,25 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(NSString *)stringForField:(NSString *)identifier ofArticle:(Article *)theArticle
 {
-	if ([identifier isEqualToString:MA_Field_LastUpdate]) {
-		return [NSDateFormatter vna_relativeDateStringFromDate:theArticle.lastUpdate];
-	} else if ([identifier isEqualToString:MA_Field_PublicationDate]) {
-		return [NSDateFormatter vna_relativeDateStringFromDate:theArticle.publicationDate];
-	} else if ([identifier isEqualToString:MA_Field_Folder]) {
-		return [Database.sharedManager folderFromID:theArticle.folderId].name;
-	} else if ([identifier isEqualToString:MA_Field_Author]) {
-		return theArticle.author;
-	} else if ([identifier isEqualToString:MA_Field_Link]) {
-		return theArticle.link;
-	} else if ([identifier isEqualToString:MA_Field_Subject]) {
-		return theArticle.title;
-	} else if ([identifier isEqualToString:MA_Field_Summary]) {
-		return theArticle.summary;
-	} else if ([identifier isEqualToString:MA_Field_Enclosure]) {
-		return theArticle.enclosure;
-	}
-	[NSException raise:@"ArticleListView unknown table column identifier exception" format:@"Unknown table column identifier: %@", identifier];
-	return @"";
+    if ([identifier isEqualToString:MA_Field_LastUpdate]) {
+        return [NSDateFormatter vna_relativeDateStringFromDate:theArticle.lastUpdate];
+    } else if ([identifier isEqualToString:MA_Field_PublicationDate]) {
+        return [NSDateFormatter vna_relativeDateStringFromDate:theArticle.publicationDate];
+    } else if ([identifier isEqualToString:MA_Field_Folder]) {
+        return [Database.sharedManager folderFromID:theArticle.folderId].name;
+    } else if ([identifier isEqualToString:MA_Field_Author]) {
+        return theArticle.author;
+    } else if ([identifier isEqualToString:MA_Field_Link]) {
+        return theArticle.link;
+    } else if ([identifier isEqualToString:MA_Field_Subject]) {
+        return theArticle.title;
+    } else if ([identifier isEqualToString:MA_Field_Summary]) {
+        return theArticle.summary;
+    } else if ([identifier isEqualToString:MA_Field_Enclosure]) {
+        return theArticle.enclosure;
+    }
+    [NSException raise:@"ArticleListView unknown table column identifier exception" format:@"Unknown table column identifier: %@", identifier];
+    return @"";
 }
 
 /* scrollToArticle
@@ -383,21 +383,21 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)scrollToArticle:(NSString *)guid
 {
-	if (guid != nil) {
-		NSInteger rowIndex = 0;
-		for (Article * thisArticle in self.articleController.allArticles) {
-			if ([thisArticle.guid isEqualToString:guid]) {
-				[self makeRowSelectedAndVisible:rowIndex];
-				return;
-			}
-			++rowIndex;
-		}
-	} else {
-		[articleList scrollRowToVisible:0];
-	}
+    if (guid != nil) {
+        NSInteger rowIndex = 0;
+        for (Article * thisArticle in self.articleController.allArticles) {
+            if ([thisArticle.guid isEqualToString:guid]) {
+                [self makeRowSelectedAndVisible:rowIndex];
+                return;
+            }
+            ++rowIndex;
+        }
+    } else {
+        [articleList scrollRowToVisible:0];
+    }
 
-	[articleList deselectAll:self];
-	[self refreshArticleAtCurrentRow];
+    [articleList deselectAll:self];
+    [self refreshArticleAtCurrentRow];
 }
 
 /* previewView
@@ -413,7 +413,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(NSView *)mainView
 {
-	return articleList;
+    return articleList;
 }
 
 /* makeTextStandardSize
@@ -421,7 +421,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(IBAction)makeTextStandardSize:(id)sender
 {
-	[articleText resetTextSize];
+    [articleText resetTextSize];
 }
 
 /* makeTextSmaller
@@ -429,7 +429,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(IBAction)makeTextSmaller:(id)sender
 {
-	[articleText decreaseTextSize];
+    [articleText decreaseTextSize];
 }
 
 /* makeTextLarger
@@ -437,12 +437,12 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(IBAction)makeTextLarger:(id)sender
 {
-	[articleText increaseTextSize];
+    [articleText increaseTextSize];
 }
 
 - (BOOL)acceptsFirstResponder
 {
-	return YES;
+    return YES;
 }
 
 /* selectedArticle
@@ -450,8 +450,8 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(Article *)selectedArticle
 {
-	NSInteger currentSelectedRow = articleList.selectedRow;
-	return (currentSelectedRow >= 0 && currentSelectedRow < self.articleController.allArticles.count) ? self.articleController.allArticles[currentSelectedRow] : nil;
+    NSInteger currentSelectedRow = articleList.selectedRow;
+    return (currentSelectedRow >= 0 && currentSelectedRow < self.articleController.allArticles.count) ? self.articleController.allArticles[currentSelectedRow] : nil;
 }
 
 /* printDocument
@@ -467,10 +467,10 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)handleArticleListFontChange:(NSNotification *)note
 {
-	[self setTableViewFont];
-	if (self == self.articleController.mainArticleView) {
-		[articleList reloadData];
-	}
+    [self setTableViewFont];
+    if (self == self.articleController.mainArticleView) {
+        [articleList reloadData];
+    }
 }
 
 /* handleReadingPaneChange
@@ -478,9 +478,9 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)handleReadingPaneChange:(NSNotification *)notification
 {
-	if (self == self.articleController.mainArticleView) {
-		[self setOrientation:[Preferences standardPreferences].layout];
-	}
+    if (self == self.articleController.mainArticleView) {
+        [self setOrientation:[Preferences standardPreferences].layout];
+    }
 }
 
 /* handleTextSizeChange
@@ -498,16 +498,16 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)setOrientation:(NSInteger)newLayout
 {
-	splitView2.autosaveName = nil;
-	splitView2.vertical = (newLayout == VNALayoutPreviewRight);
-	if (splitView2.vertical) {
-		splitView2.dividerStyle = NSSplitViewDividerStyleThin;
-		splitView2.autosaveName = @"Vienna3SplitView2CondensedLayout";
-	} else {
-		splitView2.dividerStyle = NSSplitViewDividerStylePaneSplitter;
-		splitView2.autosaveName = @"Vienna3SplitView2ReportLayout";
-	}
-	[splitView2 display];
+    splitView2.autosaveName = nil;
+    splitView2.vertical = (newLayout == VNALayoutPreviewRight);
+    if (splitView2.vertical) {
+        splitView2.dividerStyle = NSSplitViewDividerStyleThin;
+        splitView2.autosaveName = @"Vienna3SplitView2CondensedLayout";
+    } else {
+        splitView2.dividerStyle = NSSplitViewDividerStylePaneSplitter;
+        splitView2.autosaveName = @"Vienna3SplitView2ReportLayout";
+    }
+    [splitView2 display];
 }
 
 /* makeRowSelectedAndVisible
@@ -516,23 +516,23 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)makeRowSelectedAndVisible:(NSInteger)rowIndex
 {
-	if (self.articleController.allArticles.count == 0u) {
-		[articleList deselectAll:self];
-	} else if (rowIndex != articleList.selectedRow) {
-		[articleList selectRowIndexes:[NSIndexSet indexSetWithIndex:rowIndex] byExtendingSelection:NO];
+    if (self.articleController.allArticles.count == 0u) {
+        [articleList deselectAll:self];
+    } else if (rowIndex != articleList.selectedRow) {
+        [articleList selectRowIndexes:[NSIndexSet indexSetWithIndex:rowIndex] byExtendingSelection:NO];
 
-		// make sure our current selection is visible
-		[articleList scrollRowToVisible:rowIndex];
-		// then try to center it in the list
-		NSInteger pageSize = [articleList rowsInRect:articleList.visibleRect].length;
-		NSInteger lastRow = articleList.numberOfRows - 1;
-		NSInteger visibleRow = rowIndex + (pageSize / 2);
+        // make sure our current selection is visible
+        [articleList scrollRowToVisible:rowIndex];
+        // then try to center it in the list
+        NSInteger pageSize = [articleList rowsInRect:articleList.visibleRect].length;
+        NSInteger lastRow = articleList.numberOfRows - 1;
+        NSInteger visibleRow = rowIndex + (pageSize / 2);
 
-		if (visibleRow > lastRow) {
-			visibleRow = lastRow;
-		}
-		[articleList scrollRowToVisible:visibleRow];
-	}
+        if (visibleRow > lastRow) {
+            visibleRow = lastRow;
+        }
+        [articleList scrollRowToVisible:visibleRow];
+    }
 }
 
 /*
@@ -550,22 +550,22 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(BOOL)viewNextUnreadInCurrentFolder:(NSInteger)currentRow
 {
-	if (currentRow < 0) {
-		currentRow = 0;
-	}
-	
-	NSArray * allArticles = self.articleController.allArticles;
-	NSInteger totalRows = allArticles.count;
-	Article * theArticle;
-	while (currentRow < totalRows) {
-		theArticle = allArticles[currentRow];
-		if (!theArticle.isRead) {
-			[self makeRowSelectedAndVisible:currentRow];
-			return YES;
-		}
-		++currentRow;
-	}
-	return NO;
+    if (currentRow < 0) {
+        currentRow = 0;
+    }
+
+    NSArray * allArticles = self.articleController.allArticles;
+    NSInteger totalRows = allArticles.count;
+    Article * theArticle;
+    while (currentRow < totalRows) {
+        theArticle = allArticles[currentRow];
+        if (!theArticle.isRead) {
+            [self makeRowSelectedAndVisible:currentRow];
+            return YES;
+        }
+        ++currentRow;
+    }
+    return NO;
 }
 
 // Display the enclosure view below the article list view.
@@ -596,14 +596,14 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(BOOL)selectFirstUnreadInFolder
 {
-	BOOL result = [self viewNextUnreadInCurrentFolder:-1];
-	if (!result) {
-		NSInteger count = self.articleController.allArticles.count;
-		if (count > 0) {
-			[self makeRowSelectedAndVisible:0];
-		}
-	}
-	return result;
+    BOOL result = [self viewNextUnreadInCurrentFolder:-1];
+    if (!result) {
+        NSInteger count = self.articleController.allArticles.count;
+        if (count > 0) {
+            [self makeRowSelectedAndVisible:0];
+        }
+    }
+    return result;
 }
 
 /* performFindPanelAction
@@ -611,21 +611,21 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)performFindPanelAction:(NSInteger)actionTag
 {
-	[self.articleController reloadArrayOfArticles];
-	
-	// This action is send continuously by the filter field, so make sure not the mark read while searching
+    [self.articleController reloadArrayOfArticles];
+
+    // This action is send continuously by the filter field, so make sure not the mark read while searching
     if (articleList.selectedRow < 0 && self.articleController.allArticles.count > 0 ) {
-		BOOL shouldSelectArticle = YES;
-		if ([Preferences standardPreferences].markReadInterval > 0.0f) {
-			Article * article = self.articleController.allArticles[0u];
+        BOOL shouldSelectArticle = YES;
+        if ([Preferences standardPreferences].markReadInterval > 0.0f) {
+            Article * article = self.articleController.allArticles[0u];
             if (!article.isRead) {
-				shouldSelectArticle = NO;
+                shouldSelectArticle = NO;
             }
-		}
-        if (shouldSelectArticle) {
-			[self makeRowSelectedAndVisible:0];
         }
-	}
+        if (shouldSelectArticle) {
+            [self makeRowSelectedAndVisible:0];
+        }
+    }
 }
 
 /* refreshFolder
@@ -635,7 +635,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)refreshFolder:(NSInteger)refreshFlag
 {
-	blockSelectionHandler = YES;
+    blockSelectionHandler = YES;
 
     Article * currentSelectedArticle = self.selectedArticle;
 
@@ -651,10 +651,10 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
             break;
     }
 
-	[articleList reloadData];
+    [articleList reloadData];
     [self scrollToArticle:currentSelectedArticle.guid];
 
-	blockSelectionHandler = NO;
+    blockSelectionHandler = NO;
 }
 
 /* refreshImmediatelyArticleAtCurrentRow
@@ -662,19 +662,19 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)refreshImmediatelyArticleAtCurrentRow
 {
-	[self refreshArticlePane];
-	
-	Article * theArticle = self.selectedArticle;
-	if (theArticle != nil && !theArticle.isRead) {
-		CGFloat interval = [Preferences standardPreferences].markReadInterval;
-		if (interval > 0 && !isAppInitialising) {
-			markReadTimer = [NSTimer scheduledTimerWithTimeInterval:(double)interval
-															 target:self
-														   selector:@selector(markCurrentRead:)
-														   userInfo:nil
-															repeats:NO];
-		}
-	}
+    [self refreshArticlePane];
+
+    Article * theArticle = self.selectedArticle;
+    if (theArticle != nil && !theArticle.isRead) {
+        CGFloat interval = [Preferences standardPreferences].markReadInterval;
+        if (interval > 0 && !isAppInitialising) {
+            markReadTimer = [NSTimer scheduledTimerWithTimeInterval:(double)interval
+                                                             target:self
+                                                           selector:@selector(markCurrentRead:)
+                                                           userInfo:nil
+                                                            repeats:NO];
+        }
+    }
 }
 
 /* refreshArticleAtCurrentRow
@@ -682,17 +682,17 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)refreshArticleAtCurrentRow
 {
-	Article * article = self.selectedArticle;
-	if (article == nil) {
-		[articleText setArticles:@[]];
-		[self hideEnclosureView];
-	} else {
-		[self refreshImmediatelyArticleAtCurrentRow];
-		
-		// Add this to the backtrack list
+    Article * article = self.selectedArticle;
+    if (article == nil) {
+        [articleText setArticles:@[]];
+        [self hideEnclosureView];
+    } else {
+        [self refreshImmediatelyArticleAtCurrentRow];
+
+        // Add this to the backtrack list
         NSString * guid = article.guid;
-		[self.articleController addBacktrack:guid];
-	}
+        [self.articleController addBacktrack:guid];
+    }
 }
 
 /* handleRefreshArticle
@@ -700,9 +700,9 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)handleRefreshArticle:(NSNotification *)nc
 {
-	if (self == self.articleController.mainArticleView && !isAppInitialising) {
-		[self refreshArticlePane];
-	}
+    if (self == self.articleController.mainArticleView && !isAppInitialising) {
+        [self refreshArticlePane];
+    }
 }
 
 /* refreshArticlePane
@@ -710,23 +710,23 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)refreshArticlePane
 {
-	Article * article = self.selectedArticle;
+    Article * article = self.selectedArticle;
 
-	if (article == nil) {
-		// Clear out the page.
-		[articleText setArticles:@[]];
-	} else {
-		// Set the article to the HTML from the RSS feed.
-		[articleText setArticles:@[article]];
-	}
+    if (article == nil) {
+        // Clear out the page.
+        [articleText setArticles:@[]];
+    } else {
+        // Set the article to the HTML from the RSS feed.
+        [articleText setArticles:@[article]];
+    }
 
-	// Show the enclosure view if the article has an enclosure.
-	if (!article.hasEnclosure) {
-		[self hideEnclosureView];
-	} else {
-		[self showEnclosureView];
-		[self.enclosureView setEnclosureFile:article.enclosure];
-	}
+    // Show the enclosure view if the article has an enclosure.
+    if (!article.hasEnclosure) {
+        [self hideEnclosureView];
+    } else {
+        [self showEnclosureView];
+        [self.enclosureView setEnclosureFile:article.enclosure];
+    }
 }
 
 /* markCurrentRead
@@ -734,10 +734,10 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)markCurrentRead:(NSTimer *)aTimer
 {
-	Article * theArticle = self.selectedArticle;
-	if (theArticle != nil && !theArticle.isRead && ![Database sharedManager].readOnly) {
-		[self.articleController markArticleReadWhileReading:theArticle];
-	}
+    Article * theArticle = self.selectedArticle;
+    if (theArticle != nil && !theArticle.isRead && ![Database sharedManager].readOnly) {
+        [self.articleController markArticleReadWhileReading:theArticle];
+    }
 }
 
 /* numberOfRowsInTableView [datasource]
@@ -746,7 +746,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(NSInteger)numberOfRowsInTableView:(NSTableView *)aTableView
 {
-	return self.articleController.allArticles.count;
+    return self.articleController.allArticles.count;
 }
 
 /* viewForTableColumn [delegate]
@@ -754,36 +754,36 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row
 {
-	NSArray * allArticles = self.articleController.allArticles;
-	if (row < 0 || row >= (NSInteger)allArticles.count) {
-		return nil;
-	}
-	Article * theArticle = allArticles[row];
-	Database * db = [Database sharedManager];
+    NSArray * allArticles = self.articleController.allArticles;
+    if (row < 0 || row >= (NSInteger)allArticles.count) {
+        return nil;
+    }
+    Article * theArticle = allArticles[row];
+    Database * db = [Database sharedManager];
 
-	VNAArticleCellView * cellView = [tableView makeViewWithIdentifier:VNAArticleCellViewIdentifier owner:self];
-	if (cellView == nil) {
-		cellView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
-		cellView.identifier = VNAArticleCellViewIdentifier;
-	}
-	[self setUpCellView:cellView];
-	cellView.unread = !theArticle.isRead;
-	cellView.revised = theArticle.isRevised;
-	cellView.flagged = [db fieldByName:MA_Field_Flagged].isVisible && theArticle.isFlagged;
-	cellView.hasEnclosure = [db fieldByName:MA_Field_HasEnclosure].isVisible && theArticle.hasEnclosure;
-	cellView.title = [db fieldByName:MA_Field_Subject].isVisible ? theArticle.title : nil;
+    VNAArticleCellView * cellView = [tableView makeViewWithIdentifier:VNAArticleCellViewIdentifier owner:self];
+    if (cellView == nil) {
+        cellView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
+        cellView.identifier = VNAArticleCellViewIdentifier;
+    }
+    [self setUpCellView:cellView];
+    cellView.unread = !theArticle.isRead;
+    cellView.revised = theArticle.isRevised;
+    cellView.flagged = [db fieldByName:MA_Field_Flagged].isVisible && theArticle.isFlagged;
+    cellView.hasEnclosure = [db fieldByName:MA_Field_HasEnclosure].isVisible && theArticle.hasEnclosure;
+    cellView.title = [db fieldByName:MA_Field_Subject].isVisible ? theArticle.title : nil;
 
-	NSMutableArray<NSString *> * details = [NSMutableArray array];
-	for (Field * field in self.detailFields) {
-		NSString * detail = [self stringForField:field.name ofArticle:theArticle];
-		if (!detail.vna_isBlank) {
-			[details addObject:detail];
-		}
-	}
-	cellView.detail = [details componentsJoinedByString:@" - "];
-	cellView.summary = [db fieldByName:MA_Field_Summary].isVisible ? theArticle.summary : nil;
-	cellView.link = [db fieldByName:MA_Field_Link].isVisible ? theArticle.link : nil;
-	return cellView;
+    NSMutableArray<NSString *> * details = [NSMutableArray array];
+    for (Field * field in self.detailFields) {
+        NSString * detail = [self stringForField:field.name ofArticle:theArticle];
+        if (!detail.vna_isBlank) {
+            [details addObject:detail];
+        }
+    }
+    cellView.detail = [details componentsJoinedByString:@" - "];
+    cellView.summary = [db fieldByName:MA_Field_Summary].isVisible ? theArticle.summary : nil;
+    cellView.link = [db fieldByName:MA_Field_Link].isVisible ? theArticle.link : nil;
+    return cellView;
 }
 
 /* selectionIndexesForProposedSelection [delegate]
@@ -804,18 +804,18 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)tableViewSelectionDidChange:(NSNotification *)aNotification
 {
-	// The article pane already shows the current article: nothing to refresh.
-	Article * article = self.selectedArticle;
-	if (article != nil && articleText.articles.firstObject == article) {
-		return;
-	}
+    // The article pane already shows the current article: nothing to refresh.
+    Article * article = self.selectedArticle;
+    if (article != nil && articleText.articles.firstObject == article) {
+        return;
+    }
 
-	[markReadTimer invalidate];
-	markReadTimer = nil;
+    [markReadTimer invalidate];
+    markReadTimer = nil;
 
-	if (!blockSelectionHandler) {
-		[self refreshArticleAtCurrentRow];
-	}
+    if (!blockSelectionHandler) {
+        [self refreshArticleAtCurrentRow];
+    }
 }
 
 // This is the common pasteboard code for an article item
@@ -881,18 +881,18 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(NSArray *)markedArticleRange
 {
-	NSMutableArray * articleArray = nil;
-	if (articleList.numberOfSelectedRows > 0) {
-		NSIndexSet * rowIndexes = articleList.selectedRowIndexes;
-		NSUInteger  rowIndex = rowIndexes.firstIndex;
+    NSMutableArray * articleArray = nil;
+    if (articleList.numberOfSelectedRows > 0) {
+        NSIndexSet * rowIndexes = articleList.selectedRowIndexes;
+        NSUInteger  rowIndex = rowIndexes.firstIndex;
 
-		articleArray = [NSMutableArray arrayWithCapacity:rowIndexes.count];
-		while (rowIndex != NSNotFound) {
-			[articleArray addObject:self.articleController.allArticles[rowIndex]];
-			rowIndex = [rowIndexes indexGreaterThanIndex:rowIndex];
-		}
-	}
-	return [articleArray copy];
+        articleArray = [NSMutableArray arrayWithCapacity:rowIndexes.count];
+        while (rowIndex != NSNotFound) {
+            [articleArray addObject:self.articleController.allArticles[rowIndex]];
+            rowIndex = [rowIndexes indexGreaterThanIndex:rowIndex];
+        }
+    }
+    return [articleArray copy];
 }
 
 /* itemsForMarkedRange
@@ -907,7 +907,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)dealloc
 {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [userDefaults removeObserver:self
                       forKeyPath:MAPref_ShowStatusBar
@@ -921,7 +921,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
     [userDefaults removeObserver:self
                       forKeyPath:MAPref_AlternateArticleListRowColors
                          context:VNAArticleListViewObserverContext];
-	[articleList setDelegate:nil];
+    [articleList setDelegate:nil];
 }
 
 // MARK: Key-value observation

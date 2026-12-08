@@ -482,8 +482,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         // if authentication infos are present, try basic authentication first
         if (![folder.username isEqualToString:@""]) {
             NSString* usernameAndPassword = [NSString vna_toBase64String:[NSString stringWithFormat:@"%@:%@", folder.username, folder.password]];
-			[myRequest setValue:[NSString stringWithFormat:@"Basic %@", usernameAndPassword] forHTTPHeaderField:@"Authorization"];
-		}
+            [myRequest setValue:[NSString stringWithFormat:@"Basic %@", usernameAndPassword] forHTTPHeaderField:@"Authorization"];
+        }
 
 
         __weak typeof(self)weakSelf = self;
@@ -630,7 +630,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 
 - (NSString *)getOrCalculateArticleGuid:(id<VNAFeedItem>)newsItem folderId:(NSInteger)folderId articles:(NSMutableArray *)articleArray articleGuidArray:(NSMutableArray *)articleGuidArray {
     NSString * articleGuid = newsItem.guid;
-    
+
     // This routine attempts to synthesize a GUID from an incomplete item that lacks an
     // ID field. Generally we'll have three things to work from: a link, a title and a
     // description. The link alone is not sufficiently unique and I've seen feeds where

@@ -151,9 +151,9 @@ NSString * const MA_Field_HasEnclosure = @"HasEnclosure";
 
 /* Accessor functions
  */
--(NSString *)author				{ return articleData[MA_Field_Author]; }
--(NSString *)link				{ return articleData[MA_Field_Link]; }
--(NSString *)title				{ return articleData[MA_Field_Subject]; }
+-(NSString *)author             { return articleData[MA_Field_Author]; }
+-(NSString *)link               { return articleData[MA_Field_Link]; }
+-(NSString *)title              { return articleData[MA_Field_Subject]; }
 -(NSString *)summary
 {
     NSString * summary = articleData[MA_Field_Summary];
@@ -166,10 +166,10 @@ NSString * const MA_Field_HasEnclosure = @"HasEnclosure";
     }
     return summary;
 }
--(NSDate *)lastUpdate			{ return articleData[MA_Field_LastUpdate]; }
--(NSDate *)publicationDate		{ return articleData[MA_Field_PublicationDate]; }
--(NSString *)body				{ return articleData[MA_Field_Text]; }
--(NSString *)enclosure			{ return articleData[MA_Field_Enclosure]; }
+-(NSDate *)lastUpdate           { return articleData[MA_Field_LastUpdate]; }
+-(NSDate *)publicationDate      { return articleData[MA_Field_PublicationDate]; }
+-(NSString *)body               { return articleData[MA_Field_Text]; }
+-(NSString *)enclosure          { return articleData[MA_Field_Enclosure]; }
 
 /* containingFolder
  */

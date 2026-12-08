@@ -78,17 +78,17 @@ static NSInteger const availableMinimumFontSizes[] = { 9, 10, 11, 12, 14, 18, 24
 -(void)initializePreferences
 {
     Preferences * prefs = [Preferences standardPreferences];
-    
+
     // Populate the drop downs with the font names and sizes
     [self displaySelectedFont:prefs.articleListFont inTextField:articleFontSample];
 
     // Show folder images option
     showFolderImagesButton.state = prefs.showFolderImages ? NSControlStateValueOn : NSControlStateValueOff;
-    
+
     // Set minimum font size option
     enableMinimumFontSize.state = prefs.enableMinimumFontSize ? NSControlStateValueOn : NSControlStateValueOff;
     minimumFontSizes.enabled = prefs.enableMinimumFontSize;
-    
+
     NSUInteger i;
     [minimumFontSizes removeAllItems];
     for (i = 0; i < countOfAvailableMinimumFontSizes; ++i) {
@@ -159,7 +159,7 @@ static NSInteger const availableMinimumFontSizes[] = { 9, 10, 11, 12, 14, 18, 24
 }
 
 /* dealloc
- * Clean up and release resources. 
+ * Clean up and release resources.
  */
 -(void)dealloc
 {

@@ -23,7 +23,7 @@
 @class FoldersTree;
 
 @interface Export : NSObject
-	
+
 +(NSInteger)exportToFile:(NSString *)exportFileName from:(NSArray *)foldersArray
         inFoldersTree:(FoldersTree *)foldersTree withGroups:(BOOL)groupFlag;
 +(NSInteger)exportToFile:(NSString *)exportFileName fromFoldersTree:(FoldersTree *)foldersTree

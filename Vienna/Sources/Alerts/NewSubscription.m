@@ -44,11 +44,11 @@
  */
 -(instancetype)initWithDatabase:(Database *)newDb
 {
-	if ((self = [super init]) != nil) {
-		db = newDb;
-		editFolderId = -1;
-	}
-	return self;
+    if ((self = [super init]) != nil) {
+        db = newDb;
+        editFolderId = -1;
+    }
+    return self;
 }
 
 /* editSubscription
@@ -56,17 +56,17 @@
  */
 -(void)editSubscription:(NSWindow *)window folderId:(NSInteger)folderId
 {
-	[self loadRSSFeedBundle];
+    [self loadRSSFeedBundle];
 
-	Folder * folder = [db folderFromID:folderId];
-	if (folder != nil) {
-		editFeedURL.stringValue = folder.feedURL;
-		[self enableSaveButton];
-		editFolderId = folderId;
-		
-		// Open the edit sheet.
+    Folder * folder = [db folderFromID:folderId];
+    if (folder != nil) {
+        editFeedURL.stringValue = folder.feedURL;
+        [self enableSaveButton];
+        editFolderId = folderId;
+
+        // Open the edit sheet.
         [window beginSheet:editRSSFeedWindow completionHandler:nil];
-	}
+    }
 }
 
 /* loadRSSFeedBundle
@@ -74,12 +74,12 @@
  */
 -(void)loadRSSFeedBundle
 {
-	if (!editRSSFeedWindow) {
-		NSArray * objects;
-		[[NSBundle bundleForClass:[self class]] loadNibNamed:@"RSSFeed" owner:self topLevelObjects:&objects];
-		self.topObjects = objects;
-		[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(handleTextDidChange2:) name:NSControlTextDidChangeNotification object:editFeedURL];
-	}
+    if (!editRSSFeedWindow) {
+        NSArray * objects;
+        [[NSBundle bundleForClass:[self class]] loadNibNamed:@"RSSFeed" owner:self topLevelObjects:&objects];
+        self.topObjects = objects;
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(handleTextDidChange2:) name:NSControlTextDidChangeNotification object:editFeedURL];
+    }
 }
 
 /* doSave
@@ -87,14 +87,14 @@
  */
 -(IBAction)doSave:(id)sender
 {
-	NSString * feedURLString = editFeedURL.stringValue.vna_trimmed;
+    NSString * feedURLString = editFeedURL.stringValue.vna_trimmed;
 
-	// Save the new information to the database
+    // Save the new information to the database
     [[Database sharedManager] setFeedURL:feedURLString forFolder:editFolderId];
-	
-	// Close the window
-	[editRSSFeedWindow.sheetParent endSheet:editRSSFeedWindow];
-	[editRSSFeedWindow orderOut:self];
+
+    // Close the window
+    [editRSSFeedWindow.sheetParent endSheet:editRSSFeedWindow];
+    [editRSSFeedWindow orderOut:self];
 }
 
 /* doEditCancel
@@ -102,8 +102,8 @@
  */
 -(IBAction)doEditCancel:(id)sender
 {
-	[editRSSFeedWindow.sheetParent endSheet:editRSSFeedWindow];
-	[editRSSFeedWindow orderOut:self];
+    [editRSSFeedWindow.sheetParent endSheet:editRSSFeedWindow];
+    [editRSSFeedWindow orderOut:self];
 }
 
 /* handleTextDidChange2 [delegate]
@@ -112,7 +112,7 @@
  */
 -(void)handleTextDidChange2:(NSNotification *)aNotification
 {
-	[self enableSaveButton];
+    [self enableSaveButton];
 }
 
 /* enableSaveButton
@@ -121,8 +121,8 @@
  */
 -(void)enableSaveButton
 {
-	NSString * feedURLString = editFeedURL.stringValue;
-	saveButton.enabled = !feedURLString.vna_isBlank;
+    NSString * feedURLString = editFeedURL.stringValue;
+    saveButton.enabled = !feedURLString.vna_isBlank;
 }
 
 /* dealloc
@@ -130,6 +130,6 @@
  */
 -(void)dealloc
 {
-	[[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 @end

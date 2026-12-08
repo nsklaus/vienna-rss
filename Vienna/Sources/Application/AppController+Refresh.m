@@ -52,24 +52,24 @@
         (VNAToggleButtonToolbarItem *)[self toolbarItemWithIdentifier:@"Refresh"];
     if (self.connecting) {
         // Toggle the refresh button
-		item.action = @selector(cancelAllRefreshesToolbar:);
+        item.action = @selector(cancelAllRefreshesToolbar:);
         item.state = NSControlStateValueOn;
-	} else {
-		// Run the auto-expire now
-		Preferences * prefs = [Preferences standardPreferences];
-		[db purgeArticlesOlderThanTag:prefs.autoExpireDuration];
+    } else {
+        // Run the auto-expire now
+        Preferences * prefs = [Preferences standardPreferences];
+        [db purgeArticlesOlderThanTag:prefs.autoExpireDuration];
 
-		// Toggle the refresh button
-		item.action = @selector(refreshAllSubscriptions:);
+        // Toggle the refresh button
+        item.action = @selector(refreshAllSubscriptions:);
         item.state = NSControlStateValueOff;
 
-		[self showUnreadCountOnApplicationIconAndWindowTitle];
-		
-		// Bounce the dock icon for 1 second if the bounce method has been selected.
-		NSInteger newUnread = [RefreshManager sharedManager].countOfNewArticles;
-		if (newUnread > 0 && ((prefs.newArticlesNotification & VNANewArticlesNotificationBounce) != 0)) {
-			[NSApp requestUserAttention:NSInformationalRequest];
-		}
+        [self showUnreadCountOnApplicationIconAndWindowTitle];
+
+        // Bounce the dock icon for 1 second if the bounce method has been selected.
+        NSInteger newUnread = [RefreshManager sharedManager].countOfNewArticles;
+        if (newUnread > 0 && ((prefs.newArticlesNotification & VNANewArticlesNotificationBounce) != 0)) {
+            [NSApp requestUserAttention:NSInformationalRequest];
+        }
 
         // User notification
         if (newUnread > 0) {
@@ -111,7 +111,7 @@
                 }
             }];
         }
-	}
+    }
 }
 
 // This method is run as a result of -applicationDidFinishLaunching: or by way
@@ -159,7 +159,7 @@
 {
     os_log_info(VNA_LOG, "Refreshing icons for %lu folders", [self.foldersTree folders:0].count);
     if (!self.connecting) {
-		[[RefreshManager sharedManager] refreshFolderIconCacheForSubscriptions:[self.foldersTree folders:0]];
+        [[RefreshManager sharedManager] refreshFolderIconCacheForSubscriptions:[self.foldersTree folders:0]];
     }
 }
 
@@ -176,8 +176,8 @@
 }
 
 -(IBAction)forceRefreshSelectedSubscriptions:(id)sender {
-	NSLog(@"Force Refresh");
-	[[RefreshManager sharedManager] forceRefreshSubscriptionForFolders:self.foldersTree.selectedFolders];
+    NSLog(@"Force Refresh");
+    [[RefreshManager sharedManager] forceRefreshSubscriptionForFolders:self.foldersTree.selectedFolders];
 }
 
 /* refreshSelectedSubscriptions
@@ -186,7 +186,7 @@
  */
 -(IBAction)refreshSelectedSubscriptions:(id)sender
 {
-	[[RefreshManager sharedManager] refreshSubscriptions:self.foldersTree.selectedFolders ignoringSubscriptionStatus:YES];
+    [[RefreshManager sharedManager] refreshSubscriptions:self.foldersTree.selectedFolders ignoringSubscriptionStatus:YES];
 }
 
 /* cancelAllRefreshesToolbar
@@ -194,7 +194,7 @@
  */
 -(IBAction)cancelAllRefreshesToolbar:(id)sender
 {
-	[self cancelAllRefreshes:sender];
+    [self cancelAllRefreshes:sender];
 }
 
 /* cancelAllRefreshes
@@ -203,7 +203,7 @@
  */
 -(IBAction)cancelAllRefreshes:(id)sender
 {
-	[[RefreshManager sharedManager] cancelAll];
+    [[RefreshManager sharedManager] cancelAll];
 }
 
 @end

@@ -77,71 +77,71 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 -(instancetype)init
 {
     if ((self = [super init]) != nil) {
-		isBacktracking = NO;
-		currentFolderId = -1;
-		articleToPreserve = nil;
-		guidOfArticleToSelect = nil;
-		firstUnreadArticleRequired = NO;
+        isBacktracking = NO;
+        currentFolderId = -1;
+        articleToPreserve = nil;
+        guidOfArticleToSelect = nil;
+        firstUnreadArticleRequired = NO;
         _filterModeLabel = @"";
 
-		// Set default values to generate article sort descriptors
-		articleSortSpecifiers = @{
-								  MA_Field_Folder: @{
-										  @"key": @"containingFolder.name",
-										  @"selector": NSStringFromSelector(@selector(compare:))
-										  },
-								  MA_Field_Read: @{
-										  @"key": @"isRead",
-										  @"selector": NSStringFromSelector(@selector(compare:))
-										  },
-								  MA_Field_Flagged: @{
-										  @"key": @"isFlagged",
-										  @"selector": NSStringFromSelector(@selector(compare:))
-										  },
-								  MA_Field_LastUpdate: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_LastUpdate],
-										  @"selector": NSStringFromSelector(@selector(compare:))
-										  },
-								  MA_Field_PublicationDate: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_PublicationDate],
-										  @"selector": NSStringFromSelector(@selector(compare:))
-										  },
-								  MA_Field_Author: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_Author],
-										  @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
-										  },
-								  MA_Field_Subject: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_Subject],
-										  @"selector": NSStringFromSelector(@selector(vna_caseInsensitiveNumericCompare:))
-										  },
-								  MA_Field_Link: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_Link],
-										  @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
-										  },
-								  MA_Field_Summary: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_Summary],
-										  @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
-										  },
-								  MA_Field_HasEnclosure: @{
-										  @"key": @"hasEnclosure",
-										  @"selector": NSStringFromSelector(@selector(compare:))
-										  },
-								  MA_Field_Enclosure: @{
-										  @"key": @"enclosure",
-										  @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
-										  },
-								  };
+        // Set default values to generate article sort descriptors
+        articleSortSpecifiers = @{
+                                  MA_Field_Folder: @{
+                                          @"key": @"containingFolder.name",
+                                          @"selector": NSStringFromSelector(@selector(compare:))
+                                          },
+                                  MA_Field_Read: @{
+                                          @"key": @"isRead",
+                                          @"selector": NSStringFromSelector(@selector(compare:))
+                                          },
+                                  MA_Field_Flagged: @{
+                                          @"key": @"isFlagged",
+                                          @"selector": NSStringFromSelector(@selector(compare:))
+                                          },
+                                  MA_Field_LastUpdate: @{
+                                          @"key": [@"articleData." stringByAppendingString:MA_Field_LastUpdate],
+                                          @"selector": NSStringFromSelector(@selector(compare:))
+                                          },
+                                  MA_Field_PublicationDate: @{
+                                          @"key": [@"articleData." stringByAppendingString:MA_Field_PublicationDate],
+                                          @"selector": NSStringFromSelector(@selector(compare:))
+                                          },
+                                  MA_Field_Author: @{
+                                          @"key": [@"articleData." stringByAppendingString:MA_Field_Author],
+                                          @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
+                                          },
+                                  MA_Field_Subject: @{
+                                          @"key": [@"articleData." stringByAppendingString:MA_Field_Subject],
+                                          @"selector": NSStringFromSelector(@selector(vna_caseInsensitiveNumericCompare:))
+                                          },
+                                  MA_Field_Link: @{
+                                          @"key": [@"articleData." stringByAppendingString:MA_Field_Link],
+                                          @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
+                                          },
+                                  MA_Field_Summary: @{
+                                          @"key": [@"articleData." stringByAppendingString:MA_Field_Summary],
+                                          @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
+                                          },
+                                  MA_Field_HasEnclosure: @{
+                                          @"key": @"hasEnclosure",
+                                          @"selector": NSStringFromSelector(@selector(compare:))
+                                          },
+                                  MA_Field_Enclosure: @{
+                                          @"key": @"enclosure",
+                                          @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
+                                          },
+                                  };
 
-		// Pre-set sort to what was saved in the preferences
-		Preferences * prefs = [Preferences standardPreferences];
-		[self setSortColumnIdentifier:[prefs stringForKey:MAPref_SortColumn]];
-		
-		// Create a backtrack array
-		backtrackArray = [[BackTrackArray alloc] initWithMaximum:prefs.backTrackQueueSize];
-		
-		// Register for notifications
-		NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
-		[nc addObserver:self selector:@selector(handleArticleListContentChange:) name:MA_Notify_ArticleListContentChange object:nil];
+        // Pre-set sort to what was saved in the preferences
+        Preferences * prefs = [Preferences standardPreferences];
+        [self setSortColumnIdentifier:[prefs stringForKey:MAPref_SortColumn]];
+
+        // Create a backtrack array
+        backtrackArray = [[BackTrackArray alloc] initWithMaximum:prefs.backTrackQueueSize];
+
+        // Register for notifications
+        NSNotificationCenter * nc = [NSNotificationCenter defaultCenter];
+        [nc addObserver:self selector:@selector(handleArticleListContentChange:) name:MA_Notify_ArticleListContentChange object:nil];
         [nc addObserver:self selector:@selector(handleArticleListStateChange:) name:MA_Notify_ArticleListStateChange object:nil];
         [nc addObserver:self
                selector:@selector(folderNameChanged:)
@@ -162,7 +162,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 }
 
 -(void)loadView {
-	self.view = [self mainArticleView];
+    self.view = [self mainArticleView];
 }
 
 /* setLayout
@@ -170,20 +170,20 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)setLayout:(NSInteger)newLayout
 {
-	Article * currentSelectedArticle = self.selectedArticle;
+    Article * currentSelectedArticle = self.selectedArticle;
 
-	self.mainArticleView = self.articleListView;
-	self.filterBarViewController = self.articleListView.filterBarViewController;
+    self.mainArticleView = self.articleListView;
+    self.filterBarViewController = self.articleListView.filterBarViewController;
 
     [self setFilterBarState:Preferences.standardPreferences.showFilterBar
               withAnimation:NO];
 
-	[self loadView];
-	[Preferences standardPreferences].layout = newLayout;
-	if (currentSelectedArticle != nil) {
-		[self selectFolderAndArticle:currentFolderId guid:currentSelectedArticle.guid];
-		[self ensureSelectedArticle];
-	}
+    [self loadView];
+    [Preferences standardPreferences].layout = newLayout;
+    if (currentSelectedArticle != nil) {
+        [self selectFolderAndArticle:currentFolderId guid:currentSelectedArticle.guid];
+        [self ensureSelectedArticle];
+    }
     [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_ArticleViewChange object:nil];
 
     // Show the view of the current layout in the main window.
@@ -205,7 +205,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSInteger)currentFolderId
 {
-	return currentFolderId;
+    return currentFolderId;
 }
 
 /* markedArticleRange
@@ -214,7 +214,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSArray *)markedArticleRange
 {
-	return mainArticleView.markedArticleRange;
+    return mainArticleView.markedArticleRange;
 }
 
 /* itemsForMarkedRange
@@ -230,7 +230,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)saveTableSettings
 {
-	[mainArticleView saveTableSettings];
+    [mainArticleView saveTableSettings];
 }
 
 /* selectedArticle
@@ -238,7 +238,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(Article *)selectedArticle
 {
-	return mainArticleView.selectedArticle;
+    return mainArticleView.selectedArticle;
 }
 
 /* allArticles
@@ -246,7 +246,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSArray *)allArticles
 {
-	return currentArrayOfArticles;
+    return currentArrayOfArticles;
 }
 
 /* ensureSelectedArticle
@@ -263,7 +263,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSString *)sortColumnIdentifier
 {
-	return sortColumnIdentifier;
+    return sortColumnIdentifier;
 }
 
 /* setSortColumnIdentifier
@@ -271,7 +271,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)setSortColumnIdentifier:(NSString *)str
 {
-	sortColumnIdentifier = str;
+    sortColumnIdentifier = str;
 }
 
 /* sortByIdentifier
@@ -279,31 +279,31 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)sortByIdentifier:(NSString *)columnName
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	NSMutableArray * descriptors = [NSMutableArray arrayWithArray:prefs.articleSortDescriptors];
-	
-	if ([sortColumnIdentifier isEqualToString:columnName]) {
-		descriptors[0] = [descriptors[0] reversedSortDescriptor];
-	} else {
-		[self setSortColumnIdentifier:columnName];
-		[prefs setObject:sortColumnIdentifier forKey:MAPref_SortColumn];
-		NSSortDescriptor * sortDescriptor;
-		NSDictionary * specifier = [articleSortSpecifiers valueForKey:sortColumnIdentifier];
-		NSUInteger index = [[descriptors valueForKey:@"key"] indexOfObject:[specifier valueForKey:@"key"]];
+    Preferences * prefs = [Preferences standardPreferences];
+    NSMutableArray * descriptors = [NSMutableArray arrayWithArray:prefs.articleSortDescriptors];
 
-		if (index == NSNotFound) {
-			// Dates should be sorted initially in descending order
-			// MIGHT DO : Add a key to articleSortSpecifiers for a default sort order
-			BOOL ascending = [columnName isEqualToString:MA_Field_PublicationDate] || [columnName isEqualToString:MA_Field_LastUpdate] ? NO : YES;
-			sortDescriptor = [[NSSortDescriptor alloc] initWithKey:[specifier valueForKey:@"key"] ascending:ascending selector:NSSelectorFromString([specifier valueForKey:@"selector"])];
-		} else {
-			sortDescriptor = descriptors[index];
-			[descriptors removeObjectAtIndex:index];
-		}
-		[descriptors insertObject:sortDescriptor atIndex:0];
-	}
-	prefs.articleSortDescriptors = descriptors;
-	[mainArticleView refreshFolder:VNARefreshSortAndRedraw];
+    if ([sortColumnIdentifier isEqualToString:columnName]) {
+        descriptors[0] = [descriptors[0] reversedSortDescriptor];
+    } else {
+        [self setSortColumnIdentifier:columnName];
+        [prefs setObject:sortColumnIdentifier forKey:MAPref_SortColumn];
+        NSSortDescriptor * sortDescriptor;
+        NSDictionary * specifier = [articleSortSpecifiers valueForKey:sortColumnIdentifier];
+        NSUInteger index = [[descriptors valueForKey:@"key"] indexOfObject:[specifier valueForKey:@"key"]];
+
+        if (index == NSNotFound) {
+            // Dates should be sorted initially in descending order
+            // MIGHT DO : Add a key to articleSortSpecifiers for a default sort order
+            BOOL ascending = [columnName isEqualToString:MA_Field_PublicationDate] || [columnName isEqualToString:MA_Field_LastUpdate] ? NO : YES;
+            sortDescriptor = [[NSSortDescriptor alloc] initWithKey:[specifier valueForKey:@"key"] ascending:ascending selector:NSSelectorFromString([specifier valueForKey:@"selector"])];
+        } else {
+            sortDescriptor = descriptors[index];
+            [descriptors removeObjectAtIndex:index];
+        }
+        [descriptors insertObject:sortDescriptor atIndex:0];
+    }
+    prefs.articleSortDescriptors = descriptors;
+    [mainArticleView refreshFolder:VNARefreshSortAndRedraw];
 }
 
 /* sortIsAscending
@@ -311,12 +311,12 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(BOOL)sortIsAscending
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	NSMutableArray * descriptors = [NSMutableArray arrayWithArray:prefs.articleSortDescriptors];
-	NSSortDescriptor * sortDescriptor = descriptors[0];
-	BOOL ascending = sortDescriptor.ascending;
-	
-	return ascending;
+    Preferences * prefs = [Preferences standardPreferences];
+    NSMutableArray * descriptors = [NSMutableArray arrayWithArray:prefs.articleSortDescriptors];
+    NSSortDescriptor * sortDescriptor = descriptors[0];
+    BOOL ascending = sortDescriptor.ascending;
+
+    return ascending;
 }
 
 /* sortAscending
@@ -324,16 +324,16 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)sortAscending:(BOOL)newAscending
 {
-	Preferences * prefs = [Preferences standardPreferences];
-	NSMutableArray * descriptors = [NSMutableArray arrayWithArray:prefs.articleSortDescriptors];
-	NSSortDescriptor * sortDescriptor = descriptors[0];
-	
-	BOOL existingAscending = sortDescriptor.ascending;
-	if ( newAscending != existingAscending ) {
-		descriptors[0] = sortDescriptor.reversedSortDescriptor;
-		prefs.articleSortDescriptors = descriptors;
-		[mainArticleView refreshFolder:VNARefreshSortAndRedraw];
-	}
+    Preferences * prefs = [Preferences standardPreferences];
+    NSMutableArray * descriptors = [NSMutableArray arrayWithArray:prefs.articleSortDescriptors];
+    NSSortDescriptor * sortDescriptor = descriptors[0];
+
+    BOOL existingAscending = sortDescriptor.ascending;
+    if ( newAscending != existingAscending ) {
+        descriptors[0] = sortDescriptor.reversedSortDescriptor;
+        prefs.articleSortDescriptors = descriptors;
+        [mainArticleView refreshFolder:VNARefreshSortAndRedraw];
+    }
 }
 
 /* sortArticles
@@ -362,26 +362,26 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)displayFirstUnread
 {
-	// mark current article read
-	Article * currentArticle = self.selectedArticle;
-	if (currentArticle != nil && !currentArticle.isRead) {
-		[self markReadByArray:@[currentArticle] readFlag:YES];
-	}
+    // mark current article read
+    Article * currentArticle = self.selectedArticle;
+    if (currentArticle != nil && !currentArticle.isRead) {
+        [self markReadByArray:@[currentArticle] readFlag:YES];
+    }
 
-	// If there are any unread articles then select the first one in the
-	// first folder.
-	if ([Database sharedManager].countOfUnread > 0) {
-		// Get the first folder with unread articles.
-		NSInteger firstFolderWithUnread = self.foldersTree.firstFolderWithUnread;
-		if (firstFolderWithUnread == currentFolderId) {
+    // If there are any unread articles then select the first one in the
+    // first folder.
+    if ([Database sharedManager].countOfUnread > 0) {
+        // Get the first folder with unread articles.
+        NSInteger firstFolderWithUnread = self.foldersTree.firstFolderWithUnread;
+        if (firstFolderWithUnread == currentFolderId) {
             [self->mainArticleView selectFirstUnreadInFolder];
-		} else {
-			// Seed in order to select the first unread article.
-			firstUnreadArticleRequired = YES;
-			// Select the folder in the tree view.
-			[self.foldersTree selectFolder:firstFolderWithUnread];
-		}
-	}
+        } else {
+            // Seed in order to select the first unread article.
+            firstUnreadArticleRequired = YES;
+            // Select the folder in the tree view.
+            [self.foldersTree selectFolder:firstFolderWithUnread];
+        }
+    }
 }
 
 /* displayNextUnread
@@ -390,30 +390,30 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)displayNextUnread
 {
-	Article * currentArticle = self.selectedArticle;
-	BOOL currentIsUnread = currentArticle != nil && !currentArticle.isRead;
+    Article * currentArticle = self.selectedArticle;
+    BOOL currentIsUnread = currentArticle != nil && !currentArticle.isRead;
 
-	// If there are any other unread articles then select the next one
-	if ([Database sharedManager].countOfUnread > (currentIsUnread ? 1 : 0)) {
-		// Search other articles in the same folder, starting from current position
+    // If there are any other unread articles then select the next one
+    if ([Database sharedManager].countOfUnread > (currentIsUnread ? 1 : 0)) {
+        // Search other articles in the same folder, starting from current position
         if (!mainArticleView.viewNextUnreadInFolder) {
-			// If nothing found and smart folder, search if we have other fresh articles from same folder
-			Folder * currentFolder = [[Database sharedManager] folderFromID:currentFolderId];
-			if (currentFolder.type == VNAFolderTypeSmart || currentFolder.type == VNAFolderTypeTrash || currentFolder.type == VNAFolderTypeSearch) {
+            // If nothing found and smart folder, search if we have other fresh articles from same folder
+            Folder * currentFolder = [[Database sharedManager] folderFromID:currentFolderId];
+            if (currentFolder.type == VNAFolderTypeSmart || currentFolder.type == VNAFolderTypeTrash || currentFolder.type == VNAFolderTypeSearch) {
                 if (!mainArticleView.selectFirstUnreadInFolder) {
-					[self displayNextFolderWithUnread];
-				}
-			} else {
-				[self displayNextFolderWithUnread];
-			}
-		}
-	}
+                    [self displayNextFolderWithUnread];
+                }
+            } else {
+                [self displayNextFolderWithUnread];
+            }
+        }
+    }
 
-	// Mark read the article we left, once the next one is selected: with an unread
-	// filter it leaves the list, which must not shift the search for the next one.
-	if (currentIsUnread) {
-		[self markReadByArray:@[currentArticle] readFlag:YES];
-	}
+    // Mark read the article we left, once the next one is selected: with an unread
+    // filter it leaves the list, which must not shift the search for the next one.
+    if (currentIsUnread) {
+        [self markReadByArray:@[currentArticle] readFlag:YES];
+    }
 }
 
 /* displayNextFolderWithUnread
@@ -422,12 +422,12 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)displayNextFolderWithUnread
 {
-	NSInteger nextFolderWithUnread = [self.foldersTree nextFolderWithUnread:currentFolderId];
-	if (nextFolderWithUnread != -1) {
-		// Seed in order to select the first unread article.
-		firstUnreadArticleRequired = YES;
-		[self.foldersTree selectFolder:nextFolderWithUnread];
-	}
+    NSInteger nextFolderWithUnread = [self.foldersTree nextFolderWithUnread:currentFolderId];
+    if (nextFolderWithUnread != -1) {
+        // Seed in order to select the first unread article.
+        firstUnreadArticleRequired = YES;
+        [self.foldersTree selectFolder:nextFolderWithUnread];
+    }
 }
 
 /* displayFolder
@@ -440,15 +440,15 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     // We don't filter when we switch folders.
     self.filterString = @"";
 
-	if (currentFolderId != newFolderId && newFolderId != 0) {
-		// Deselect all in current folder.
-		// Otherwise, the new folder might attempt to preserve selection.
-		// This can happen with smart folders, which have the same articles as other folders.
-		[mainArticleView scrollToArticle:nil];
+    if (currentFolderId != newFolderId && newFolderId != 0) {
+        // Deselect all in current folder.
+        // Otherwise, the new folder might attempt to preserve selection.
+        // This can happen with smart folders, which have the same articles as other folders.
+        [mainArticleView scrollToArticle:nil];
 
-		currentFolderId = newFolderId;
-		[self reloadArrayOfArticles];
-	}
+        currentFolderId = newFolderId;
+        [self reloadArrayOfArticles];
+    }
     [self setFilterBarPlaceholderStringForFolderID:newFolderId];
 }
 
@@ -457,18 +457,18 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)selectFolderAndArticle:(NSInteger)folderId guid:(NSString *)guid
 {
-	// If we're in the right folder, select the article
-	if (folderId == currentFolderId) {
-		if (guid != nil) {
-			[mainArticleView scrollToArticle:guid];
-		}
-	} else {
-		// We seed guidOfArticleToSelect so that
-		// after notification of folder selection change has been processed,
-		// it will select the requisite article on our behalf.
-		guidOfArticleToSelect = guid;
-		[self.foldersTree selectFolder:folderId];
-	}
+    // If we're in the right folder, select the article
+    if (folderId == currentFolderId) {
+        if (guid != nil) {
+            [mainArticleView scrollToArticle:guid];
+        }
+    } else {
+        // We seed guidOfArticleToSelect so that
+        // after notification of folder selection change has been processed,
+        // it will select the requisite article on our behalf.
+        guidOfArticleToSelect = guid;
+        [self.foldersTree selectFolder:folderId];
+    }
 }
 
 /* reloadArrayOfArticles
@@ -518,7 +518,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
         [self->mainArticleView selectFirstUnreadInFolder];
         self->firstUnreadArticleRequired = NO;
     }
-    
+
     // Never leave the article list without a selection
     if (self.selectedArticle == nil) {
         [self->mainArticleView selectFirstUnreadInFolder];
@@ -541,7 +541,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)refilterArrayOfArticles
 {
-	self.currentArrayOfArticles = [self applyFilter:folderArrayOfArticles];
+    self.currentArrayOfArticles = [self applyFilter:folderArrayOfArticles];
 }
 
 /* applyFilter
@@ -550,28 +550,28 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSArray<Article *> *)applyFilter:(NSArray<Article *> *)unfilteredArray
 {
-	NSMutableArray * filteredArray = [NSMutableArray arrayWithArray:unfilteredArray];
-	
-	NSString * guidOfArticleToPreserve = articleToPreserve.guid;
-	
-	NSInteger filterMode = [Preferences standardPreferences].filterMode;
-	for (NSInteger index = filteredArray.count; index > 0; --index) {
+    NSMutableArray * filteredArray = [NSMutableArray arrayWithArray:unfilteredArray];
+
+    NSString * guidOfArticleToPreserve = articleToPreserve.guid;
+
+    NSInteger filterMode = [Preferences standardPreferences].filterMode;
+    for (NSInteger index = filteredArray.count; index > 0; --index) {
         NSInteger tabIndex = index - 1;
         Article * article = filteredArray[tabIndex];
-		if (guidOfArticleToPreserve != nil
-			&& article.folderId == articleToPreserve.folderId 
-			&& [article.guid isEqualToString:guidOfArticleToPreserve]) {
-			guidOfArticleToPreserve = nil;
-		} else if ([self filterArticle:article usingMode:filterMode] == false) {
-			[filteredArray removeObjectAtIndex:tabIndex];
+        if (guidOfArticleToPreserve != nil
+            && article.folderId == articleToPreserve.folderId
+            && [article.guid isEqualToString:guidOfArticleToPreserve]) {
+            guidOfArticleToPreserve = nil;
+        } else if ([self filterArticle:article usingMode:filterMode] == false) {
+            [filteredArray removeObjectAtIndex:tabIndex];
         }
-	}
-	
-	if (guidOfArticleToPreserve != nil) {
-		[filteredArray addObject:articleToPreserve];
-	}
-	
-	return [filteredArray copy];
+    }
+
+    if (guidOfArticleToPreserve != nil) {
+        [filteredArray addObject:articleToPreserve];
+    }
+
+    return [filteredArray copy];
 }
 
 /* markDeletedUndo
@@ -579,7 +579,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markDeletedUndo:(id)anObject
 {
-	[self markDeletedByArray:(NSArray *)anObject deleteFlag:NO];
+    [self markDeletedByArray:(NSArray *)anObject deleteFlag:NO];
 }
 
 /* markUndeletedUndo
@@ -587,7 +587,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markUndeletedUndo:(id)anObject
 {
-	[self markDeletedByArray:(NSArray *)anObject deleteFlag:YES];
+    [self markDeletedByArray:(NSArray *)anObject deleteFlag:YES];
 }
 
 /* markDeletedByArray
@@ -595,130 +595,130 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  * the articles.
  */
 -(void)markDeletedByArray:(NSArray *)articleArray deleteFlag:(BOOL)deleteFlag
-{	
-	// Set up to undo this action
-	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
-	SEL markDeletedUndoAction = deleteFlag ? @selector(markDeletedUndo:) : @selector(markUndeletedUndo:);
-	[undoManager registerUndoWithTarget:self selector:markDeletedUndoAction object:articleArray];
+{
+    // Set up to undo this action
+    NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
+    SEL markDeletedUndoAction = deleteFlag ? @selector(markDeletedUndo:) : @selector(markUndeletedUndo:);
+    [undoManager registerUndoWithTarget:self selector:markDeletedUndoAction object:articleArray];
     [undoManager setActionName:NSLocalizedStringWithDefaultValue(@"delete.undoAction",
                                                                  nil,
                                                                  NSBundle.mainBundle,
                                                                  @"Delete",
                                                                  @"Name of an undo/redo action in the menu bar's Edit menu.")];
-	
-	// We will make a new copy of currentArrayOfArticles and folderArrayOfArticles with the selected articles removed.
-	NSMutableArray * currentArrayCopy = [NSMutableArray arrayWithArray:currentArrayOfArticles];
-	NSMutableArray * folderArrayCopy = [NSMutableArray arrayWithArray:folderArrayOfArticles];
-	__block BOOL needReload = NO;
-	
-	NSString * guidToSelect = nil;
+
+    // We will make a new copy of currentArrayOfArticles and folderArrayOfArticles with the selected articles removed.
+    NSMutableArray * currentArrayCopy = [NSMutableArray arrayWithArray:currentArrayOfArticles];
+    NSMutableArray * folderArrayCopy = [NSMutableArray arrayWithArray:folderArrayOfArticles];
+    __block BOOL needReload = NO;
+
+    NSString * guidToSelect = nil;
 
     // if we mark deleted, mark also read and unflagged
-	if (deleteFlag) {
-	    [self innerMarkReadByRefsArray:articleArray readFlag:YES];
+    if (deleteFlag) {
+        [self innerMarkReadByRefsArray:articleArray readFlag:YES];
         [self innerMarkFlaggedByArray:articleArray flagged:NO];
-		
-		if ([currentArrayOfArticles firstObjectCommonWithArray:articleArray] != nil) {
-			guidToSelect = [self articleToSelectAfterRemoving:articleArray fromArray:currentArrayOfArticles].guid;
-			// Deselect all now, we will select article after refresh
-			[mainArticleView scrollToArticle:nil];
-		}
-	}
 
-	// Iterate over every selected article in the table and set the deleted
-	// flag on the article while simultaneously removing it from our copies
-	for (Article * theArticle in articleArray) {
+        if ([currentArrayOfArticles firstObjectCommonWithArray:articleArray] != nil) {
+            guidToSelect = [self articleToSelectAfterRemoving:articleArray fromArray:currentArrayOfArticles].guid;
+            // Deselect all now, we will select article after refresh
+            [mainArticleView scrollToArticle:nil];
+        }
+    }
+
+    // Iterate over every selected article in the table and set the deleted
+    // flag on the article while simultaneously removing it from our copies
+    for (Article * theArticle in articleArray) {
         [[Database sharedManager] markArticleDeleted:theArticle.folderId guid:theArticle.guid isDeleted:deleteFlag];
         theArticle.deleted = deleteFlag;
-		if (![currentArrayOfArticles containsObject:theArticle]) {
-			needReload = YES;
-		} else if (deleteFlag && (currentFolderId != [Database sharedManager].trashFolderId)) {
-			[currentArrayCopy removeObject:theArticle];
-			[folderArrayCopy removeObject:theArticle];
-		} else if (!deleteFlag && (currentFolderId == [Database sharedManager].trashFolderId)) {
-			[currentArrayCopy removeObject:theArticle];
-			[folderArrayCopy removeObject:theArticle];
-		} else {
-			needReload = YES;
-		}
-	}
+        if (![currentArrayOfArticles containsObject:theArticle]) {
+            needReload = YES;
+        } else if (deleteFlag && (currentFolderId != [Database sharedManager].trashFolderId)) {
+            [currentArrayCopy removeObject:theArticle];
+            [folderArrayCopy removeObject:theArticle];
+        } else if (!deleteFlag && (currentFolderId == [Database sharedManager].trashFolderId)) {
+            [currentArrayCopy removeObject:theArticle];
+            [folderArrayCopy removeObject:theArticle];
+        } else {
+            needReload = YES;
+        }
+    }
 
-	self.currentArrayOfArticles = currentArrayCopy;
-	self.folderArrayOfArticles = folderArrayCopy;
-	if (needReload) {
-		[self reloadArrayOfArticles];
-	} else {
-		[mainArticleView refreshFolder:VNARefreshRedrawList];
-		if (currentArrayOfArticles.count > 0u) {
-			if (guidToSelect != nil) {
-				[mainArticleView scrollToArticle:guidToSelect];
-			}
-			[mainArticleView ensureSelectedArticle];
-		} else {
-			[NSApp.mainWindow makeFirstResponder:self.foldersTree.mainView];
-		}
-	}
+    self.currentArrayOfArticles = currentArrayCopy;
+    self.folderArrayOfArticles = folderArrayCopy;
+    if (needReload) {
+        [self reloadArrayOfArticles];
+    } else {
+        [mainArticleView refreshFolder:VNARefreshRedrawList];
+        if (currentArrayOfArticles.count > 0u) {
+            if (guidToSelect != nil) {
+                [mainArticleView scrollToArticle:guidToSelect];
+            }
+            [mainArticleView ensureSelectedArticle];
+        } else {
+            [NSApp.mainWindow makeFirstResponder:self.foldersTree.mainView];
+        }
+    }
 }
 
 /* deleteArticlesByArray
  * Physically delete all selected articles in the article list.
  */
 -(void)deleteArticlesByArray:(NSArray *)articleArray
-{		
-	// Make a new copy of currentArrayOfArticles and folderArrayOfArticles with the selected article removed.
-	NSMutableArray * currentArrayCopy = [NSMutableArray arrayWithArray:currentArrayOfArticles];
-	NSMutableArray * folderArrayCopy = [NSMutableArray arrayWithArray:folderArrayOfArticles];
-	
-	[self innerMarkReadByRefsArray:articleArray readFlag:YES];
-	
-	NSString * guidToSelect = nil;
-	Article * firstArticle = articleArray.firstObject;
-	// Should always be true
-	if (firstArticle != nil) {
-		// We want to select the next non-deleted article
-		NSUInteger articleIndex = [currentArrayOfArticles indexOfObject:firstArticle];
-		if (articleIndex != NSNotFound) {
-			NSUInteger count = currentArrayOfArticles.count;
-			for (NSUInteger i = articleIndex + 1; i < count; ++i) {
-                Article * nextArticle = currentArrayOfArticles[i];
-				if (![articleArray containsObject:nextArticle]) {
-					guidToSelect = nextArticle.guid;
-					break;
-				}
-			}
-			
-			// Otherwise, we want to select the previous article.
-			if (guidToSelect == nil && articleIndex > 0) {
-                Article * nextArticle = currentArrayOfArticles[articleIndex - 1];
-				guidToSelect = nextArticle.guid;
-			}
-			
-			// Deselect all now, we will select article after refresh
-			[mainArticleView scrollToArticle:nil];
-		}
-	}
+{
+    // Make a new copy of currentArrayOfArticles and folderArrayOfArticles with the selected article removed.
+    NSMutableArray * currentArrayCopy = [NSMutableArray arrayWithArray:currentArrayOfArticles];
+    NSMutableArray * folderArrayCopy = [NSMutableArray arrayWithArray:folderArrayOfArticles];
 
-	// Iterate over every selected article in the table and remove it from
-	// the database.
-	for (Article * theArticle in articleArray) {
-		if ([[Database sharedManager] deleteArticle:theArticle]) {
+    [self innerMarkReadByRefsArray:articleArray readFlag:YES];
+
+    NSString * guidToSelect = nil;
+    Article * firstArticle = articleArray.firstObject;
+    // Should always be true
+    if (firstArticle != nil) {
+        // We want to select the next non-deleted article
+        NSUInteger articleIndex = [currentArrayOfArticles indexOfObject:firstArticle];
+        if (articleIndex != NSNotFound) {
+            NSUInteger count = currentArrayOfArticles.count;
+            for (NSUInteger i = articleIndex + 1; i < count; ++i) {
+                Article * nextArticle = currentArrayOfArticles[i];
+                if (![articleArray containsObject:nextArticle]) {
+                    guidToSelect = nextArticle.guid;
+                    break;
+                }
+            }
+
+            // Otherwise, we want to select the previous article.
+            if (guidToSelect == nil && articleIndex > 0) {
+                Article * nextArticle = currentArrayOfArticles[articleIndex - 1];
+                guidToSelect = nextArticle.guid;
+            }
+
+            // Deselect all now, we will select article after refresh
+            [mainArticleView scrollToArticle:nil];
+        }
+    }
+
+    // Iterate over every selected article in the table and remove it from
+    // the database.
+    for (Article * theArticle in articleArray) {
+        if ([[Database sharedManager] deleteArticle:theArticle]) {
             theArticle.deleted = YES;
             [currentArrayCopy removeObject:theArticle];
-			[folderArrayCopy removeObject:theArticle];
-		}
-	}
-	self.currentArrayOfArticles = currentArrayCopy;
-	self.folderArrayOfArticles = folderArrayCopy;
-	[mainArticleView refreshFolder:VNARefreshRedrawList];
+            [folderArrayCopy removeObject:theArticle];
+        }
+    }
+    self.currentArrayOfArticles = currentArrayCopy;
+    self.folderArrayOfArticles = folderArrayCopy;
+    [mainArticleView refreshFolder:VNARefreshRedrawList];
 
-	// Ensure there's a valid selection
+    // Ensure there's a valid selection
     if (currentArrayOfArticles.count > 0u) {
-		if (guidToSelect != nil) {
-			[mainArticleView scrollToArticle:guidToSelect];
-		}
-		[mainArticleView ensureSelectedArticle];
+        if (guidToSelect != nil) {
+            [mainArticleView scrollToArticle:guidToSelect];
+        }
+        [mainArticleView ensureSelectedArticle];
     } else {
-		[NSApp.mainWindow makeFirstResponder:self.foldersTree.mainView];
+        [NSApp.mainWindow makeFirstResponder:self.foldersTree.mainView];
     }
 }
 
@@ -738,7 +738,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markUnflagUndo:(id)anObject
 {
-	[self markFlaggedByArray:(NSArray *)anObject flagged:NO];
+    [self markFlaggedByArray:(NSArray *)anObject flagged:NO];
 }
 
 /* markFlagUndo
@@ -746,22 +746,22 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markFlagUndo:(id)anObject
 {
-	[self markFlaggedByArray:(NSArray *)anObject flagged:YES];
+    [self markFlaggedByArray:(NSArray *)anObject flagged:YES];
 }
 
 /* markFlaggedByArray
  * Mark the specified articles in articleArray as flagged.
  */
 -(void)markFlaggedByArray:(NSArray *)articleArray flagged:(BOOL)flagged
-{	
-	// Set up to undo this action
-	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
-	SEL markFlagUndoAction = flagged ? @selector(markUnflagUndo:) : @selector(markFlagUndo:);
-	[undoManager registerUndoWithTarget:self selector:markFlagUndoAction object:articleArray];
-	[undoManager setActionName:NSLocalizedString(@"Flag", nil)];
+{
+    // Set up to undo this action
+    NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
+    SEL markFlagUndoAction = flagged ? @selector(markUnflagUndo:) : @selector(markFlagUndo:);
+    [undoManager registerUndoWithTarget:self selector:markFlagUndoAction object:articleArray];
+    [undoManager setActionName:NSLocalizedString(@"Flag", nil)];
 
     [self innerMarkFlaggedByArray:articleArray flagged:flagged];
-	[self refreshAfterChangingArticles:articleArray];
+    [self refreshAfterChangingArticles:articleArray];
 }
 
 /* innerMarkFlaggedByArray
@@ -769,12 +769,12 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)innerMarkFlaggedByArray:(NSArray *)articleArray flagged:(BOOL)flagged
 {
-	for (Article * theArticle in articleArray) {
-		[[Database sharedManager] markArticleFlagged:theArticle.folderId
+    for (Article * theArticle in articleArray) {
+        [[Database sharedManager] markArticleFlagged:theArticle.folderId
                                                 guid:theArticle.guid
                                            isFlagged:flagged];
         theArticle.flagged = flagged;
-	}
+    }
 }
 
 /* markUnreadUndo
@@ -782,7 +782,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markUnreadUndo:(id)anObject
 {
-	[self markAllReadByReferencesArray:(NSArray *)anObject readFlag:NO];
+    [self markAllReadByReferencesArray:(NSArray *)anObject readFlag:NO];
 }
 
 /* markReadUndo
@@ -790,7 +790,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markReadUndo:(id)anObject
 {
-	[self markAllReadByReferencesArray:(NSArray *)anObject readFlag:YES];
+    [self markAllReadByReferencesArray:(NSArray *)anObject readFlag:YES];
 }
 
 /* markReadByArray
@@ -798,9 +798,9 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markReadByArray:(NSArray *)articleArray readFlag:(BOOL)readFlag
 {
-	[self registerMarkReadUndo:articleArray readFlag:readFlag];
+    [self registerMarkReadUndo:articleArray readFlag:readFlag];
     [self innerMarkReadByArray:articleArray readFlag:readFlag];
-	[self refreshAfterChangingArticles:articleArray];
+    [self refreshAfterChangingArticles:articleArray];
 }
 
 /* markArticleReadWhileReading
@@ -809,10 +809,10 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markArticleReadWhileReading:(Article *)article
 {
-	[self registerMarkReadUndo:@[article] readFlag:YES];
+    [self registerMarkReadUndo:@[article] readFlag:YES];
     [self innerMarkReadByArray:@[article] readFlag:YES];
-	articleToPreserve = article;
-	[self refreshAfterChangingArticles:@[]];
+    articleToPreserve = article;
+    [self refreshAfterChangingArticles:@[]];
 }
 
 /* registerMarkReadUndo
@@ -820,14 +820,14 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)registerMarkReadUndo:(NSArray *)articleArray readFlag:(BOOL)readFlag
 {
-	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
-	SEL markReadUndoAction = readFlag ? @selector(markUnreadUndo:) : @selector(markReadUndo:);
-	[undoManager registerUndoWithTarget:self selector:markReadUndoAction object:articleArray];
-	[undoManager setActionName:NSLocalizedStringWithDefaultValue(@"markRead.undoAction",
-																 nil,
-																 NSBundle.mainBundle,
-																 @"Mark Read",
-																 @"Name of an undo/redo action in the menu bar's Edit menu.")];
+    NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
+    SEL markReadUndoAction = readFlag ? @selector(markUnreadUndo:) : @selector(markReadUndo:);
+    [undoManager registerUndoWithTarget:self selector:markReadUndoAction object:articleArray];
+    [undoManager setActionName:NSLocalizedStringWithDefaultValue(@"markRead.undoAction",
+                                                                 nil,
+                                                                 NSBundle.mainBundle,
+                                                                 @"Mark Read",
+                                                                 @"Name of an undo/redo action in the menu bar's Edit menu.")];
 }
 
 /* refreshAfterChangingArticles
@@ -839,23 +839,23 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)refreshAfterChangingArticles:(NSArray *)changedItems
 {
-	Article * selectedArticle = self.selectedArticle;
-	if (articleToPreserve != nil
-		&& (articleToPreserve != selectedArticle
-			|| [[self keysOfItems:changedItems] containsObject:[self keyOfItem:articleToPreserve]])) {
-		articleToPreserve = nil;
-	}
+    Article * selectedArticle = self.selectedArticle;
+    if (articleToPreserve != nil
+        && (articleToPreserve != selectedArticle
+            || [[self keysOfItems:changedItems] containsObject:[self keyOfItem:articleToPreserve]])) {
+        articleToPreserve = nil;
+    }
 
-	NSArray<Article *> * previousArticles = currentArrayOfArticles;
-	[mainArticleView refreshFolder:VNARefreshReapplyFilter];
+    NSArray<Article *> * previousArticles = currentArrayOfArticles;
+    [mainArticleView refreshFolder:VNARefreshReapplyFilter];
 
-	if (selectedArticle != nil && ![currentArrayOfArticles containsObject:selectedArticle]) {
-		NSMutableArray<Article *> * removedArticles = [previousArticles mutableCopy];
-		[removedArticles removeObjectsInArray:currentArrayOfArticles];
-		Article * articleToSelect = [self articleToSelectAfterRemoving:removedArticles fromArray:previousArticles];
-		[mainArticleView scrollToArticle:articleToSelect.guid];
-		[mainArticleView ensureSelectedArticle];
-	}
+    if (selectedArticle != nil && ![currentArrayOfArticles containsObject:selectedArticle]) {
+        NSMutableArray<Article *> * removedArticles = [previousArticles mutableCopy];
+        [removedArticles removeObjectsInArray:currentArrayOfArticles];
+        Article * articleToSelect = [self articleToSelectAfterRemoving:removedArticles fromArray:previousArticles];
+        [mainArticleView scrollToArticle:articleToSelect.guid];
+        [mainArticleView ensureSelectedArticle];
+    }
 }
 
 /* keyOfItem
@@ -863,7 +863,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSString *)keyOfItem:(id)item
 {
-	return [NSString stringWithFormat:@"%ld/%@", (long)[item folderId], [item guid]];
+    return [NSString stringWithFormat:@"%ld/%@", (long)[item folderId], [item guid]];
 }
 
 /* keysOfItems
@@ -871,11 +871,11 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSSet<NSString *> *)keysOfItems:(NSArray *)items
 {
-	NSMutableSet<NSString *> * keys = [NSMutableSet setWithCapacity:items.count];
-	for (id item in items) {
-		[keys addObject:[self keyOfItem:item]];
-	}
-	return keys;
+    NSMutableSet<NSString *> * keys = [NSMutableSet setWithCapacity:items.count];
+    for (id item in items) {
+        [keys addObject:[self keyOfItem:item]];
+    }
+    return keys;
 }
 
 /* articleToSelectAfterRemoving
@@ -884,23 +884,23 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(Article *)articleToSelectAfterRemoving:(NSArray<Article *> *)removedArticles fromArray:(NSArray<Article *> *)articles
 {
-	NSUInteger firstIndex = [articles indexOfObjectPassingTest:^BOOL(Article * article, NSUInteger index, BOOL * stop) {
-		return [removedArticles containsObject:article];
-	}];
-	if (firstIndex == NSNotFound) {
-		return nil;
-	}
-	for (NSUInteger index = firstIndex + 1; index < articles.count; ++index) {
-		if (![removedArticles containsObject:articles[index]]) {
-			return articles[index];
-		}
-	}
-	for (NSUInteger index = firstIndex; index > 0; --index) {
-		if (![removedArticles containsObject:articles[index - 1]]) {
-			return articles[index - 1];
-		}
-	}
-	return nil;
+    NSUInteger firstIndex = [articles indexOfObjectPassingTest:^BOOL(Article * article, NSUInteger index, BOOL * stop) {
+        return [removedArticles containsObject:article];
+    }];
+    if (firstIndex == NSNotFound) {
+        return nil;
+    }
+    for (NSUInteger index = firstIndex + 1; index < articles.count; ++index) {
+        if (![removedArticles containsObject:articles[index]]) {
+            return articles[index];
+        }
+    }
+    for (NSUInteger index = firstIndex; index > 0; --index) {
+        if (![removedArticles containsObject:articles[index - 1]]) {
+            return articles[index - 1];
+        }
+    }
+    return nil;
 }
 
 /* innerMarkReadByArray
@@ -908,13 +908,13 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)innerMarkReadByArray:(NSArray *)articleArray readFlag:(BOOL)readFlag
 {
-	for (Article * theArticle in articleArray) {
-		NSInteger folderId = theArticle.folderId;
-		if (theArticle.isRead != readFlag) {
-			[[Database sharedManager] markArticleRead:folderId guid:theArticle.guid isRead:readFlag];
-			theArticle.read = readFlag;
-		}
-	}
+    for (Article * theArticle in articleArray) {
+        NSInteger folderId = theArticle.folderId;
+        if (theArticle.isRead != readFlag) {
+            [[Database sharedManager] markArticleRead:folderId guid:theArticle.guid isRead:readFlag];
+            theArticle.read = readFlag;
+        }
+    }
 }
 
 /* innerMarkReadByRefsArray
@@ -922,15 +922,15 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)innerMarkReadByRefsArray:(NSArray *)articleArray readFlag:(BOOL)readFlag
 {
-	Database * db = [Database sharedManager];
+    Database * db = [Database sharedManager];
 
-	for (ArticleReference * articleRef in articleArray) {
-		NSInteger folderId = articleRef.folderId;
-		Folder * folder = [db folderFromID:folderId];
+    for (ArticleReference * articleRef in articleArray) {
+        NSInteger folderId = articleRef.folderId;
+        Folder * folder = [db folderFromID:folderId];
         Article * article = [folder articleFromGuid:articleRef.guid];
-		[db markArticleRead:folderId guid:articleRef.guid isRead:readFlag];
-		article.read = readFlag;
-	}
+        [db markArticleRead:folderId guid:articleRef.guid isRead:readFlag];
+        article.read = readFlag;
+    }
 }
 
 /* markAllReadUndo
@@ -938,7 +938,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markAllReadUndo:(id)anObject
 {
-	[self markAllReadByReferencesArray:(NSArray *)anObject readFlag:NO];
+    [self markAllReadByReferencesArray:(NSArray *)anObject readFlag:NO];
 }
 
 /* markAllReadRedo
@@ -946,7 +946,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markAllReadRedo:(id)anObject
 {
-	[self markAllReadByReferencesArray:(NSArray *)anObject readFlag:YES];
+    [self markAllReadByReferencesArray:(NSArray *)anObject readFlag:YES];
 }
 
 /* markAllFoldersReadByArray
@@ -961,7 +961,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
         [undoManager setActionName:NSLocalizedString(@"Mark All Read", nil)];
     }
 
-	[self refreshAfterChangingArticles:refArray];
+    [self refreshAfterChangingArticles:refArray];
 }
 
 /* wrappedMarkAllFoldersReadInArray
@@ -970,16 +970,16 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(NSArray<ArticleReference *> *)wrappedMarkAllFoldersReadInArray:(NSArray *)folderArray
 {
-	NSMutableArray * refArray = [NSMutableArray array];
-	
-	for (Folder * folder in folderArray) {
-		NSInteger folderId = folder.itemId;
-		if (folder.type == VNAFolderTypeGroup) {
-			[refArray addObjectsFromArray:[self wrappedMarkAllFoldersReadInArray:[[Database sharedManager] arrayOfFolders:folderId]]];
-		} else if (folder.type == VNAFolderTypeRSS) {
-			[refArray addObjectsFromArray:[folder arrayOfUnreadArticlesRefs]];
-			[[Database sharedManager] markFolderRead:folderId];
-		} else {
+    NSMutableArray * refArray = [NSMutableArray array];
+
+    for (Folder * folder in folderArray) {
+        NSInteger folderId = folder.itemId;
+        if (folder.type == VNAFolderTypeGroup) {
+            [refArray addObjectsFromArray:[self wrappedMarkAllFoldersReadInArray:[[Database sharedManager] arrayOfFolders:folderId]]];
+        } else if (folder.type == VNAFolderTypeRSS) {
+            [refArray addObjectsFromArray:[folder arrayOfUnreadArticlesRefs]];
+            [[Database sharedManager] markFolderRead:folderId];
+        } else {
             // For smart folders, we only mark read articles which should be visible with current filter.
             // We also need to be careful to mark articles read, both in their original folders and in current view
             NSString *filterString = self.filterString;
@@ -994,9 +994,9 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
                     visibleArticle.read = YES;
                 }
             }
-		}
-	}
-	return [refArray copy];
+        }
+    }
+    return [refArray copy];
 }
 
 /* markAllReadByReferencesArray
@@ -1004,22 +1004,22 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)markAllReadByReferencesArray:(NSArray *)refArray readFlag:(BOOL)readFlag
 {
-	Database * dbManager = [Database sharedManager];
-	
-	// Set up to undo or redo this action
-	NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
-	SEL markAllReadUndoAction = readFlag ? @selector(markAllReadUndo:) : @selector(markAllReadRedo:);
-	[undoManager registerUndoWithTarget:self selector:markAllReadUndoAction object:refArray];
-	[undoManager setActionName:NSLocalizedString(@"Mark All Read", nil)];
-	
-	for (ArticleReference *ref in refArray) {
-		NSInteger folderId = ref.folderId;
-		NSString * theGuid = ref.guid;
-		Folder * folder = [dbManager folderFromID:folderId];
+    Database * dbManager = [Database sharedManager];
+
+    // Set up to undo or redo this action
+    NSUndoManager * undoManager = NSApp.mainWindow.undoManager;
+    SEL markAllReadUndoAction = readFlag ? @selector(markAllReadUndo:) : @selector(markAllReadRedo:);
+    [undoManager registerUndoWithTarget:self selector:markAllReadUndoAction object:refArray];
+    [undoManager setActionName:NSLocalizedString(@"Mark All Read", nil)];
+
+    for (ArticleReference *ref in refArray) {
+        NSInteger folderId = ref.folderId;
+        NSString * theGuid = ref.guid;
+        Folder * folder = [dbManager folderFromID:folderId];
         Article * article = [folder articleFromGuid:theGuid];
-		[dbManager markArticleRead:folderId guid:theGuid isRead:readFlag];
-		article.read = readFlag;
-	}
+        [dbManager markArticleRead:folderId guid:theGuid isRead:readFlag];
+        article.read = readFlag;
+    }
 
     // Refresh current view, which might involve some smart folder. The whole folder
     // array is updated, not only the visible articles: an article the filter took
@@ -1039,9 +1039,9 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(void)addBacktrack:(NSString *)guid
 {
-	if (!isBacktracking) {
-		[backtrackArray addToQueue:currentFolderId guid:guid];
-	}
+    if (!isBacktracking) {
+        [backtrackArray addToQueue:currentFolderId guid:guid];
+    }
 }
 
 /* goForward
@@ -1049,14 +1049,14 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 - (IBAction)goForward:(nullable id)sender
 {
-	NSInteger folderId;
-	NSString * guid;
-	
-	if ([backtrackArray nextItemAtQueue:&folderId guidPointer:&guid]) {
-		isBacktracking = YES;
-		[self selectFolderAndArticle:folderId guid:guid];
-		isBacktracking = NO;
-	}
+    NSInteger folderId;
+    NSString * guid;
+
+    if ([backtrackArray nextItemAtQueue:&folderId guidPointer:&guid]) {
+        isBacktracking = YES;
+        [self selectFolderAndArticle:folderId guid:guid];
+        isBacktracking = NO;
+    }
 }
 
 /* goBack
@@ -1064,14 +1064,14 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 - (IBAction)goBack:(nullable id)sender
 {
-	NSInteger folderId;
-	NSString * guid;
-	
-	if ([backtrackArray previousItemAtQueue:&folderId guidPointer:&guid]) {
-		isBacktracking = YES;
-		[self selectFolderAndArticle:folderId guid:guid];
-		isBacktracking = NO;
-	}
+    NSInteger folderId;
+    NSString * guid;
+
+    if ([backtrackArray previousItemAtQueue:&folderId guidPointer:&guid]) {
+        isBacktracking = YES;
+        [self selectFolderAndArticle:folderId guid:guid];
+        isBacktracking = NO;
+    }
 }
 
 /* canGoForward
@@ -1079,7 +1079,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(BOOL)canGoForward
 {
-	return !backtrackArray.atEndOfQueue;
+    return !backtrackArray.atEndOfQueue;
 }
 
 /* canGoBack
@@ -1087,7 +1087,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
  */
 -(BOOL)canGoBack
 {
-	return !backtrackArray.atStartOfQueue;
+    return !backtrackArray.atStartOfQueue;
 }
 
 /* toggleFieldVisibility

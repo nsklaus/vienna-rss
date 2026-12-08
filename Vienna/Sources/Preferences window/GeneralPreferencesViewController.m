@@ -75,7 +75,7 @@
 -(void)initializePreferences
 {
     Preferences * prefs = [Preferences standardPreferences];
-    
+
     // Set download folder
     [self updateDownloadsPopUp:NSFileManager.defaultManager.vna_downloadsDirectory.path];
 
@@ -103,18 +103,18 @@
             [self updateDownloadsPopUp:bookmark.resolvedURL.path];
         }
     }
-    
+
     // Set whether the application is shown in the menu bar
     showAppInMenuBar.state = prefs.showAppInStatusBar ? NSControlStateValueOn : NSControlStateValueOff;
-    
+
     // Set whether links are opened in the background
     openLinksInBackground.state = prefs.openLinksInBackground ? NSControlStateValueOn : NSControlStateValueOff;
-    
+
     // Set whether links are opened in the external browser
-    
+
     // Show new articles notification options
     newArticlesNotificationBounceButton.state = ((prefs.newArticlesNotification & VNANewArticlesNotificationBounce) !=0) ? NSControlStateValueOn : NSControlStateValueOff;
-    
+
     [self refreshLinkHandler];
 }
 
@@ -131,17 +131,17 @@
     NSURL * const testURL = [NSURL URLWithString:@"feed://www.test.com"];
     NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
     NSURL *registeredAppURL = [workspace URLForApplicationToOpenURL:testURL];
-    
+
     // Clear all existing items
     [linksHandler removeAllItems];
-    
+
     // Add the current registered link handler to the start of the list. If
     // there is no current registered handler then default to Vienna.
     if (!registeredAppURL) {
         registeredAppURL = appBundle.executableURL;
         onTheList = YES;
     }
-    
+
     NSString *regAppName = [fileManager displayNameAtPath:registeredAppURL.path];
     // Maintain a table to map from the short name to the file URL for when
     // the user changes selection and we later need the file URL to register
@@ -170,16 +170,16 @@
             [appToPathMap setValue:appURL forKey:appName];
         }
     }
-    
+
     // Were we on the list? If not, add ourselves
     // complete with our icon.
     if (!onTheList) {
         [linksHandler addItemWithTitle:ourAppName image:[workspace iconForFile:appBundle.bundlePath]];
-        
+
         NSURL * fileURL = [[NSURL alloc] initFileURLWithPath:appBundle.bundlePath];
         [appToPathMap setValue:fileURL forKey:ourAppName];
     }
-    
+
     // Add a Select command so the user can manually pick a registered
     // application.
     [linksHandler.menu addItem:[NSMenuItem separatorItem]];
@@ -190,7 +190,7 @@
                                                      keyEquivalent:@""];
     selectMenuItem.tag = -1;
     [linksHandler.menu addItem:selectMenuItem];
-    
+
     // Select the registered item
     [linksHandler selectItemAtIndex:0];
 }
@@ -251,9 +251,9 @@
 {
     NSMenuItem * downloadPathItem = [downloadFolder itemAtIndex:0];
     NSImage * pathImage = [[NSWorkspace sharedWorkspace] iconForFile:downloadFolderPath];
-    
+
     pathImage.size = NSMakeSize(16, 16);
-    
+
     downloadPathItem.title = [[NSFileManager defaultManager] displayNameAtPath:downloadFolderPath];
     downloadPathItem.image = pathImage;
 
@@ -290,14 +290,14 @@
 {
     NSOpenPanel * panel = [NSOpenPanel openPanel];
     NSWindow * prefPaneWindow = linksHandler.window;
-    
+
     panel.directoryURL = [[NSFileManager defaultManager] URLForDirectory:NSApplicationDirectory inDomain:NSLocalDomainMask appropriateForURL:nil create:NO error:nil];
     panel.allowedContentTypes = @[UTTypeApplicationBundle];
     panel.prompt = NSLocalizedString(@"Select", @"Label of a button on an open panel");
     [panel beginSheetModalForWindow:prefPaneWindow completionHandler:^(NSInteger returnCode) {
         [panel orderOut:self];
         [prefPaneWindow makeKeyAndOrderFront:self];
-        
+
         if (returnCode == NSModalResponseOK) {
             typeof(self) __weak weakSelf = self;
             [self setDefaultApplicationForFeedScheme:panel.URL

@@ -33,11 +33,11 @@
  */
 -(instancetype)initWithReference:(NSString *)aGuid inFolder:(NSInteger)aFolderId
 {
-	if ((self = [super init]) != nil) {
-		guid = aGuid;
-		folderId = aFolderId;
-	}
-	return self;
+    if ((self = [super init]) != nil) {
+        guid = aGuid;
+        folderId = aFolderId;
+    }
+    return self;
 }
 
 /* makeReference
@@ -45,7 +45,7 @@
  */
 +(ArticleReference *)makeReference:(Article *)anArticle
 {
-	return [[ArticleReference alloc] initWithReference:anArticle.guid inFolder:anArticle.folderId];
+    return [[ArticleReference alloc] initWithReference:anArticle.guid inFolder:anArticle.folderId];
 }
 
 /* makeReferenceFromGUID
@@ -53,7 +53,7 @@
  */
 +(ArticleReference *)makeReferenceFromGUID:(NSString *)aGuid inFolder:(NSInteger)folderId
 {
-	return [[ArticleReference alloc] initWithReference:aGuid inFolder:folderId];
+    return [[ArticleReference alloc] initWithReference:aGuid inFolder:folderId];
 }
 
 /* guid
@@ -61,7 +61,7 @@
  */
 -(NSString *)guid
 {
-	return guid;
+    return guid;
 }
 
 /* folderId
@@ -69,7 +69,7 @@
  */
 -(NSInteger)folderId
 {
-	return folderId;
+    return folderId;
 }
 
 /* description
@@ -77,7 +77,7 @@
  */
 -(NSString *)description
 {
-	return [NSString stringWithFormat:@"%@ in folder %ld", guid, (long)folderId];
+    return [NSString stringWithFormat:@"%@ in folder %ld", guid, (long)folderId];
 }
 
 /* isEqual

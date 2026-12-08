@@ -41,30 +41,30 @@
  */
 -(IBAction)viewArticlePages:(id)sender
 {
-	NSArray * articleArray = self.articleController.markedArticleRange;
-	Article * currentArticle;
-	
-	if (articleArray.count > 0) {
-		
+    NSArray * articleArray = self.articleController.markedArticleRange;
+    Article * currentArticle;
+
+    if (articleArray.count > 0) {
+
         NSMutableArray * articlesWithLinks = [NSMutableArray arrayWithCapacity:articleArray.count];
         NSMutableArray * urls = [NSMutableArray arrayWithCapacity:articleArray.count];
-		
-		for (currentArticle in articleArray) {
-			if (currentArticle && !currentArticle.link.vna_isBlank) {
+
+        for (currentArticle in articleArray) {
+            if (currentArticle && !currentArticle.link.vna_isBlank) {
                 [articlesWithLinks addObject:currentArticle];
                 NSURL * theURL = [NSURL URLWithString:currentArticle.link];
                 if (theURL == nil) {
-					theURL = cleanedUpUrlFromString(currentArticle.link);
+                    theURL = cleanedUpUrlFromString(currentArticle.link);
                 }
                 [urls addObject:theURL];
             }
-		}
-		[self openURLsInDefaultBrowser:urls];
+        }
+        [self openURLsInDefaultBrowser:urls];
 
         if ([[Preferences standardPreferences] boolForKey:MAPref_MarkReadOnOpen] && !db.readOnly) {
             [self.articleController markReadByArray:articlesWithLinks readFlag:YES];
         }
-	}
+    }
 }
 
 // Returns the first view inside `view` (or `view` itself) that can take the focus.
@@ -139,12 +139,12 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)viewFirstUnread:(id)sender
 {
-	if (db.countOfUnread > 0) {
-		[self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
-		[self.articleController displayFirstUnread];
-	} else {
-		[self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
-	}
+    if (db.countOfUnread > 0) {
+        [self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
+        [self.articleController displayFirstUnread];
+    } else {
+        [self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
+    }
 }
 
 /* viewNextUnread
@@ -152,12 +152,12 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)viewNextUnread:(id)sender
 {
-	if (db.countOfUnread > 0) {
-		[self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
-		[self.articleController displayNextUnread];
-	} else {
-		[self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
-	}
+    if (db.countOfUnread > 0) {
+        [self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
+        [self.articleController displayNextUnread];
+    } else {
+        [self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
+    }
 }
 
 /* clearUndoStack
@@ -166,7 +166,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(void)clearUndoStack
 {
-	[self.mainWindow.undoManager removeAllActions];
+    [self.mainWindow.undoManager removeAllActions];
 }
 
 /* skipFolder
@@ -175,12 +175,12 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)skipFolder:(id)sender
 {
-	if (!db.readOnly) {
-		[self.articleController markAllFoldersReadByArray:self.foldersTree.selectedFolders];
-		if (db.countOfUnread > 0) {
-			[self.articleController displayNextFolderWithUnread];
-		}
-	}
+    if (!db.readOnly) {
+        [self.articleController markAllFoldersReadByArray:self.foldersTree.selectedFolders];
+        if (db.countOfUnread > 0) {
+            [self.articleController displayNextFolderWithUnread];
+        }
+    }
 }
 
 /* markAllRead
@@ -198,9 +198,9 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)markAllSubscriptionsRead:(id)sender
 {
-	if (!db.readOnly) {
-		[self.articleController markAllFoldersReadByArray:[self.foldersTree folders:0]];
-	}
+    if (!db.readOnly) {
+        [self.articleController markAllFoldersReadByArray:[self.foldersTree folders:0]];
+    }
 }
 
 /* viewSourceHomePage
@@ -208,11 +208,11 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)viewSourceHomePage:(id)sender
 {
-	Article * thisArticle = self.selectedArticle;
-	Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
-	if (thisArticle || folder.type == VNAFolderTypeRSS) {
-		[self openURLFromString:folder.homePage];
-	}
+    Article * thisArticle = self.selectedArticle;
+    Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
+    if (thisArticle || folder.type == VNAFolderTypeRSS) {
+        [self openURLFromString:folder.homePage];
+    }
 }
 
 - (IBAction)openHomePage:(id)sender

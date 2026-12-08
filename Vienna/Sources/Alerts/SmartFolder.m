@@ -184,7 +184,7 @@ static NSNibName const VNASmartFolderNibName = @"SearchFolder";
         [NSExpression expressionForConstantValue:MA_Field_PublicationDate]];
 
     // date < / > days / weeks / months / years old
-    NSPredicateEditorRowTemplate *dateCompareTemplate = [[VNADateWithUnitPredicateEditorRowTemplate alloc] 
+    NSPredicateEditorRowTemplate *dateCompareTemplate = [[VNADateWithUnitPredicateEditorRowTemplate alloc]
                                                          initWithLeftExpressions:dateLeftExpressions];
     [rowTemplates addObject:dateCompareTemplate];
 

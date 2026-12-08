@@ -15,7 +15,7 @@
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //  See the License for the specific language governing permissions and
-// 
+//
 
 #import "HelperFunctions.h"
 
@@ -85,18 +85,18 @@ void runOKAlertPanelPlain(NSString * titleString, NSString * bodyText) {
  */
 void runOKAlertPanel(NSString * titleString, NSString * bodyText, ...)
 {
-	NSString * fullBodyText;
-	va_list arguments;
-	
-	va_start(arguments, bodyText);
-	fullBodyText = [[NSString alloc] initWithFormat:bodyText arguments:arguments];
-	// Security: arguments may contain formatting characters, so don't use fullBodyText as format string.
+    NSString * fullBodyText;
+    va_list arguments;
+
+    va_start(arguments, bodyText);
+    fullBodyText = [[NSString alloc] initWithFormat:bodyText arguments:arguments];
+    // Security: arguments may contain formatting characters, so don't use fullBodyText as format string.
     NSAlert *alert = [[NSAlert alloc] init];
     alert.alertStyle = NSAlertStyleInformational;
     alert.messageText = titleString;
     alert.informativeText = fullBodyText;
     [alert runModal];
-	va_end(arguments);
+    va_end(arguments);
 }
 
 /* runOKAlertSheet
@@ -104,12 +104,12 @@ void runOKAlertPanel(NSString * titleString, NSString * bodyText, ...)
  */
 void runOKAlertSheet(NSString * titleString, NSString * bodyText, ...)
 {
-	NSString * fullBodyText;
-	va_list arguments;
-	
-	va_start(arguments, bodyText);
-	fullBodyText = [[NSString alloc] initWithFormat:bodyText arguments:arguments];
-	// Security: arguments may contain formatting characters, so don't use fullBodyText as format string.
+    NSString * fullBodyText;
+    va_list arguments;
+
+    va_start(arguments, bodyText);
+    fullBodyText = [[NSString alloc] initWithFormat:bodyText arguments:arguments];
+    // Security: arguments may contain formatting characters, so don't use fullBodyText as format string.
     NSAlert *alert = [[NSAlert alloc] init];
     alert.alertStyle = NSAlertStyleInformational;
     alert.messageText = titleString;
@@ -117,8 +117,8 @@ void runOKAlertSheet(NSString * titleString, NSString * bodyText, ...)
     [alert beginSheetModalForWindow:NSApp.mainWindow completionHandler:^(NSModalResponse returnCode) {
         // No action to take
     }];
-    
-	va_end(arguments);
+
+    va_end(arguments);
 }
 
 /* Returns a fully-formed HTTP user agent of the reader.

@@ -58,18 +58,18 @@
     } else {
         accessoryController.mode = ExportModeAllFeeds;
     }
-    
+
     panel.accessoryView = accessoryController.view;
     panel.allowedContentTypes = @[[UTType typeWithFilenameExtension:@"opml"]];
     [panel beginSheetModalForWindow:self.mainWindow completionHandler:^(NSInteger returnCode) {
         if (returnCode == NSModalResponseOK) {
             [panel orderOut:self];
-            
+
             NSInteger countExported = [Export exportToFile:panel.URL.path
                                            fromFoldersTree:self.foldersTree
                                                  selection:accessoryController.mode == ExportModeSelectedFeeds
                                                 withGroups:accessoryController.preserveFolders];
-            
+
             if (countExported < 0) {
                 NSAlert *alert = [NSAlert new];
                 alert.messageText = NSLocalizedString(@"Cannot create export output file", nil);
@@ -95,7 +95,7 @@
     NSOpenPanel * panel = [NSOpenPanel openPanel];
     [panel beginSheetModalForWindow:self.mainWindow
                   completionHandler: ^(NSInteger returnCode) {
-                      
+
                       if (returnCode == NSModalResponseOK) {
                           [panel orderOut:self];
                           [Import importFromFile:panel.URL.path];
@@ -130,9 +130,9 @@
  */
 -(void)handleEditFolder:(NSNotification *)nc
 {
-	TreeNode * node = (TreeNode *)nc.object;
-	Folder * folder = [db folderFromID:node.nodeId];
-	[self doEditFolder:folder];
+    TreeNode * node = (TreeNode *)nc.object;
+    Folder * folder = [db folderFromID:node.nodeId];
+    [self doEditFolder:folder];
 }
 
 /* editFolder
@@ -140,8 +140,8 @@
  */
 -(IBAction)editFolder:(id)sender
 {
-	Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-	[self doEditFolder:folder];
+    Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
+    [self doEditFolder:folder];
 }
 
 /* doEditFolder
@@ -149,14 +149,14 @@
  */
 -(void)doEditFolder:(Folder *)folder
 {
-	if (folder.type == VNAFolderTypeRSS) {
-		[self.rssFeed editSubscription:self.mainWindow folderId:folder.itemId];
-	} else if (folder.type == VNAFolderTypeSmart) {
+    if (folder.type == VNAFolderTypeRSS) {
+        [self.rssFeed editSubscription:self.mainWindow folderId:folder.itemId];
+    } else if (folder.type == VNAFolderTypeSmart) {
         if (!smartFolder) {
-			smartFolder = [[SmartFolder alloc] initWithDatabase:db];
+            smartFolder = [[SmartFolder alloc] initWithDatabase:db];
         }
-		[smartFolder loadCriteria:self.mainWindow folderId:folder.itemId];
-	}
+        [smartFolder loadCriteria:self.mainWindow folderId:folder.itemId];
+    }
 }
 
 -(void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url {
@@ -171,29 +171,29 @@
  */
 -(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId
 {
-	// Replace feed:// with http:// if necessary
-	if ([urlString hasPrefix:@"feed://"]) {
-		urlString = [NSString stringWithFormat:@"http://%@", [urlString substringFromIndex:7]];
-	}
+    // Replace feed:// with http:// if necessary
+    if ([urlString hasPrefix:@"feed://"]) {
+        urlString = [NSString stringWithFormat:@"http://%@", [urlString substringFromIndex:7]];
+    }
 
-	urlString = cleanedUpUrlFromString(urlString).absoluteString;
-	
-	// If the folder already exists, just select it.
-	Folder * folder = [db folderFromFeedURL:urlString];
-	if (folder != nil) {
-		[self.foldersTree selectFolder:folder.itemId];
-		return;
-	}
-	
-	// Create the new folder.
-	NSInteger folderId = [db addRSSFolder:[Database untitledFeedFolderName]
+    urlString = cleanedUpUrlFromString(urlString).absoluteString;
+
+    // If the folder already exists, just select it.
+    Folder * folder = [db folderFromFeedURL:urlString];
+    if (folder != nil) {
+        [self.foldersTree selectFolder:folder.itemId];
+        return;
+    }
+
+    // Create the new folder.
+    NSInteger folderId = [db addRSSFolder:[Database untitledFeedFolderName]
                               underParent:parentId
                           subscriptionURL:urlString];
-	if (folderId != -1) {
-		Folder *folder = [db folderFromID:folderId];
-		[RefreshManager.sharedManager refreshSubscriptions:@[folder]
-								ignoringSubscriptionStatus:NO];
-	}
+    if (folderId != -1) {
+        Folder *folder = [db folderFromID:folderId];
+        [RefreshManager.sharedManager refreshSubscriptions:@[folder]
+                                ignoringSubscriptionStatus:NO];
+    }
 }
 
 /* newSubscription
@@ -216,10 +216,10 @@
  */
 -(IBAction)newSmartFolder:(id)sender
 {
-	if (!smartFolder) {
-		smartFolder = [[SmartFolder alloc] initWithDatabase:db];
-	}
-	[smartFolder newCriteria:self.mainWindow underParent:self.foldersTree.groupParentSelection];
+    if (!smartFolder) {
+        smartFolder = [[SmartFolder alloc] initWithDatabase:db];
+    }
+    [smartFolder newCriteria:self.mainWindow underParent:self.foldersTree.groupParentSelection];
 }
 
 /* newGroupFolder
@@ -227,10 +227,10 @@
  */
 -(IBAction)newGroupFolder:(id)sender
 {
-	if (!groupFolder) {
-		groupFolder = [[NewGroupFolder alloc] init];
-	}
-	[groupFolder newGroupFolder:self.mainWindow underParent:self.foldersTree.groupParentSelection];
+    if (!groupFolder) {
+        groupFolder = [[NewGroupFolder alloc] init];
+    }
+    [groupFolder newGroupFolder:self.mainWindow underParent:self.foldersTree.groupParentSelection];
 }
 
 /* renameFolder
@@ -238,7 +238,7 @@
  */
 -(IBAction)renameFolder:(id)sender
 {
-	[self.foldersTree renameFolderWithIdentifier:self.foldersTree.actualSelection];
+    [self.foldersTree renameFolderWithIdentifier:self.foldersTree.actualSelection];
 }
 
 /* deleteFolder
@@ -246,41 +246,41 @@
  */
 -(IBAction)deleteFolder:(id)sender
 {
-	NSMutableArray * selectedFolders = [NSMutableArray arrayWithArray:self.foldersTree.selectedFolders];
-	NSUInteger count = selectedFolders.count;
-	NSUInteger index;
-	
-	// Show a different prompt depending on whether we're deleting one folder or a
-	// collection of them.
-	NSString * alertBody = nil;
-	NSString * alertTitle = nil;
-	BOOL needPrompt = YES;
-	
-	if (count == 1) {
-		Folder * folder = selectedFolders[0];
-		if (folder.type == VNAFolderTypeSmart) {
-			alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete smart folder \"%@\"? This will not delete the actual articles matched by the search.", nil), folder.name];
-			alertTitle = NSLocalizedString(@"Delete smart folder", nil);
-		} else if (folder.type == VNAFolderTypeSearch) {
-			needPrompt = NO;
-		} else if (folder.type == VNAFolderTypeRSS) {
-			alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to unsubscribe from \"%@\"? This operation will delete all cached articles.", nil), folder.name];
-			alertTitle = NSLocalizedString(@"Delete subscription", nil);
-		} else if (folder.type == VNAFolderTypeGroup) {
-			alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete group folder \"%@\" and all sub folders? This operation cannot be undone.", nil), folder.name];
-			alertTitle = NSLocalizedString(@"Delete group folder", nil);
-		} else if (folder.type == VNAFolderTypeTrash) {
-			return;
-		} else {
-			NSAssert1(false, @"Unhandled folder type in deleteFolder: %@", [folder name]);
-		}
-	} else {
-		alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete all %d selected folders? This operation cannot be undone.", nil), (unsigned int)count];
-		alertTitle = NSLocalizedString(@"Delete multiple folders", nil);
-	}
-	
-	// Get confirmation first
-	if (needPrompt) {
+    NSMutableArray * selectedFolders = [NSMutableArray arrayWithArray:self.foldersTree.selectedFolders];
+    NSUInteger count = selectedFolders.count;
+    NSUInteger index;
+
+    // Show a different prompt depending on whether we're deleting one folder or a
+    // collection of them.
+    NSString * alertBody = nil;
+    NSString * alertTitle = nil;
+    BOOL needPrompt = YES;
+
+    if (count == 1) {
+        Folder * folder = selectedFolders[0];
+        if (folder.type == VNAFolderTypeSmart) {
+            alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete smart folder \"%@\"? This will not delete the actual articles matched by the search.", nil), folder.name];
+            alertTitle = NSLocalizedString(@"Delete smart folder", nil);
+        } else if (folder.type == VNAFolderTypeSearch) {
+            needPrompt = NO;
+        } else if (folder.type == VNAFolderTypeRSS) {
+            alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to unsubscribe from \"%@\"? This operation will delete all cached articles.", nil), folder.name];
+            alertTitle = NSLocalizedString(@"Delete subscription", nil);
+        } else if (folder.type == VNAFolderTypeGroup) {
+            alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete group folder \"%@\" and all sub folders? This operation cannot be undone.", nil), folder.name];
+            alertTitle = NSLocalizedString(@"Delete group folder", nil);
+        } else if (folder.type == VNAFolderTypeTrash) {
+            return;
+        } else {
+            NSAssert1(false, @"Unhandled folder type in deleteFolder: %@", [folder name]);
+        }
+    } else {
+        alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete all %d selected folders? This operation cannot be undone.", nil), (unsigned int)count];
+        alertTitle = NSLocalizedString(@"Delete multiple folders", nil);
+    }
+
+    // Get confirmation first
+    if (needPrompt) {
         NSAlert *alert = [NSAlert new];
         alert.messageText = alertTitle;
         alert.informativeText = alertBody;
@@ -297,50 +297,50 @@
                                                                     @"Title of a button on an alert")];
         NSModalResponse alertResponse = [alert runModal];
 
-		if (alertResponse == NSAlertSecondButtonReturn) {
-			return;
-		}
-	}
-	
+        if (alertResponse == NSAlertSecondButtonReturn) {
+            return;
+        }
+    }
 
-	if (smartFolder != nil) {
-		[smartFolder doCancel:nil];
-	}
-	if ([(NSControl *)self.foldersTree.mainView abortEditing]) {
-		[self.mainWindow makeFirstResponder:self.foldersTree.mainView];
-	}
-	
-	
-	// Clear undo stack for this action
-	[self clearUndoStack];
-	
-	// Prompt for each folder for now
-	for (index = 0; index < count; ++index) {
-		Folder * folder = selectedFolders[index];
-		
-		// This little hack is so if we're deleting the folder currently being displayed
-		// and there's more than one folder being deleted, we delete the folder currently
-		// being displayed last so that the MA_Notify_FolderDeleted handlers that only
-		// refresh the display if the current folder is being deleted only trips once.
-		if (folder.itemId == self.articleController.currentFolderId && index < count - 1) {
-			[selectedFolders insertObject:folder atIndex:count];
-			++count;
-			continue;
-		}
-		if (folder.type != VNAFolderTypeTrash) {
-			// Create a status string
+
+    if (smartFolder != nil) {
+        [smartFolder doCancel:nil];
+    }
+    if ([(NSControl *)self.foldersTree.mainView abortEditing]) {
+        [self.mainWindow makeFirstResponder:self.foldersTree.mainView];
+    }
+
+
+    // Clear undo stack for this action
+    [self clearUndoStack];
+
+    // Prompt for each folder for now
+    for (index = 0; index < count; ++index) {
+        Folder * folder = selectedFolders[index];
+
+        // This little hack is so if we're deleting the folder currently being displayed
+        // and there's more than one folder being deleted, we delete the folder currently
+        // being displayed last so that the MA_Notify_FolderDeleted handlers that only
+        // refresh the display if the current folder is being deleted only trips once.
+        if (folder.itemId == self.articleController.currentFolderId && index < count - 1) {
+            [selectedFolders insertObject:folder atIndex:count];
+            ++count;
+            continue;
+        }
+        if (folder.type != VNAFolderTypeTrash) {
+            // Create a status string
             NSString * deleteStatusMsg = [NSString stringWithFormat:NSLocalizedString(@"Deleting folder \"%@\"…", nil), folder.name];
             // TODO: Use KVO
             self.mainWindowController.statusText = deleteStatusMsg;
 
-			// Now call the database to delete the folder.
-			[db deleteFolder:folder.itemId];
-		}
-	}
-	
-	// Unread count may have changed
+            // Now call the database to delete the folder.
+            [db deleteFolder:folder.itemId];
+        }
+    }
+
+    // Unread count may have changed
     self.mainWindowController.statusText = nil;
-	[self showUnreadCountOnApplicationIconAndWindowTitle];
+    [self showUnreadCountOnApplicationIconAndWindowTitle];
 }
 
 /* getInfo
@@ -348,7 +348,7 @@
  */
 -(IBAction)getInfo:(id)sender
 {
-	NSInteger folderId = self.foldersTree.actualSelection;
+    NSInteger folderId = self.foldersTree.actualSelection;
     if (folderId > 0) {
         [[InfoPanelManager infoWindowManager] showInfoWindowForFolder:folderId
                                                                 block:^(InfoPanelController *infoPanelController) {
@@ -362,13 +362,13 @@
  */
 -(IBAction)unsubscribeFeed:(id)sender
 {
-	NSArray * selectedFolders = [NSArray arrayWithArray:self.foldersTree.selectedFolders];
-	NSInteger count = selectedFolders.count;
-	NSInteger index;
-	
-	for (index = 0; index < count; ++index) {
-		Folder * folder = selectedFolders[index];
-        
+    NSArray * selectedFolders = [NSArray arrayWithArray:self.foldersTree.selectedFolders];
+    NSInteger count = selectedFolders.count;
+    NSInteger index;
+
+    for (index = 0; index < count; ++index) {
+        Folder * folder = selectedFolders[index];
+
         if (folder.isUnsubscribed) {
             // Currently unsubscribed, so re-subscribe locally
             [db clearFlag:VNAFolderFlagUnsubscribed forFolder:folder.itemId];
@@ -377,7 +377,7 @@
             [db setFlag:VNAFolderFlagUnsubscribed forFolder:folder.itemId];
         }
         [NSNotificationCenter.defaultCenter postNotificationName:MA_Notify_FoldersUpdated object:@(folder.itemId)];
-	}
+    }
 }
 
 @end

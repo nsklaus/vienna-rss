@@ -45,11 +45,11 @@
  */
 -(IBAction)copy:(id)sender
 {
-	if (self.selectedRow >= 0) {
-		NSPasteboard * pboard = NSPasteboard.generalPasteboard;
-		[pboard prepareForNewContentsWithOptions:NSPasteboardContentsCurrentHostOnly];
-		[pboard writeObjects:[self sharingItems]];
-	}
+    if (self.selectedRow >= 0) {
+        NSPasteboard * pboard = NSPasteboard.generalPasteboard;
+        [pboard prepareForNewContentsWithOptions:NSPasteboardContentsCurrentHostOnly];
+        [pboard writeObjects:[self sharingItems]];
+    }
 }
 
 - (NSArray<NSPasteboardItem *> *)sharingItems
@@ -76,13 +76,13 @@
  */
 -(BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
-	if (menuItem.action == @selector(copy:)) {
-		return self.selectedRow >= 0;
-	}
-	if (menuItem.action == @selector(selectAll:)) {
-		return YES;
-	}
-	return NO;
+    if (menuItem.action == @selector(copy:)) {
+        return self.selectedRow >= 0;
+    }
+    if (menuItem.action == @selector(selectAll:)) {
+        return YES;
+    }
+    return NO;
 }
 
 // Allow drags into other apps
