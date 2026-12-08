@@ -31,6 +31,7 @@
 #import "Database.h"
 #import "TreeNode.h"
 #import "Folder.h"
+#import "NSTableView+Clicks.h"
 #import "SubscriptionModel.h"
 #import "Vienna-Swift.h"
 
@@ -522,7 +523,11 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)handleDoubleClick:(id)sender
 {
-    TreeNode * node = [self.outlineView itemAtRow:self.outlineView.selectedRow];
+    NSInteger row = self.outlineView.vna_doubleClickedRow;
+    if (row == -1) {
+        return;
+    }
+    TreeNode * node = [self.outlineView itemAtRow:row];
 
     if (node.folder.type == VNAFolderTypeRSS) {
         NSString * urlString = node.folder.homePage;

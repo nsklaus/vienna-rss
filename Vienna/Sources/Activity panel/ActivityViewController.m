@@ -23,6 +23,7 @@
 #import "ActivityLog.h"
 #import "ActivityPanelController.h"
 #import "Database.h"
+#import "NSTableView+Clicks.h"
 
 @interface VNAActivityViewController ()
 
@@ -47,6 +48,9 @@
     // Set the activity log.
     self.activityLog = ActivityLog.defaultLog;
 
+    self.tableView.target = self;
+    self.tableView.doubleAction = @selector(showFolderForClickedRow:);
+
     // Set up to receive notifications when a status changes.
     [NSNotificationCenter.defaultCenter addObserver:self
                                            selector:@selector(activityItemStatusDidUpdate:)
@@ -61,11 +65,15 @@
 
 // MARK: Actions
 
-/// Sends a message to the delegate that contains a folder for the selected
-/// item.
-/// - Parameter selectedItem: The selected item in the table view.
-- (IBAction)showFolderForItem:(ActivityItem *)selectedItem
+/// Sends a message to the delegate that contains the folder of the
+/// double-clicked item.
+- (IBAction)showFolderForClickedRow:(id)sender
 {
+    NSInteger row = self.tableView.vna_doubleClickedRow;
+    if (row < 0 || row >= (NSInteger)self.activityLog.allItems.count) {
+        return;
+    }
+    ActivityItem *selectedItem = self.activityLog.allItems[row];
     Folder *folder = [Database.sharedManager folderFromName:selectedItem.name];
 
     // If no folder could be resolved by name, try a URL.

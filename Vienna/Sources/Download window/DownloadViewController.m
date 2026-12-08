@@ -24,6 +24,7 @@
 #import "DownloadListCellView.h"
 #import "DownloadManager.h"
 #import "HelperFunctions.h"
+#import "NSTableView+Clicks.h"
 #import "NSWorkspace+OpenWithMenu.h"
 
 @implementation VNADownloadViewController {
@@ -59,7 +60,7 @@
              object:nil];
 
     // We are the delegate and the datasource
-    table.doubleAction = @selector(openFile:);
+    table.doubleAction = @selector(doubleClickRow:);
     table.target = self;
 
     // Create the popup menu
@@ -111,9 +112,18 @@
     [[DownloadManager sharedInstance] clearList];
 }
 
+/* doubleClickRow
+ * A double-click on a selected row opens its file.
+ */
+- (void)doubleClickRow:(id)sender
+{
+    if (table.vna_doubleClickedRow != -1) {
+        [self openFile:sender];
+    }
+}
+
 /* openFile
- * Handle a double click on a row. Use this to launch the file that was
- * downloaded if it has completed.
+ * Launch the file that was downloaded, if it has completed.
  */
 - (void)openFile:(id)sender
 {

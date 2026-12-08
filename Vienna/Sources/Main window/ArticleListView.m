@@ -35,6 +35,7 @@
 #import "Vienna-Swift.h"
 #import "AppController.h"
 #import "FilterBarViewController.h"
+#import "NSTableView+Clicks.h"
 #import "VNAArticleCellView.h"
 
 // Shared defaults key
@@ -237,12 +238,12 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 }
 
 /* doubleClickRow
- * Handle double-click on the selected article. Open the original feed item in
+ * Handle double-click on a selected article. Open the original feed item in
  * the default browser, the same way as the Open Article Page command.
  */
 -(IBAction)doubleClickRow:(id)sender
 {
-    if (articleList.clickedRow != -1) {
+    if (articleList.vna_doubleClickedRow != -1) {
         [self.appController viewArticlePages:sender];
     }
 }

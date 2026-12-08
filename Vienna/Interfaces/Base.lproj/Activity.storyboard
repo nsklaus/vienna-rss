@@ -94,17 +94,7 @@
                                             </tableColumns>
                                             <connections>
                                                 <binding destination="ngT-qn-tsD" name="content" keyPath="arrangedObjects" id="z5x-op-hLm"/>
-                                                <binding destination="ngT-qn-tsD" name="doubleClickArgument" keyPath="selection.self" id="vh1-HZ-8jB">
-                                                    <dictionary key="options">
-                                                        <string key="NSSelectorName">showFolderForItem:</string>
-                                                    </dictionary>
-                                                </binding>
                                                 <binding destination="ngT-qn-tsD" name="selectionIndexes" keyPath="selectionIndexes" previousBinding="z5x-op-hLm" id="bPS-SD-icO"/>
-                                                <binding destination="81S-oV-ONT" name="doubleClickTarget" keyPath="self" previousBinding="vh1-HZ-8jB" id="B2a-16-hPt">
-                                                    <dictionary key="options">
-                                                        <string key="NSSelectorName">showFolderForItem:</string>
-                                                    </dictionary>
-                                                </binding>
                                                 <binding destination="ngT-qn-tsD" name="sortDescriptors" keyPath="sortDescriptors" previousBinding="bPS-SD-icO" id="SRV-SI-VSq"/>
                                                 <outlet property="delegate" destination="81S-oV-ONT" id="NOH-oI-tnd"/>
                                             </connections>

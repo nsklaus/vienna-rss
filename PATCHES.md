@@ -36,6 +36,8 @@ What this fork changes in Vienna, one entry per patch.
 - **Menu shortcuts** — ⌘U toggles read/unread, ⇧⌘U next unread,
   ⌥⌘U first unread, ⌘O opens the article.
 - **Double-click opens the article like ⌘O** — same behavior as Open Article Page.
+- **Double-click acts only on a selected row** — in every list, a double-click in the empty area or
+  on a row the first click did not select (as when the window was inactive) does nothing.
 - **Mark read when opening in a browser** — a checkbox in Preferences > Advanced decides it;
   upstream tied it to the "After a short delay" setting.
 - **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
