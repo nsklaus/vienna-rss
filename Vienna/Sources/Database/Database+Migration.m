@@ -318,6 +318,13 @@
             database.userVersion = (uint32_t)29;
             NSLog(@"Updated database schema to version 29.");
         }
+        case 30: {
+            // Articles have no parent: drop the column.
+            [database executeStatements:@"ALTER TABLE messages DROP COLUMN parent_id"];
+
+            database.userVersion = (uint32_t)30;
+            NSLog(@"Updated database schema to version 30.");
+        }
     }
 }
 

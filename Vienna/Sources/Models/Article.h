@@ -35,7 +35,6 @@ extern NSString * const MA_Field_Flagged;
 extern NSString * const MA_Field_Deleted;
 extern NSString * const MA_Field_Text;
 extern NSString * const MA_Field_Folder;
-extern NSString * const MA_Field_Parent;
 extern NSString * const MA_Field_Summary;
 extern NSString * const MA_Field_PublicationDate;
 extern NSString * const MA_Field_Enclosure;
@@ -55,7 +54,6 @@ typedef NS_ENUM(NSInteger, ArticleStatus) {
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 
-@property (nonatomic) NSInteger parentId;
 @property (nonatomic, copy) NSString *guid;
 @property (nullable, nonatomic, copy) NSString *author;
 @property (nullable, nonatomic, copy) NSString *body;

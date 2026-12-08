@@ -35,7 +35,6 @@ NSString * const MA_Field_Flagged = @"Flagged";
 NSString * const MA_Field_Deleted = @"Deleted";
 NSString * const MA_Field_Text = @"Text";
 NSString * const MA_Field_Folder = @"Folder";
-NSString * const MA_Field_Parent = @"Parent";
 NSString * const MA_Field_Summary = @"Summary";
 NSString * const MA_Field_PublicationDate = @"PublicationDate";
 NSString * const MA_Field_Enclosure = @"Enclosure";

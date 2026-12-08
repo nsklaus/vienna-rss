@@ -57,7 +57,7 @@
 
 // The current database version number
 static NSInteger const VNAMinimumSupportedDatabaseVersion = 12;
-static NSInteger const VNACurrentDatabaseVersion = 29;
+static NSInteger const VNACurrentDatabaseVersion = 30;
 
 @implementation Database
 
@@ -272,7 +272,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
         return NO;
     }
     [db executeUpdate:@"CREATE TABLE folders (folder_id integer primary key, parent_id, foldername, unread_count, last_update, type, flags)"];
-    [db executeUpdate:@"CREATE TABLE messages (message_id, folder_id, parent_id, read_flag, marked_flag, deleted_flag, title, sender, link, createddate, date, text, revised_flag, enclosuredownloaded_flag, hasenclosure_flag, enclosure)"];
+    [db executeUpdate:@"CREATE TABLE messages (message_id, folder_id, read_flag, marked_flag, deleted_flag, title, sender, link, createddate, date, text, revised_flag, enclosuredownloaded_flag, hasenclosure_flag, enclosure)"];
     [db executeUpdate:@"CREATE TABLE smart_folders (folder_id, search_string)"];
     [db executeUpdate:@"CREATE TABLE rss_folders (folder_id, feed_url, username, last_update_string, description, home_page)"];
     [db executeUpdate:@"CREATE TABLE rss_guids (message_id, folder_id)"];
@@ -380,9 +380,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                                                       @"Data field name visible in menu/article list/smart folder definition")
                             visible:NO
                customizationOptions:VNAFieldCustomizationAll],
-        [[Field alloc] initWithName:MA_Field_Parent
-                               type:VNAFieldTypeInteger
-                           sqlField:@"parent_id"],
         [[Field alloc] initWithName:MA_Field_Author
                                type:VNAFieldTypeString
                            sqlField:@"sender"
@@ -1089,7 +1086,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     NSString * userName = article.author.vna_trimmed;
     NSString * articleEnclosure = article.enclosure.vna_trimmed;
     NSString * articleGuid = article.guid;
-    NSInteger parentId = article.parentId;
     BOOL marked_flag = article.isFlagged;
     BOOL read_flag = article.isRead;
     BOOL revised_flag = article.isRevised;
@@ -1131,10 +1127,9 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 
     __block BOOL success;
     [queue inTransaction:^(FMDatabase *db,  BOOL *rollback) {
-        success = [db executeUpdate:@"INSERT INTO messages (message_id, parent_id, folder_id, sender, link, date, createddate, read_flag, marked_flag, deleted_flag, title, text, revised_flag, enclosure, hasenclosure_flag) "
-         @"VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        success = [db executeUpdate:@"INSERT INTO messages (message_id, folder_id, sender, link, date, createddate, read_flag, marked_flag, deleted_flag, title, text, revised_flag, enclosure, hasenclosure_flag) "
+         @"VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
          articleGuid,
-         @(parentId),
          @(folderID),
          userName,
          articleLink,
@@ -1181,7 +1176,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     NSString * articleLink = articleUpdate.link.vna_trimmed;
     NSString * userName = articleUpdate.author.vna_trimmed;
     NSString * articleGuid = articleUpdate.guid;
-    NSInteger parentId = articleUpdate.parentId;
     BOOL revised_flag = articleUpdate.isRevised;
     BOOL hasenclosure_flag = articleUpdate.hasEnclosure;
     NSString * articleEnclosure = articleUpdate.enclosure.vna_trimmed;
@@ -1251,10 +1245,9 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
         // Note: we never change the publication date
         __block BOOL success;
         [queue inDatabase:^(FMDatabase *db) {
-            success = [db executeUpdate:@"UPDATE messages SET parent_id=?, sender=?, link=?, date=?, "
+            success = [db executeUpdate:@"UPDATE messages SET sender=?, link=?, date=?, "
              @"read_flag=0, title=?, text=?, revised_flag=?, enclosure=?, hasenclosure_flag=? "
              @"WHERE folder_id=? AND message_id=?",
-             @(parentId),
              userName,
              articleLink,
              @(lastUpdateIntervalSince1970),
@@ -1275,7 +1268,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
             existingArticle.title = articleTitle;
             existingArticle.body = articleBody;
             existingArticle.revised = revised_flag;
-            existingArticle.parentId = parentId;
             existingArticle.author = userName;
             existingArticle.link = articleLink;
             existingArticle.lastUpdate = lastUpdate;
@@ -1762,7 +1754,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     Folder * folder = nil;
     __block NSInteger unread_count = 0;
 
-    queryString=@"SELECT message_id, folder_id, parent_id, read_flag, marked_flag, deleted_flag, title, sender,"
+    queryString=@"SELECT message_id, folder_id, read_flag, marked_flag, deleted_flag, title, sender,"
         @" link, createddate, date, text, revised_flag, hasenclosure_flag, enclosure FROM messages";
 
     // If folderId is zero then we're searching the entire database
@@ -1799,20 +1791,19 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
             NSString * guid = [results stringForColumnIndex:0];
             Article * article = [[Article alloc] initWithGUID:guid];
             article.folderId = [results intForColumnIndex:1];
-            article.parentId = [results intForColumnIndex:2];
-            article.read = [results intForColumnIndex:3];
-            article.flagged = [results intForColumnIndex:4];
-            article.deleted = [results intForColumnIndex:5];
-            article.title = [results stringForColumnIndex:6];
-            article.author = [results stringForColumnIndex:7];
-            article.link = [results stringForColumnIndex:8];
-            article.publicationDate = [NSDate dateWithTimeIntervalSince1970:[results stringForColumnIndex:9].doubleValue];
-            article.lastUpdate = [NSDate dateWithTimeIntervalSince1970:[results stringForColumnIndex:10].doubleValue];
-            NSString * text = [results stringForColumnIndex:11];
+            article.read = [results intForColumnIndex:2];
+            article.flagged = [results intForColumnIndex:3];
+            article.deleted = [results intForColumnIndex:4];
+            article.title = [results stringForColumnIndex:5];
+            article.author = [results stringForColumnIndex:6];
+            article.link = [results stringForColumnIndex:7];
+            article.publicationDate = [NSDate dateWithTimeIntervalSince1970:[results stringForColumnIndex:8].doubleValue];
+            article.lastUpdate = [NSDate dateWithTimeIntervalSince1970:[results stringForColumnIndex:9].doubleValue];
+            NSString * text = [results stringForColumnIndex:10];
             article.body = text;
-            article.revised = [results intForColumnIndex:12];
-            article.hasEnclosure = [results intForColumnIndex:13];
-            article.enclosure = [results stringForColumnIndex:14];
+            article.revised = [results intForColumnIndex:11];
+            article.hasEnclosure = [results intForColumnIndex:12];
+            article.enclosure = [results stringForColumnIndex:13];
             Folder * articleFolder = [self folderFromID:article.folderId];
             article.status = [articleFolder retrieveKnownStatusForGuid:guid];
 
