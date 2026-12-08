@@ -21,8 +21,6 @@
 
 #import "AppController.h"
 #import "Database.h"
-#import "FeedSourcePlugin.h"
-#import "PluginManager.h"
 #import "StringExtensions.h"
 #import "SubscriptionModel.h"
 
@@ -40,7 +38,6 @@ static NSStoryboardName const VNAStoryboardNameSubscribe = @"Subscribe";
     IBOutlet NSTextField *feedURL;
     IBOutlet NSPopUpButton *feedSource;
     IBOutlet NSButton *subscribeButton;
-    IBOutlet NSButton *siteHomePageButton;
     Database *db;
 }
 
@@ -78,19 +75,6 @@ static NSStoryboardName const VNAStoryboardNameSubscribe = @"Subscribe";
                           @"An instruction that will be shown above a text field.");
     [feedSource.menu addItem:localFileMenuItem];
     self.localFileMenuItem = localFileMenuItem;
-
-    PluginManager *pluginManager = APPCONTROLLER.pluginManager;
-    NSArray<VNAPlugin *> *plugins = [pluginManager pluginsOfType:[VNAFeedSourcePlugin class]];
-    if (plugins.count > 0) {
-        [feedSource.menu addItem:[NSMenuItem separatorItem]];
-        for (VNAPlugin *plugin in plugins) {
-            NSMenuItem *feedMenuItem = [[NSMenuItem alloc] initWithTitle:plugin.displayName
-                                                                  action:NULL
-                                                           keyEquivalent:@""];
-            feedMenuItem.representedObject = plugin;
-            [feedSource.menu addItem:feedMenuItem];
-        }
-    }
 
     feedURL.delegate = self;
 }
@@ -170,13 +154,6 @@ static NSStoryboardName const VNAStoryboardNameSubscribe = @"Subscribe";
         rssFeedURL = [NSURL URLWithString:feedURLString];
     } else if ([selectedItem isEqual:self.localFileMenuItem]) {
         rssFeedURL = [NSURL fileURLWithPath:feedURLString.stringByExpandingTildeInPath];
-    } else if ([selectedItem.representedObject isKindOfClass:[VNAFeedSourcePlugin class]]) {
-        VNAFeedSourcePlugin *plugin = selectedItem.representedObject;
-        NSString *linkTemplate = plugin.queryString;
-        if (linkTemplate.length > 0) {
-            rssFeedURL = [NSURL URLWithString:[NSString stringWithFormat:linkTemplate,
-                                                                         feedURLString]];
-        }
     }
 
     // Validate the subscription, possibly replacing the feedURLString with a real one if
@@ -212,33 +189,11 @@ static NSStoryboardName const VNAStoryboardNameSubscribe = @"Subscribe";
 - (void)setLinkTitle
 {
     NSMenuItem *feedSourceItem = feedSource.selectedItem;
-    NSString *linkTitleString = nil;
-    BOOL showButton = NO;
-    if (feedSourceItem) {
-        id representedObject = feedSourceItem.representedObject;
-        if ([representedObject isKindOfClass:[NSString class]]) {
-            linkTitleString = representedObject;
-            showButton = NO;
-        } else if ([representedObject isKindOfClass:[VNAFeedSourcePlugin class]]) {
-            VNAFeedSourcePlugin *plugin = representedObject;
-            linkTitleString = plugin.hintLabel;
-            showButton = plugin.homePageURL != nil;
-        }
-    }
+    NSString *linkTitleString = feedSourceItem.representedObject;
     if (!linkTitleString) {
         linkTitleString = @"Link";
     }
     linkTitle.stringValue = [NSString stringWithFormat:@"%@:", linkTitleString];
-    siteHomePageButton.hidden = !showButton;
-}
-
-- (IBAction)doShowSiteHomePage:(id)sender
-{
-    id representedObject = feedSource.selectedItem.representedObject;
-    if ([representedObject isKindOfClass:[VNAFeedSourcePlugin class]]) {
-        VNAFeedSourcePlugin *plugin = representedObject;
-        [NSWorkspace.sharedWorkspace openURL:plugin.homePageURL];
-    }
 }
 
 // Enable or disable the Subscribe button depending on whether or not there is a non-blank

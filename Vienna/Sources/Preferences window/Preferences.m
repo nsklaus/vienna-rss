@@ -128,9 +128,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         self.menuEnableActionImages = [userPrefs boolForKey:MAPref_MenuEnableActionImages];
 
         // Archived objects
-        searchMethod = [NSKeyedUnarchiver unarchivedObjectOfClass:[SearchMethod class]
-                                                         fromData:[self objectForKey:MAPref_SearchMethod]
-                                                            error:NULL];
+        searchMethod = [SearchMethod searchMethodWithIdentifier:[self stringForKey:MAPref_SearchMethod]];
         articleSortDescriptors = [NSKeyedUnarchiver unarchivedArrayOfObjectsOfClass:[NSSortDescriptor class]
                                                                            fromData:[self objectForKey:MAPref_ArticleListSortOrders]
                                                                               error:NULL];
@@ -213,9 +211,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     defaultValues[MAPref_ArticleListSortOrders] = [NSKeyedArchiver archivedDataWithRootObject:@[sortDescriptor]
                                                                         requiringSecureCoding:YES
                                                                                         error:NULL];
-    defaultValues[MAPref_SearchMethod] = [NSKeyedArchiver archivedDataWithRootObject:SearchMethod.allArticlesSearchMethod
-                                                               requiringSecureCoding:YES
-                                                                               error:NULL];
+    defaultValues[MAPref_SearchMethod] = SearchMethod.allArticlesSearchMethod.identifier;
 
     defaultValues[MAPref_ConcurrentDownloads] = @(MA_Default_ConcurrentDownloads);
     defaultValues[MAPref_UserAgentName] = @"Vienna";
@@ -576,10 +572,7 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 -(void)setSearchMethod:(SearchMethod *)newMethod
 {
 	searchMethod = newMethod;
-    NSData *archive = [NSKeyedArchiver archivedDataWithRootObject:searchMethod
-                                            requiringSecureCoding:YES
-                                                            error:NULL];
-    [self setObject:archive forKey:MAPref_SearchMethod];
+    [self setString:newMethod.identifier forKey:MAPref_SearchMethod];
 }
 
 /* searchMethod

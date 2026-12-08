@@ -43,7 +43,6 @@
 #import "SearchMethod.h"
 #import "Database.h"
 #import "NSURL+CaminoExtensions.h"
-#import "PluginManager.h"
 #import "ArticleController.h"
 #import "ArticleListView.h"
 #import "FoldersTree.h"
@@ -98,16 +97,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 		scriptPathMappings = [[NSMutableDictionary alloc] init];
 	}
 	return self;
-}
-
-// TODO: Figure out where to load this
-- (PluginManager *)pluginManager {
-    if (!_pluginManager) {
-        _pluginManager = [PluginManager new];
-        [_pluginManager resetPlugins];
-    }
-
-    return _pluginManager;
 }
 
 /* awakeFromNib
@@ -226,15 +215,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 	// Initialize the Sort By and Columns menu
 	[self initSortMenu];
 	[self initShowInListMenu];
-
-    // Load the plug-ins into the main menu.
-    [self populatePluginsMenu];
-
-    // Observe changes to the plug-in count.
-    [self.pluginManager addObserver:self
-                         forKeyPath:NSStringFromSelector(@selector(numberOfPlugins))
-                            options:0
-                            context:VNAAppControllerObserverContext];
 
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [userDefaults addObserver:self
@@ -437,15 +417,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
  */
 -(BOOL)application:(NSApplication *)theApplication openFile:(NSString *)filename
 {
-	if ([filename.pathExtension isEqualToString:VNAPluginBundleExtension]) {
-		NSString * path = PluginManager.pluginsDirectoryURL.path;
-		if ([self installFilename:filename toPath:path]) {
-			runOKAlertPanel(NSLocalizedString(@"Plugin installed", nil), NSLocalizedString(@"A new plugin has been installed. It is now available from the menu and you can add it to the toolbar.", nil));			
-			NSString * fullPath = [path stringByAppendingPathComponent:filename.lastPathComponent];
-            [self.pluginManager loadPlugin:fullPath];
-		}
-		return YES;
-	}
 	if ([filename.pathExtension isEqualToString:@"scpt"]) {
 		NSFileManager *fileManager = NSFileManager.defaultManager;
 		NSURL *scriptsURL = fileManager.vna_applicationScriptsDirectory;
@@ -554,35 +525,17 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 		item.representedObject = searchMethod;
 		
 		// Is this the currently set search method? If yes, mark it as such.
-		if ( [friendlyName isEqualToString:[Preferences standardPreferences].searchMethod.displayName] ) {
+		if (searchMethod == [Preferences standardPreferences].searchMethod) {
 			item.state = NSControlStateValueOn;
 		}
 		
-        if ([searchMethod isEqualTo:SearchMethod.searchForFoldersMethod]) {
+        if (searchMethod == SearchMethod.searchForFoldersMethod) {
             [cellMenu addItem:[NSMenuItem separatorItem]];
         }
 
         [cellMenu addItem:item];
 	}
-	
-	// Add all available plugged-in search methods to the menu.
-	NSMutableArray * searchMethods = [NSMutableArray arrayWithArray:self.pluginManager.searchMethods];
-	if (searchMethods.count > 0) {
-		[cellMenu addItem: [NSMenuItem separatorItem]];
-		
-		for (searchMethod in searchMethods) {
-			if (!searchMethod.displayName) { 
-				continue;
-			}
-			item = [[NSMenuItem alloc] initWithTitle:searchMethod.displayName action:@selector(setSearchMethod:) keyEquivalent:@""];
-			item.representedObject = searchMethod;
-			// Is this the currently set search method? If yes, mark it as such.
-			if ( [searchMethod.displayName isEqualToString: [Preferences standardPreferences].searchMethod.displayName] ) {
-				item.state = NSControlStateValueOn;
-			}
-			[cellMenu addItem:item];
-		}
-	} 
+
 	return cellMenu;
 }
 
@@ -843,18 +796,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 	showInListMenu.submenu = showInListSubmenu;
 }
 
-- (void)populatePluginsMenu {
-    NSMenu *menu = ((ViennaApp *)NSApp).articleMenu;
-
-    if (self.pluginManager.numberOfPlugins > 0) {
-        [menu addItem:[NSMenuItem separatorItem]];
-    }
-    
-    for (NSMenuItem *menuItem in self.pluginManager.menuItems) {
-        [menu addItem:menuItem];
-    }
-}
-
 - (void)observeValueForKeyPath:(NSString *)keyPath
                       ofObject:(id)object
                         change:(NSDictionary<NSKeyValueChangeKey,id> *)change
@@ -865,27 +806,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
                              ofObject:object
                                change:change
                               context:context];
-        return;
-    }
-
-    if ([object isEqual:self.pluginManager]) {
-        NSMenu *menu = ((ViennaApp *)NSApp).articleMenu;
-
-        // Remove any previously added plug-in menu items.
-        for (NSMenuItem *menuItem in menu.itemArray) {
-            if (menuItem.target == self.pluginManager) {
-                [menu removeItem:menuItem];
-            }
-        }
-
-        // If the last remaining item is a separator, remove it too.
-        NSMenuItem *lastMenuItem = menu.itemArray.lastObject;
-        if (lastMenuItem.isSeparatorItem) {
-            [menu removeItem:lastMenuItem];
-        }
-
-        // Repopulate the menu.
-        [self populatePluginsMenu];
         return;
     }
 
@@ -1901,14 +1821,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	[self searchArticlesWithString:self.searchString];
 }
 
-/* performAllArticlesSearch
- * Performs a web-search with the defined query URL. This is usually called by plugged-in SearchMethods.
- */
--(void)performWebSearch:(SearchMethod *)searchMethod
-{
-	[self openURLInDefaultBrowser:[searchMethod queryURLforSearchString:searchString]];
-}
-
 /* searchArticlesWithString
  * Do the actual article search. The database is called to set the search string
  * and then we make sure the search folder is selected so that the subsequent
@@ -2019,79 +1931,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 -(IBAction)cancelAllRefreshes:(id)sender
 {
 	[[RefreshManager sharedManager] cancelAll];
-}
-
-#pragma mark Blogging
-
-/* blogWithExternalEditor
- * Builds and sends an Apple Event with info from the currently selected articles to the application specified by the bundle identifier that is passed.
- * Iterates over all currently selected articles and consecutively sends Apple Events to the specified app.
- */
--(void)blogWithExternalEditor:(NSString *)externalEditorBundleIdentifier
-{
-	// Is our target application running? If not, we'll launch it.
-    if ([NSRunningApplication runningApplicationsWithBundleIdentifier:externalEditorBundleIdentifier].count == 0) {
-        NSWorkspace *workspace = NSWorkspace.sharedWorkspace;
-        NSURL *appURL = [workspace URLForApplicationWithBundleIdentifier:externalEditorBundleIdentifier];
-        NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
-        configuration.activates = NO;
-        [workspace openApplicationAtURL:appURL
-                          configuration:configuration
-                      completionHandler:^(NSRunningApplication * _Nullable app,
-                                          NSError * _Nullable error) {
-            if (error) {
-                os_log_error(VNA_LOG,
-                             "Could not open app with identifier %{public}@. Reason: %{public}@",
-                             appURL.path, error.localizedDescription);
-            }
-        }];
-    }
-	
-	// Get the currently selected articles from the ArticleView and iterate over them.
-    for (Article * currentArticle in self.articleController.markedArticleRange) {
-		[self sendBlogEvent:externalEditorBundleIdentifier title:currentArticle.title url:currentArticle.link body:self.currentTextSelection author:currentArticle.author guid:currentArticle.guid];
-    }
-}
-
-/* sendBlogEvent
- * Send an event to the specified blog editor using the given parameters. Unused parameters should be set to an empty string.
- */
--(void)sendBlogEvent:(NSString *)externalEditorBundleIdentifier title:(NSString *)title url:(NSString *)url body:(NSString *)body author:(NSString *)author guid:(NSString *)guid
-{
-	NSAppleEventDescriptor * eventRecord;
-	NSAppleEventDescriptor * target;
-	NSAppleEventDescriptor * event;
-	
-	// The record descriptor which will hold the information about the post.
-	eventRecord = [NSAppleEventDescriptor recordDescriptor];
-	
-	// Setting the target application.
-	target = [NSAppleEventDescriptor descriptorWithDescriptorType:typeApplicationBundleID 
-															 data:[externalEditorBundleIdentifier 
-																   dataUsingEncoding:NSUTF8StringEncoding]];
-	
-	// The actual Apple Event that will get sent to the target.
-	event = [NSAppleEventDescriptor appleEventWithEventClass:EditDataItemAppleEventClass 
-													 eventID:EditDataItemAppleEventID
-											targetDescriptor:target 
-													returnID:kAutoGenerateReturnID
-											   transactionID:kAnyTransactionID];
-	
-	// Inserting the data about the post we want the target to create.
-	[eventRecord setDescriptor:[NSAppleEventDescriptor descriptorWithString:title] forKeyword:DataItemTitle];
-	[eventRecord setDescriptor:[NSAppleEventDescriptor descriptorWithString:url] forKeyword:DataItemLink];
-	[eventRecord setDescriptor:[NSAppleEventDescriptor descriptorWithString:body] forKeyword:DataItemDescription];
-	[eventRecord setDescriptor:[NSAppleEventDescriptor descriptorWithString:author] forKeyword:DataItemCreator];
-	[eventRecord setDescriptor:[NSAppleEventDescriptor descriptorWithString:guid] forKeyword:DataItemGUID];
-	
-	// Add the recordDescriptor whe just created to the actual event.
-	[event setDescriptor: eventRecord forKeyword:'----'];
-	
-	// Send our Apple Event.
-	OSStatus err = AESendMessage(event.aeDesc, NULL, kAENoReply | kAEDontReconnect | kAENeverInteract | kAEDontRecord, kAEDefaultTimeout);
-	if (err != noErr) { 
-		NSLog(@"Error sending Apple Event: %li", (long)err );
-	}
 }
 
 #pragma mark Toolbar And Menu Bar Validation
@@ -2250,7 +2089,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		return folder && (folder.type == VNAFolderTypeSmart || folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
 	} else if (theAction == @selector(setSearchMethod:)) {
 		Preferences * prefs = [Preferences standardPreferences];
-		if ([prefs.searchMethod.displayName isEqualToString:[menuItem.representedObject displayName]]) {
+		if (prefs.searchMethod == menuItem.representedObject) {
 			menuItem.state = NSControlStateValueOn;
 		} else { 
 			menuItem.state = NSControlStateValueOff;
@@ -2298,10 +2137,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(void)dealloc
 {
-    [self.pluginManager removeObserver:self
-                            forKeyPath:NSStringFromSelector(@selector(numberOfPlugins))
-                               context:VNAAppControllerObserverContext];
-
     NSUserDefaults *userDefaults = NSUserDefaults.standardUserDefaults;
     [userDefaults removeObserver:self
                       forKeyPath:MAPref_ShowUnreadCounts

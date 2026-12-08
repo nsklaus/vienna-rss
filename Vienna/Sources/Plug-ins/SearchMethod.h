@@ -22,28 +22,25 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface SearchMethod : NSObject <NSSecureCoding>
-
-- (instancetype)initWithDisplayName:(NSString *)displayName
-                        queryString:(NSString *)queryString NS_DESIGNATED_INITIALIZER;
+/// One of the two searches of the search field: articles or folders. The
+/// preferences keep only its identifier.
+@interface SearchMethod : NSObject
 
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 
-/// The standard SearchMethod "Search all Articles".
+/// "Search all articles".
 @property (class, readonly, nonatomic) SearchMethod *allArticlesSearchMethod;
 
-/// SearchMethod that only works when the active view is a web pane.
-
-/// The standard SearchMethod "Search For Folders".
+/// "Search for folders".
 @property (class, readonly, nonatomic) SearchMethod *searchForFoldersMethod;
 
-@property (copy, nonatomic) NSString *displayName;
-@property (copy, nonatomic) NSString *queryString;
-@property (nonatomic) SEL handler;
+/// The method with this identifier; "Search all articles" if none has it.
++ (SearchMethod *)searchMethodWithIdentifier:(nullable NSString *)identifier;
 
-/// Returns the URL that needs to be accessed to send the query.
-- (nullable NSURL *)queryURLforSearchString:(NSString *)searchString;
+@property (readonly, nonatomic) NSString *identifier;
+@property (readonly, nonatomic) NSString *displayName;
+@property (readonly, nonatomic) SEL handler;
 
 @end
 

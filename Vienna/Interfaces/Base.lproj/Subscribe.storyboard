@@ -50,16 +50,6 @@
                                     <action selector="doLinkSourceChanged:" target="2KB-Uw-ELh" id="RPs-HE-eAf"/>
                                 </connections>
                             </popUpButton>
-                            <button horizontalHuggingPriority="750" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="6aY-RP-CRz">
-                                <rect key="frame" x="204" y="178" width="25" height="25"/>
-                                <buttonCell key="cell" type="help" bezelStyle="helpButton" alignment="center" borderStyle="border" inset="2" id="D0K-xm-FNa">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                </buttonCell>
-                                <connections>
-                                    <action selector="doShowSiteHomePage:" target="2KB-Uw-ELh" id="pMb-Ob-gin"/>
-                                </connections>
-                            </button>
                             <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" preferredMaxLayoutWidth="380" translatesAutoresizingMaskIntoConstraints="NO" id="J5Q-6e-7F2">
                                 <rect key="frame" x="18" y="158" width="464" height="16"/>
                                 <textFieldCell key="cell" sendsActionOnEndEditing="YES" title="URL:" id="tVY-u7-siT">
@@ -131,18 +121,15 @@ DQ
                             <constraint firstItem="4gd-is-33z" firstAttribute="baseline" secondItem="1d2-WD-CbX" secondAttribute="baseline" id="HYR-am-8sz"/>
                             <constraint firstItem="lXT-vq-Ssg" firstAttribute="top" secondItem="vx6-mg-hVs" secondAttribute="bottom" constant="8" symbolic="YES" id="Iie-gm-hNg"/>
                             <constraint firstAttribute="trailing" secondItem="4gd-is-33z" secondAttribute="trailing" constant="20" symbolic="YES" id="O6z-Fe-rDo"/>
-                            <constraint firstItem="6aY-RP-CRz" firstAttribute="baseline" secondItem="lXT-vq-Ssg" secondAttribute="baseline" id="Q75-Wc-Uej"/>
                             <constraint firstItem="4gd-is-33z" firstAttribute="top" secondItem="f2y-cx-rCu" secondAttribute="bottom" constant="20" symbolic="YES" id="Qhw-mH-vx5"/>
                             <constraint firstItem="i4P-xu-JjH" firstAttribute="leading" secondItem="MMC-oA-yLt" secondAttribute="leading" constant="20" symbolic="YES" id="T5Q-OE-s6U"/>
                             <constraint firstItem="f2y-cx-rCu" firstAttribute="top" secondItem="NKn-AF-nJ0" secondAttribute="bottom" constant="8" symbolic="YES" id="VVo-j6-9Fx"/>
-                            <constraint firstItem="6aY-RP-CRz" firstAttribute="leading" secondItem="lXT-vq-Ssg" secondAttribute="trailing" constant="12" symbolic="YES" id="X5B-9i-rE6"/>
                             <constraint firstItem="J5Q-6e-7F2" firstAttribute="leading" secondItem="MMC-oA-yLt" secondAttribute="leading" constant="20" symbolic="YES" id="Xny-hZ-n9X"/>
                             <constraint firstItem="vx6-mg-hVs" firstAttribute="top" secondItem="wJ5-4V-x2L" secondAttribute="bottom" constant="8" symbolic="YES" id="cQH-a5-JhN"/>
                             <constraint firstItem="NKn-AF-nJ0" firstAttribute="top" secondItem="J5Q-6e-7F2" secondAttribute="bottom" constant="8" symbolic="YES" id="gWm-C8-EuU"/>
                             <constraint firstItem="i4P-xu-JjH" firstAttribute="baseline" secondItem="lXT-vq-Ssg" secondAttribute="baseline" id="gvS-og-hFs"/>
                             <constraint firstItem="wJ5-4V-x2L" firstAttribute="top" secondItem="MMC-oA-yLt" secondAttribute="top" constant="20" symbolic="YES" id="hEa-ew-zUU"/>
                             <constraint firstItem="lXT-vq-Ssg" firstAttribute="leading" secondItem="i4P-xu-JjH" secondAttribute="trailing" constant="8" symbolic="YES" id="iCq-a9-JKj"/>
-                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="6aY-RP-CRz" secondAttribute="trailing" constant="20" symbolic="YES" id="jdI-FO-7hW"/>
                             <constraint firstAttribute="trailing" secondItem="wJ5-4V-x2L" secondAttribute="trailing" constant="20" symbolic="YES" id="liX-3P-dlS"/>
                             <constraint firstAttribute="trailing" secondItem="J5Q-6e-7F2" secondAttribute="trailing" constant="20" symbolic="YES" id="p3O-dz-8qX"/>
                             <constraint firstAttribute="trailing" secondItem="f2y-cx-rCu" secondAttribute="trailing" constant="20" symbolic="YES" id="wqg-F7-FCX"/>
@@ -154,7 +141,6 @@ DQ
                         <outlet property="feedSource" destination="lXT-vq-Ssg" id="2Q4-jl-jdc"/>
                         <outlet property="feedURL" destination="NKn-AF-nJ0" id="EBt-T3-5mf"/>
                         <outlet property="linkTitle" destination="J5Q-6e-7F2" id="A3O-mY-j8M"/>
-                        <outlet property="siteHomePageButton" destination="6aY-RP-CRz" id="hlW-9q-1Tz"/>
                         <outlet property="subscribeButton" destination="4gd-is-33z" id="yNe-AQ-VNp"/>
                     </connections>
                 </viewController>

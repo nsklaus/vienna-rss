@@ -358,10 +358,6 @@ extension MainWindowController: NSWindowDelegate {
 
 extension MainWindowController: NSToolbarDelegate {
 
-    private var pluginManager: PluginManager? {
-        return NSApp.appController.pluginManager
-    }
-
     func toolbar(
         _ toolbar: NSToolbar,
         itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
@@ -528,11 +524,11 @@ extension MainWindowController: NSToolbarDelegate {
             return item
         }
 
-        return pluginManager?.toolbarItem(forIdentifier: itemIdentifier.rawValue)
+        return nil
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        var identifiers: [NSToolbarItem.Identifier] = [
+        [
             .subscribe,
             .previous,
             .next,
@@ -548,37 +544,23 @@ extension MainWindowController: NSToolbarDelegate {
             .emptyTrash,
             .getInfo,
             .action,
-            .search
+            .search,
+            .space,
+            .flexibleSpace
         ]
-
-        let pluginIdentifiers = pluginManager?.toolbarItems ?? []
-        pluginIdentifiers.forEach { pluginIdentifier in
-            identifiers.append(NSToolbarItem.Identifier(pluginIdentifier))
-        }
-
-        identifiers += [.space, .flexibleSpace]
-
-        return identifiers
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        var identifiers: [NSToolbarItem.Identifier] = [
+        [
             .subscribe,
             .skip,
             .action,
             .refresh,
             .filter,
-            .share
+            .share,
+            .flexibleSpace,
+            .search
         ]
-
-        let pluginIdentifiers = pluginManager?.defaultToolbarItems() as? [String] ?? []
-        pluginIdentifiers.forEach { identifier in
-            identifiers.append(NSToolbarItem.Identifier(identifier))
-        }
-
-        identifiers += [.flexibleSpace, .search]
-
-        return identifiers
     }
 
 }

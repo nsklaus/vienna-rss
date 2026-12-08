@@ -21,121 +21,54 @@
 #import "SearchMethod.h"
 
 #import "AppController.h"
-#import "HelperFunctions.h"
-
-static NSString * const VNACodingKeyDisplayName = @"friendlyName";
-static NSString * const VNACodingKeyQueryString = @"searchQueryString";
 
 @implementation SearchMethod
 
-// MARK: Initialization
-
-- (instancetype)initWithDisplayName:(NSString *)displayName
-                        queryString:(NSString *)queryString
+- (instancetype)initWithIdentifier:(NSString *)identifier
+                       displayName:(NSString *)displayName
+                           handler:(SEL)handler
 {
     self = [super init];
     if (self) {
+        _identifier = [identifier copy];
         _displayName = [displayName copy];
-        _queryString = [queryString copy];
-        _handler = @selector(performWebSearch:);
+        _handler = handler;
     }
     return self;
 }
 
-// MARK: Public methods
-
 + (SearchMethod *)allArticlesSearchMethod
 {
     static SearchMethod *method;
-    if (!method) {
-        method = [SearchMethod new];
-        method.displayName = NSLocalizedString(@"Search all articles",
-                                               @"Placeholder title of a search "
-                                               "field");
-        method.handler = @selector(performAllArticlesSearch);
-    }
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        method = [[SearchMethod alloc] initWithIdentifier:@"articles"
+                                              displayName:NSLocalizedString(@"Search all articles",
+                                                                            @"Placeholder title of a search field")
+                                                  handler:@selector(performAllArticlesSearch)];
+    });
     return method;
 }
 
 + (SearchMethod *)searchForFoldersMethod
 {
     static SearchMethod *method;
-    if (!method) {
-        method = [SearchMethod new];
-        method.displayName = NSLocalizedString(@"Search for folders",
-                                               @"Placeholder title of a search "
-                                               "field");
-        method.handler = @selector(searchUsingTreeFilter:);
-    }
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        method = [[SearchMethod alloc] initWithIdentifier:@"folders"
+                                              displayName:NSLocalizedString(@"Search for folders",
+                                                                            @"Placeholder title of a search field")
+                                                  handler:@selector(searchUsingTreeFilter:)];
+    });
     return method;
 }
 
-- (nullable NSURL *)queryURLforSearchString:(NSString *)searchString
++ (SearchMethod *)searchMethodWithIdentifier:(NSString *)identifier
 {
-    NSURL *queryURL;
-    NSString *temp =
-        [self.queryString stringByReplacingOccurrencesOfString:@"$SearchTerm$"
-                                                    withString:searchString];
-    queryURL = cleanedUpUrlFromString(temp);
-    return queryURL;
-}
-
-// MARK: - NSSecureCoding
-
-+ (BOOL)supportsSecureCoding
-{
-    return YES;
-}
-
-- (instancetype)initWithCoder:(NSCoder *)coder
-{
-    if (coder.allowsKeyedCoding) {
-        self = [self init];
-    } else {
-        NSError *error = [NSError errorWithDomain:NSCocoaErrorDomain
-                                             code:NSCoderReadCorruptError
-                                         userInfo:nil];
-        [coder failWithError:error];
+    if ([identifier isEqualToString:SearchMethod.searchForFoldersMethod.identifier]) {
+        return SearchMethod.searchForFoldersMethod;
     }
-
-    if (self) {
-        _displayName = [coder decodeObjectOfClass:[NSString class]
-                                           forKey:VNACodingKeyDisplayName];
-        _queryString = [coder decodeObjectOfClass:[NSString class]
-                                           forKey:VNACodingKeyQueryString];
-
-        // TODO: Improve compatibility with keyed coding
-        //
-        // These methods retrieve the value from an undefined coding key. It
-        // should be assigned to a defined coding key. One way to do this is by
-        // converting the selector from a string (NSSelectorFromString) instead.
-        [coder decodeValueOfObjCType:@encode(SEL)
-                                  at:&_handler
-                                size:sizeof(SEL)];
-    }
-
-    return self;
-}
-
-- (void)encodeWithCoder:(NSCoder *)coder
-{
-    if (!coder.allowsKeyedCoding) {
-        NSError *error = [NSError errorWithDomain:NSCocoaErrorDomain
-                                             code:NSCoderReadCorruptError
-                                         userInfo:nil];
-        [coder failWithError:error];
-        return;
-    }
-
-    [coder encodeObject:self.displayName forKey:VNACodingKeyDisplayName];
-    [coder encodeObject:self.queryString forKey:VNACodingKeyQueryString];
-
-    // TODO: Improve compatibility with keyed coding
-    //
-    // This method assigns the value to an undefined coding key. It should be
-    // assigned to a defined coding key. One way to do this is by converting the
-    // selector to a string (NSStringFromSelector) instead.
-    [coder encodeValueOfObjCType:@encode(SEL) at:&_handler];
+    return SearchMethod.allArticlesSearchMethod;
 }
 
 @end

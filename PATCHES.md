@@ -74,3 +74,5 @@ What this fork changes in Vienna, one entry per patch.
 - **macOS 26 or later** — the code paths, images and workarounds kept for older systems are gone.
 - **No Open Reader sync** — the Syncing preferences, the menu item and the synced folders are gone (the
   database drops them when upgraded).
+- **No plugins and no blogging** — the web searches of the search field, the feed-source shortcuts of
+  the subscribe sheet, the blog editor and plugin installation are gone.

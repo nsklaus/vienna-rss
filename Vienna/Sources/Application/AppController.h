@@ -23,7 +23,6 @@
 #define APPCONTROLLER ((AppController *)[NSApp delegate])
 
 @class FoldersTree;
-@class PluginManager;
 @class SearchMethod;
 @class Database;
 @class Article;
@@ -34,7 +33,6 @@
     Database *db;
 }
 
-@property (nonatomic) PluginManager *pluginManager;
 @property (weak, nonatomic) FoldersTree *foldersTree;
 @property (readonly, nonatomic) NSMenu *searchFieldMenu;
 
@@ -88,8 +86,6 @@
 @property (weak, nonatomic) NSWindow *mainWindow;
 -(void)runAppleScript:(NSString *)scriptName;
 @property (readonly, nonatomic) NSArray *folders;
--(void)blogWithExternalEditor:(NSString *)externalEditorBundleIdentifier;
--(void)performWebSearch:(SearchMethod *)searchMethod;
 -(void)performAllArticlesSearch;
 
 @end
