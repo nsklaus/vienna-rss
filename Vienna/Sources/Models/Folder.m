@@ -20,7 +20,6 @@
 
 #import "Folder.h"
 
-#import "AppController.h"
 #import "Constants.h"
 #import "Keychain.h"
 #import "FolderImageCache.h"
@@ -371,20 +370,6 @@
 -(void)clearNonPersistedFlag:(VNAFolderFlag)flagToClear
 {
     nonPersistedFlags &= ~flagToClear;
-}
-
-/* indexOfArticle
- * Returns the index of the article that matches the specified article based on guid.
- */
--(NSUInteger)indexOfArticle:(Article *)article
-{
-    NSUInteger index = [self.cachedGuids indexOfObject:article.guid];
-    if (index == NSNotFound){ // we might need to reconstruct the cache
-        self.isCached = NO;
-        [self ensureCache];
-        index = [self.cachedGuids indexOfObject:article.guid];
-    }
-    return index;
 }
 
 /* articleFromGuid
@@ -766,20 +751,6 @@
         return NSOrderedDescending;
     }
     return NSOrderedSame;
-}
-
-/* objectSpecifier
- * Return an NSScriptObjectSpecifier object representing this folder.
- */
--(NSScriptObjectSpecifier *)objectSpecifier
-{
-    NSArray * folders = APPCONTROLLER.folders;
-    NSUInteger index = [folders indexOfObjectIdenticalTo:self];
-    if (index != NSNotFound) {
-        NSScriptObjectSpecifier *containerRef = APPCONTROLLER.objectSpecifier;
-        return [[NSIndexSpecifier allocWithZone:nil] initWithContainerClassDescription:(NSScriptClassDescription *)NSApp.classDescription containerSpecifier:containerRef key:@"folders" index:index];
-    }
-    return nil;
 }
 
 /* description

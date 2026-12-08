@@ -33,7 +33,7 @@
  */
 -(IBAction)printDocument:(id)sender
 {
-    [(id)self.articleController.mainArticleView printDocument:sender];
+    [self.articleController.articleListView printDocument:sender];
 }
 
 /* viewArticlePages
@@ -103,8 +103,8 @@ static NSView *VNAFirstFocusableView(NSView *view)
     BOOL otherModifiers = flags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption);
     if ((keyChar == NSTabCharacter || keyChar == NSBackTabCharacter) && !otherModifiers) {
         NSView *folders = self.foldersTree.mainView;
-        NSView *articles = self.articleController.mainArticleView.mainView;
-        NSView *previewContainer = [(ArticleListView *)self.articleController.mainArticleView previewView];
+        NSView *articles = self.articleController.articleListView.mainView;
+        NSView *previewContainer = [self.articleController.articleListView previewView];
         NSView *preview = VNAFirstFocusableView(previewContainer);
 
         NSMutableArray<NSView *> *panes = [NSMutableArray arrayWithObjects:folders, articles, nil];
@@ -140,10 +140,10 @@ static NSView *VNAFirstFocusableView(NSView *view)
 -(IBAction)viewFirstUnread:(id)sender
 {
     if (db.countOfUnread > 0) {
-        [self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
+        [self.mainWindow makeFirstResponder:self.articleController.articleListView.mainView];
         [self.articleController displayFirstUnread];
     } else {
-        [self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
+        [self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.articleListView.mainView : self.foldersTree.mainView];
     }
 }
 
@@ -153,10 +153,10 @@ static NSView *VNAFirstFocusableView(NSView *view)
 -(IBAction)viewNextUnread:(id)sender
 {
     if (db.countOfUnread > 0) {
-        [self.mainWindow makeFirstResponder:self.articleController.mainArticleView.mainView];
+        [self.mainWindow makeFirstResponder:self.articleController.articleListView.mainView];
         [self.articleController displayNextUnread];
     } else {
-        [self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
+        [self.mainWindow makeFirstResponder:(self.selectedArticle != nil) ? self.articleController.articleListView.mainView : self.foldersTree.mainView];
     }
 }
 

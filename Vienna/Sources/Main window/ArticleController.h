@@ -20,7 +20,6 @@
 
 @import Cocoa;
 
-#import "ArticleBaseView.h"
 #import "ArticleListConstants.h"
 
 @class Article;
@@ -42,14 +41,12 @@
 @property (nonatomic) NSView *containerView;
 @property (nonatomic) FoldersTree * foldersTree;
 @property (nonatomic) ArticleListView *articleListView;
-@property (nonatomic) NSView<ArticleBaseView> * mainArticleView;
 @property (nonatomic, copy) NSArray * currentArrayOfArticles;
 @property (nonatomic, copy) NSArray * folderArrayOfArticles;
 @property (nonatomic) NSDictionary * articleSortSpecifiers;
 @property (nonatomic) BackTrackArray * backtrackArray;
 
 // Public functions
--(NSView<ArticleBaseView> *)mainArticleView;
 -(void)setLayout:(NSInteger)newLayout;
 @property (nonatomic, readonly) NSInteger currentFolderId;
 @property (nonatomic, readonly) Article *selectedArticle;

@@ -46,22 +46,10 @@ final class FeedDiscoverer: NSObject {
 
     private lazy var results: [FeedURL] = []
 
-    private var abortOnFirstResult = false
-
-    /// Searches the HTML document for feed URLs.
-    @objc
-    func documentHasFeeds() -> Bool {
-        abortOnFirstResult = true
-        parse()
-
-        return !results.isEmpty
-    }
-
     /// Extracts feed URLs from the HTML document.
     /// - Returns: An array of feed URLs.
     @objc
     func feedURLs() -> [FeedURL] {
-        abortOnFirstResult = false
         parse()
 
         return results
@@ -161,10 +149,6 @@ extension FeedDiscoverer: HTMLParserDelegate {
 
         let feedURL = FeedURL(url: absoluteURL, title: attributes["title"])
         results.append(feedURL)
-
-        if abortOnFirstResult {
-            parser.abortParsing()
-        }
     }
 
 }

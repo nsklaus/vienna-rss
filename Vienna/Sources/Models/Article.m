@@ -186,21 +186,4 @@ NSString * const MA_Field_HasEnclosure = @"HasEnclosure";
     return [NSString stringWithFormat:@"{GUID=%@ title=\"%@\"", self.guid, self.title];
 }
 
-/* objectSpecifier
- * Create an object specifier for this object using the folder container.
- */
--(NSScriptObjectSpecifier *)objectSpecifier
-{
-    Folder * folder = [[Database sharedManager] folderFromID:self.folderId];
-    NSUInteger index = [folder indexOfArticle:self];
-    if (index != NSNotFound) {
-        NSScriptObjectSpecifier * containerRef = folder.objectSpecifier;
-        return [[NSIndexSpecifier allocWithZone:nil] initWithContainerClassDescription:(NSScriptClassDescription *)[Folder classDescription]
-                                                                             containerSpecifier:containerRef
-                                                                                            key:@"articles"
-                                                                                          index:index];
-    }
-    return nil;
-}
-
 @end

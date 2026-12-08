@@ -38,7 +38,6 @@
 @property (nonatomic, readonly) Article *selectedArticle;
 @property (nonatomic, readonly) NSInteger currentFolderId;
 @property (nonatomic, readonly) NSString *currentTextSelection;
-@property (readonly, nonatomic) NSArray *folders;
 @property (weak, nonatomic) FoldersTree *foldersTree;
 @property (weak, nonatomic) NSWindow *mainWindow;
 

@@ -468,9 +468,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 -(void)handleArticleListFontChange:(NSNotification *)note
 {
     [self setTableViewFont];
-    if (self == self.articleController.mainArticleView) {
-        [articleList reloadData];
-    }
+    [articleList reloadData];
 }
 
 /* handleReadingPaneChange
@@ -478,9 +476,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)handleReadingPaneChange:(NSNotification *)notification
 {
-    if (self == self.articleController.mainArticleView) {
-        [self setOrientation:[Preferences standardPreferences].layout];
-    }
+    [self setOrientation:[Preferences standardPreferences].layout];
 }
 
 /* handleTextSizeChange
@@ -488,9 +484,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)handleTextSizeChange:(NSNotification *)notification
 {
-    if (self == self.articleController.mainArticleView) {
-        [self performSelector:@selector(refreshArticleAtCurrentRow) withObject:nil afterDelay:0.0];
-    }
+    [self performSelector:@selector(refreshArticleAtCurrentRow) withObject:nil afterDelay:0.0];
 }
 
 /* setOrientation
@@ -700,7 +694,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)handleRefreshArticle:(NSNotification *)nc
 {
-    if (self == self.articleController.mainArticleView && !isAppInitialising) {
+    if (!isAppInitialising) {
         [self refreshArticlePane];
     }
 }
@@ -963,9 +957,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 
     if ([keyPath isEqualToString:MAPref_ShowUnreadArticlesInBold]) {
         [self setTableViewFont];
-        if (self == self.articleController.mainArticleView) {
-            [articleList reloadData];
-        }
+        [articleList reloadData];
         return;
     }
 

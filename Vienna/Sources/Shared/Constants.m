@@ -24,7 +24,6 @@ NSString * const MA_DefaultUserAgentString = @"%@/%@ (Macintosh; Intel macOS %@)
 
 NSNotificationName const MA_Notify_ArticleListContentChange = @"MA_Notify_ArticleListContentChange";
 NSNotificationName const MA_Notify_ArticleListFontChange = @"MA_Notify_ArticleListFontChange";
-NSNotificationName const MA_Notify_ArticleListStateChange = @"MA_Notify_ArticleListStateChange";
 NSNotificationName const MA_Notify_ArticleViewChange = @"MA_Notify_ArticleViewChange";
 NSNotificationName const MA_Notify_CancelAuthenticationForFolder = @"MA_Notify_CancelAuthenticationForFolder";
 NSNotificationName const MA_Notify_CheckFrequencyChange = @"MA_Notify_CheckFrequencyChange";
@@ -33,8 +32,6 @@ NSNotificationName const MA_Notify_DownloadCompleted = @"MA_Notify_DownloadCompl
 NSNotificationName const MA_Notify_DownloadsListChange = @"MA_Notify_DownloadsListChange";
 NSNotificationName const MA_Notify_EditFolder = @"MA_Notify_EditFolder";
 NSNotificationName const MA_Notify_FolderAdded = @"MA_Notify_FolderAdded";
-NSNotificationName const MA_Notify_FolderDescriptionChanged = @"MA_Notify_FolderDescriptionChanged";
-NSNotificationName const MA_Notify_FolderHomePageChanged = @"MA_Notify_FolderHomePageChanged";
 NSNotificationName const MA_Notify_FolderNameChanged = @"MA_Notify_FolderNameChanged";
 NSNotificationName const MA_Notify_FolderSelectionChange = @"MA_Notify_FolderSelectionChange";
 NSNotificationName const MA_Notify_FoldersUpdated = @"MA_Notify_FoldersUpdated";

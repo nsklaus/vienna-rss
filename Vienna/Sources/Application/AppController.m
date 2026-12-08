@@ -34,7 +34,6 @@
 #import "HelperFunctions.h"
 #import "SearchMethod.h"
 #import "Database.h"
-#import "NSURL+CaminoExtensions.h"
 #import "Article.h"
 #import "TreeNode.h"
 #import "Field.h"
@@ -85,7 +84,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         }
         [self.articleController selectFolderAndArticle:previousFolderId guid:previousArticleGuid];
 
-        [self.mainWindow makeFirstResponder:(previousArticleGuid != nil) ? self.articleController.mainArticleView.mainView : self.foldersTree.mainView];
+        [self.mainWindow makeFirstResponder:(previousArticleGuid != nil) ? self.articleController.articleListView.mainView : self.foldersTree.mainView];
 
         // 300s (5m) is the minimum refresh frequency.
         if (prefs.refreshFrequency >= 300) {
@@ -173,7 +172,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
     VNAUserNotificationCenter.current.delegate = self;
 
     // Hook up the key sequence properly now that all NIBs are loaded.
-    self.foldersTree.mainView.nextKeyView = self.articleController.mainArticleView.mainView;
+    self.foldersTree.mainView.nextKeyView = self.articleController.articleListView.mainView;
 
     // Initial call needed to have NWPathMonitor completely set up
     (void)VNANetworkIsReachable();
@@ -357,7 +356,8 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         }
     }
     if ([filename.pathExtension isEqualToString:@"webloc"]) {
-        NSURL* url = [NSURL URLFromInetloc:filename];
+        NSString *urlString = [NSDictionary dictionaryWithContentsOfFile:filename][@"URL"];
+        NSURL *url = urlString != nil ? [NSURL URLWithString:urlString] : nil;
         if (!self.mainWindow.visible) {
             [self.mainWindow makeKeyAndOrderFront:self];
         }
@@ -545,14 +545,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
             [self showUnreadCountOnApplicationIconAndWindowTitle];
         }
     }
-}
-
-/* folders
- * Return the array of folders.
- */
--(NSArray *)folders
-{
-    return [db arrayOfAllFolders];
 }
 
 /* selectedArticle

@@ -75,7 +75,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 // Folder functions
 @property (nonatomic, readonly) NSInteger trashFolderId;
 @property (nonatomic, readonly) NSInteger searchFolderId;
--(NSArray *)arrayOfAllFolders;
 -(NSArray *)arrayOfFolders:(NSInteger)parentId;
 -(Folder *)folderFromID:(NSInteger)wantedId;
 /*!

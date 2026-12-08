@@ -24,7 +24,6 @@ extern NSString * const MA_DefaultUserAgentString;
 
 extern NSNotificationName const MA_Notify_ArticleListContentChange;
 extern NSNotificationName const MA_Notify_ArticleListFontChange;
-extern NSNotificationName const MA_Notify_ArticleListStateChange;
 extern NSNotificationName const MA_Notify_ArticleViewChange;
 extern NSNotificationName const MA_Notify_CancelAuthenticationForFolder;
 extern NSNotificationName const MA_Notify_CheckFrequencyChange;
@@ -33,8 +32,6 @@ extern NSNotificationName const MA_Notify_DownloadCompleted;
 extern NSNotificationName const MA_Notify_DownloadsListChange;
 extern NSNotificationName const MA_Notify_EditFolder;
 extern NSNotificationName const MA_Notify_FolderAdded;
-extern NSNotificationName const MA_Notify_FolderDescriptionChanged; // Unused
-extern NSNotificationName const MA_Notify_FolderHomePageChanged; // Unused
 extern NSNotificationName const MA_Notify_FolderNameChanged;
 extern NSNotificationName const MA_Notify_FolderSelectionChange;
 extern NSNotificationName const MA_Notify_FoldersUpdated;

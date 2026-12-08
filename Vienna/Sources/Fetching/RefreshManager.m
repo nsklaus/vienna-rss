@@ -198,20 +198,13 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     [self getCredentialsForFolder];
 }
 
+/* forceRefreshSubscriptionForFolders
+ * Refresh the folders ignoring the cached data, unsubscribed ones included.
+ */
 -(void)forceRefreshSubscriptionForFolders:(NSArray *)foldersArray
 {
     statusMessageDuringRefresh = NSLocalizedString(@"Forcing Refresh subscriptions…", nil);
-
-    for (Folder * folder in foldersArray) {
-        VNAFolderType folderType = folder.type;
-        if (folderType == VNAFolderTypeGroup) {
-            [self forceRefreshSubscriptionForFolders:[[Database sharedManager] arrayOfFolders:folder.itemId]];
-        } else if (folderType == VNAFolderTypeRSS) {
-            if (![self isRefreshingFolder:folder ofType:MA_Refresh_Feed]) {
-                [self pumpSubscriptionRefresh:folder shouldForceRefresh:YES];
-            }
-        }
-    }
+    [self refreshFolders:foldersArray ignoringSubscriptionStatus:YES force:YES];
 }
 
 /* refreshSubscriptions
@@ -220,20 +213,30 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 -(void)refreshSubscriptions:(NSArray *)foldersArray ignoringSubscriptionStatus:(BOOL)ignoreSubStatus
 {
     statusMessageDuringRefresh = NSLocalizedString(@"Refreshing subscriptions…", nil);
+    [self refreshFolders:foldersArray ignoringSubscriptionStatus:ignoreSubStatus force:NO];
+}
 
+/* refreshFolders
+ * Refresh the RSS folders of the array, and those inside its groups. Inside a
+ * group, a normal refresh skips the unsubscribed folders, a forced one does not.
+ */
+-(void)refreshFolders:(NSArray *)foldersArray ignoringSubscriptionStatus:(BOOL)ignoreSubStatus force:(BOOL)force
+{
     for (Folder * folder in foldersArray) {
         if (folder.isGroupFolder) {
-            [self refreshSubscriptions:[[Database sharedManager] arrayOfFolders:folder.itemId] ignoringSubscriptionStatus:NO];
+            [self refreshFolders:[[Database sharedManager] arrayOfFolders:folder.itemId]
+                ignoringSubscriptionStatus:force
+                                     force:force];
         } else if (folder.isRSSFolder) {
             if ((!folder.isUnsubscribed || ignoreSubStatus) && ![self isRefreshingFolder:folder ofType:MA_Refresh_Feed]) {
-                [self pumpSubscriptionRefresh:folder shouldForceRefresh:NO];
+                [self pumpSubscriptionRefresh:folder shouldForceRefresh:force];
             }
         }
     }
-} // refreshSubscriptions
+}
 
 /* refreshFolderIconCacheForSubscriptions
- * Add the folders specified in the foldersArray to the refresh queue.
+ * Refresh the icons of the RSS folders of the array, and of those inside its groups.
  */
 -(void)refreshFolderIconCacheForSubscriptions:(NSArray *)foldersArray
 {
@@ -249,12 +252,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 }
 
 /* refreshFavIconForFolder
- * Adds the specified folder to the refresh queue.
- */
-/**
- *  Refreshes the favicon for the specified folder
- *
- *  @param folder The folder object to refresh the favicon for
+ * Refresh the favicon of the folder, if its feed has a home page.
  */
 -(void)refreshFavIconForFolder:(Folder *)folder
 {
@@ -323,8 +321,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 }
 
 /* setFolderErrorFlag
- * Sets or clears the folder error flag then broadcasts an update indicating that the folder
- * has changed.
+ * Sets or clears the folder error flag.
  */
 -(void)setFolderErrorFlag:(Folder *)folder flag:(BOOL)theFlag
 {
@@ -336,8 +333,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 }
 
 /* setFolderUpdatingFlag
- * Sets or clears the folder updating flag then broadcasts an update indicating that the folder
- * has changed.
+ * Sets or clears the folder updating flag.
  */
 -(void)setFolderUpdatingFlag:(Folder *)folder flag:(BOOL)theFlag
 {
@@ -402,8 +398,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 #pragma mark Core of feed refresh
 
 /* pumpSubscriptionRefresh
- * Pick the folder at the head of the refresh queue and spawn a connection to
- * refresh that folder.
+ * Spawn a connection to refresh the folder, or queue it for credentials first
+ * when it needs them.
  */
 -(void)pumpSubscriptionRefresh:(Folder *)folder shouldForceRefresh:(BOOL)force
 {
@@ -961,90 +957,22 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 }
 
 /* getRedirectURL
- * Scans the XML data and checks whether it is actually an HTML redirect. If so, returns the
- * redirection URL. (Yes, I'm aware that some of this could be better implemented with calls to
- * strnstr and its ilk but I have a deep rooted distrust of the standard C runtime stemming from
- * a childhood trauma with buffer overflows so bear with me.)
+ * If the data is an HTML page (starting with <html>) whose head holds a
+ * <meta http-equiv="refresh"> tag, returns the URL that tag redirects to.
  */
 -(NSString *)getRedirectURL:(NSData *)data
 {
-    const char *scanPtr = data.bytes;
-    const char *scanPtrEnd = scanPtr + data.length;
-
-    // Make sure this is HTML otherwise this is likely just valid
-    // XML and we can ignore everything else.
-    const char *htmlTagPtr = "<html>";
-    while (scanPtr < scanPtrEnd && *htmlTagPtr != '\0') {
-        if (*scanPtr != ' ') {
-            if (tolower(*scanPtr) != *htmlTagPtr) {
-                return nil;
-            }
-            ++htmlTagPtr;
-        }
-        ++scanPtr;
-    }
-
-    // Look for the meta attribute
-    const char *metaTag = "<meta ";
-    const char *headEndTag = "</head>";
-    const char *metaTagPtr = metaTag;
-    const char *headEndTagPtr = headEndTag;
-    while (scanPtr < scanPtrEnd) {
-        if (tolower(*scanPtr) == *metaTagPtr) {
-            ++metaTagPtr;
-        } else {
-            metaTagPtr = metaTag;
-            if (tolower(*scanPtr) == *headEndTagPtr) {
-                ++headEndTagPtr;
-            } else {
-                headEndTagPtr = headEndTag;
-            }
-        }
-        if (*headEndTagPtr == '\0') {
-            return nil;
-        }
-        if (*metaTagPtr == '\0') {
-            // Now see if this meta tag has http-equiv attribute
-            const char *httpEquivAttr = "http-equiv=\"refresh\"";
-            const char *httpEquivAttrPtr = httpEquivAttr;
-            while (scanPtr < scanPtrEnd && *scanPtr != '>') {
-                if (tolower(*scanPtr) == *httpEquivAttrPtr) {
-                    ++httpEquivAttrPtr;
-                } else if (*scanPtr != ' ') {
-                    httpEquivAttrPtr = httpEquivAttr;
-                }
-                if (*httpEquivAttrPtr == '\0') {
-                    // OK. This is our meta tag. Now look for the URL field
-                    while (scanPtr < scanPtrEnd - 3 && *scanPtr != '>') {
-                        if (tolower(*scanPtr) == 'u' && tolower(*(scanPtr + 1)) == 'r' && tolower(*(scanPtr + 2)) == 'l' &&
-                            *(scanPtr + 3) == '=')
-                        {
-                            const char *urlStart = scanPtr + 4;
-                            const char *urlEnd = urlStart;
-
-                            // Finally, gather the URL for the redirect and return it as an
-                            // auto-released string.
-                            while (urlEnd < scanPtrEnd && *urlEnd != '"' && *urlEnd != ' ' && *urlEnd != '>') {
-                                ++urlEnd;
-                            }
-                            if (urlEnd == scanPtrEnd) {
-                                return nil;
-                            }
-                            return [[NSString alloc] initWithBytes:urlStart length:(urlEnd - urlStart) encoding:NSASCIIStringEncoding];
-                        }
-                        ++scanPtr;
-                    }
-                }
-                ++scanPtr;
-            }
-
-            // Not our meta tag so look for another
-            metaTagPtr = metaTag;
-        }
-        ++scanPtr;
-    }
-    return nil;
-} // getRedirectURL
+    static NSRegularExpression *regex;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"\\A *<html>(?:(?!</head>).)*?<meta [^>]*http-equiv=\"refresh\"[^>]*?url=([^\" >]+)"
+                                                          options:NSRegularExpressionCaseInsensitive | NSRegularExpressionDotMatchesLineSeparators
+                                                            error:NULL];
+    });
+    NSString *text = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
+    NSTextCheckingResult *match = [regex firstMatchInString:text options:0 range:NSMakeRange(0, text.length)];
+    return match ? [text substringWithRange:[match rangeAtIndex:1]] : nil;
+}
 
 #pragma mark NSURLSession redirection delegate
 -(void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(

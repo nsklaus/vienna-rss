@@ -20,15 +20,15 @@
 
 @import Cocoa;
 
-#import "ArticleBaseView.h"
 #import "ArticleViewDelegate.h"
 #import "MessageListView.h"
 
 @class AppController;
+@class Article;
 @class ArticleController;
+@class VNAFilterBarViewController;
 
-@interface ArticleListView : NSView <ArticleBaseView,
-                                     ArticleViewDelegate,
+@interface ArticleListView : NSView <ArticleViewDelegate,
                                      MessageListViewDelegate,
                                      NSMenuDelegate,
                                      NSSplitViewDelegate,
@@ -48,5 +48,17 @@
 -(void)updateVisibleFields;
 -(void)saveTableSettings;
 -(NSView *)previewView;
+-(void)printDocument:(id)sender;
+-(void)performFindPanelAction:(NSInteger)tag;
+-(void)scrollToArticle:(NSString *)guid;
+-(void)refreshFolder:(NSInteger)refreshFlag;
+-(void)ensureSelectedArticle;
+@property (nonatomic, readonly) NSView *mainView;
+@property (readonly, nonatomic) BOOL selectFirstUnreadInFolder;
+@property (readonly, nonatomic) BOOL viewNextUnreadInFolder;
+@property (nonatomic, readonly) Article *selectedArticle;
+@property (readonly, nonatomic) NSArray *markedArticleRange;
+@property (readonly, nonatomic) NSArray *itemsForMarkedRange;
+@property (readonly, nonatomic) VNAFilterBarViewController *filterBarViewController;
 
 @end

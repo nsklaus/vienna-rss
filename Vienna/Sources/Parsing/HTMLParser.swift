@@ -110,12 +110,6 @@ class HTMLParser {
         parserContext = nil
     }
 
-    func abortParsing() {
-        if let parserContext {
-            xmlStopParser(parserContext)
-        }
-    }
-
     private func htmlParserHandler() -> htmlSAXHandler {
         var handler = libxml2.htmlSAXHandler()
         handler.startElement = { parserPointer, elementNamePointer, attributesArrayPointer in
