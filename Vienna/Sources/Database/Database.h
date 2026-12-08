@@ -66,7 +66,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(void)optimizeDatabase;
 @property (nonatomic, readonly) NSInteger countOfUnread;
 @property (nonatomic, readonly) NSInteger databaseVersion;
-@property (nonatomic, readonly) BOOL readOnly;
 -(void)close;
 
 // Fields functions

@@ -306,7 +306,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         TreeNode * node = [self.outlineView itemAtRow:row];
         if (node != nil) {
             Folder * folder = [[Database sharedManager] folderFromID:node.nodeId];
-            return folder && folder.type != VNAFolderTypeSearch && folder.type != VNAFolderTypeTrash && ![Database sharedManager].readOnly && self.outlineView.window.visible;
+            return folder && folder.type != VNAFolderTypeSearch && folder.type != VNAFolderTypeTrash && self.outlineView.window.visible;
         }
     }
     return NO;

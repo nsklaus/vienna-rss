@@ -41,8 +41,6 @@
 @property (weak, nonatomic) IBOutlet NSButton * validateButton;
 @property (nonatomic) NSInteger infoFolderId;
 
-@property (weak, nonatomic) IBOutlet NSButton *openCachedFileButton;
-@property (nonatomic) NSString *cachedFile;
 
 @end
 
@@ -55,9 +53,6 @@
 
     if (self) {
         _infoFolderId = folderId;
-
-        Database *database = [Database sharedManager];
-        _cachedFile = [database folderFromID:_infoFolderId].feedSourceFilePath;
     }
 
     return self;
@@ -77,10 +72,6 @@
     [nc addObserver:self selector:@selector(handleUrlTextDidChange:) name:NSControlTextDidChangeNotification object:self.urlField];
     [nc addObserver:self selector:@selector(handleFolderNameTextDidChange:) name:NSControlTextDidChangeNotification object:self.folderName];
     [self.folderName setEditable:YES];
-
-    // Check if the source file exists. If not, disable the button.
-    NSFileManager *fileManager = NSFileManager.defaultManager;
-    self.openCachedFileButton.enabled = [fileManager fileExistsAtPath:self.cachedFile];
 }
 
 /* updateFolder
@@ -212,15 +203,6 @@
 
     // Go ahead and close the window.
     return YES;
-}
-
-/*
- Opens the cached file of the feed using the default application associated
- with its type.
- */
-- (IBAction)openCachedFile:(id)sender
-{
-    [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:self.cachedFile]];
 }
 
 @end

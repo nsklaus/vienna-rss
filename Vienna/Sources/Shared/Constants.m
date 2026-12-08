@@ -55,7 +55,6 @@ NSString * const MAPref_ShowUnreadArticlesInBold = @"ShowUnreadArticlesInBold";
 NSString * const MAPref_AlternateArticleListRowColors = @"AlternateArticleListRowColors";
 NSString * const MAPref_MarkReadOnOpen = @"MarkReadOnOpen";
 NSString * const MAPref_CachedFolderID = @"CachedFolderID";
-NSString * const MAPref_DefaultDatabase = @"DefaultDatabase";
 NSString * const MAPref_DownloadsFolderBookmark = @"DownloadsFolderBookmark";
 NSString * const MAPref_SortColumn = @"SortColumn";
 NSString * const MAPref_CheckFrequency = @"CheckFrequencyInSeconds";
@@ -81,8 +80,6 @@ NSString * const MAPref_EmptyTrashNotification = @"EmptyTrashNotification";
 NSString * const MAPref_ShowAppInStatusBar = @"ShowAppInStatusBar";
 NSString * const MAPref_ShowStatusBar = @"ShowStatusBar";
 NSString * const MAPref_ShowFilterBar = @"ShowFilterBar";
-NSString * const MAPref_ShouldSaveFeedSource = @"ShouldSaveFeedSource";
-NSString * const MAPref_ShouldSaveFeedSourceBackup = @"ShouldSaveFeedSourceBackup";
 NSString * const MAPref_SearchMethod = @"SearchMethod";
 // The old value is used here for backward compatibility.
 // The old value is used here for backward compatibility.

@@ -41,10 +41,6 @@ NS_ASSUME_NONNULL_BEGIN
 -(void)setObject:(id)value forKey:(NSString *)defaultName;
 - (void)removeObjectForKey:(NSString *)defaultName;
 
-// Path to default database
--(NSString *)defaultDatabase;
--(void)setDefaultDatabase:(NSString *)newDatabase;
-
 // Read-only internal settings
 @property (nonatomic, readonly) NSInteger backTrackQueueSize;
 
@@ -109,8 +105,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL showFilterBar;
 
 // Should we save the raw feed source XML?
-@property (readonly, nonatomic) NSString *feedSourcesFolder;
-@property (nonatomic) BOOL shouldSaveFeedSource;
 
 // Current search method
 @property (nonatomic) SearchMethod *searchMethod;

@@ -15,7 +15,6 @@
                 <outlet property="folderUnread" destination="70" id="72"/>
                 <outlet property="isSubscribed" destination="76" id="77"/>
                 <outlet property="lastRefreshDate" destination="34" id="43"/>
-                <outlet property="openCachedFileButton" destination="FuY-lc-W1B" id="kdd-GZ-65N"/>
                 <outlet property="password" destination="54" id="56"/>
                 <outlet property="urlField" destination="37" id="40"/>
                 <outlet property="username" destination="53" id="55"/>
@@ -163,16 +162,6 @@
                             <outlet property="nextKeyView" destination="62" id="86"/>
                         </connections>
                     </textField>
-                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="FuY-lc-W1B">
-                        <rect key="frame" x="9" y="105" width="130" height="27"/>
-                        <buttonCell key="cell" type="push" title="Open Cached File…" bezelStyle="rounded" alignment="center" controlSize="small" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="xTj-hY-aTU">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="smallSystem"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="openCachedFile:" target="-2" id="xCn-kK-HVx"/>
-                        </connections>
-                    </button>
                     <button horizontalHuggingPriority="750" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="62">
                         <rect key="frame" x="191" y="105" width="70" height="27"/>
                         <buttonCell key="cell" type="push" title="Validate" bezelStyle="rounded" alignment="center" controlSize="small" borderStyle="border" inset="2" id="109">
@@ -274,7 +263,6 @@
                     <constraint firstAttribute="trailing" secondItem="rzd-E7-GNP" secondAttribute="trailing" constant="15" id="Nyf-od-pEp"/>
                     <constraint firstItem="53" firstAttribute="baseline" secondItem="51" secondAttribute="baseline" id="PBK-ZA-Fg6"/>
                     <constraint firstItem="68" firstAttribute="leading" secondItem="67" secondAttribute="leading" id="PRT-1R-GQO"/>
-                    <constraint firstItem="FuY-lc-W1B" firstAttribute="baseline" secondItem="62" secondAttribute="baseline" id="Pb8-2C-Z67"/>
                     <constraint firstItem="54" firstAttribute="baseline" secondItem="52" secondAttribute="baseline" id="RAn-H8-Tvd"/>
                     <constraint firstItem="76" firstAttribute="leading" secondItem="70" secondAttribute="leading" id="RBo-ib-FyF"/>
                     <constraint firstAttribute="bottom" secondItem="91" secondAttribute="bottom" constant="9" id="RFI-TH-Iiq"/>
@@ -300,7 +288,6 @@
                     <constraint firstItem="34" firstAttribute="trailing" secondItem="32" secondAttribute="trailing" id="feO-9L-HCk"/>
                     <constraint firstItem="91" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="51" secondAttribute="leading" id="hZK-1Z-oTd"/>
                     <constraint firstItem="53" firstAttribute="trailing" secondItem="AvX-eQ-7Lj" secondAttribute="trailing" id="lEh-9d-7s8"/>
-                    <constraint firstItem="62" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="FuY-lc-W1B" secondAttribute="trailing" constant="8" symbolic="YES" id="llV-Fl-ZBP"/>
                     <constraint firstItem="70" firstAttribute="baseline" secondItem="68" secondAttribute="baseline" id="lnh-77-zPS"/>
                     <constraint firstItem="81" firstAttribute="top" secondItem="byM-wK-zlR" secondAttribute="bottom" constant="7" id="lve-Ql-nnh"/>
                     <constraint firstItem="32" firstAttribute="leading" secondItem="35" secondAttribute="trailing" constant="16" id="mO4-uB-Uq7"/>
@@ -318,7 +305,6 @@
                     <constraint firstItem="AvX-eQ-7Lj" firstAttribute="leading" secondItem="6" secondAttribute="leading" constant="9" id="vuc-W5-veR"/>
                     <constraint firstItem="76" firstAttribute="top" secondItem="70" secondAttribute="bottom" constant="6" id="w4h-dc-vdr"/>
                     <constraint firstItem="67" firstAttribute="top" secondItem="rzd-E7-GNP" secondAttribute="bottom" constant="7" id="wYv-eR-uz7"/>
-                    <constraint firstItem="FuY-lc-W1B" firstAttribute="leading" secondItem="37" secondAttribute="leading" id="yfJ-AD-ytH"/>
                     <constraint firstAttribute="trailing" secondItem="32" secondAttribute="trailing" constant="15" id="zne-Jg-kUP"/>
                 </constraints>
             </view>

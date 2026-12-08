@@ -141,7 +141,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
     [nc addObserver:self selector:@selector(handleRefreshStatusChange:) name:MA_Notify_RefreshStatus object:nil];
     [nc addObserver:self selector:@selector(handleShowAppInStatusBar:) name:MA_Notify_ShowAppInStatusBarChanged object:nil];
     [nc addObserver:self selector:@selector(handleUpdateUnreadCount:) name:MA_Notify_FoldersUpdated object:nil];
-    //Open Reader Notifications
 
     // Initialize the Sort By and Columns menu
     [self initSortMenu];
@@ -362,7 +361,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
         if (!self.mainWindow.visible) {
             [self.mainWindow makeKeyAndOrderFront:self];
         }
-        if (url != nil && !db.readOnly) {
+        if (url != nil) {
             VNASubscribeViewController *viewController = [VNASubscribeViewController instantiateFromStoryboard];
             viewController.initialURL = url;
             [self.mainWindow.contentViewController presentViewControllerAsSheet:viewController];

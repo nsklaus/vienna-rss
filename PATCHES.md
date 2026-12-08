@@ -78,3 +78,5 @@ What this fork changes in Vienna, one entry per patch.
   the subscribe sheet, the blog editor and plugin installation are gone.
 - **No AppleScript** — the scripting dictionary, the Scripts menu and its folder are gone; feed: links still
   open the subscribe sheet.
+- **No cached feed sources** — a refresh no longer writes the raw feed to disk, and the Info panel loses
+  its Open Cached File button.

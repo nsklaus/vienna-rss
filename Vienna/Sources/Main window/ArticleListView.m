@@ -735,7 +735,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 -(void)markCurrentRead:(NSTimer *)aTimer
 {
     Article * theArticle = self.selectedArticle;
-    if (theArticle != nil && !theArticle.isRead && ![Database sharedManager].readOnly) {
+    if (theArticle != nil && !theArticle.isRead) {
         [self.articleController markArticleReadWhileReading:theArticle];
     }
 }

@@ -61,7 +61,7 @@
         }
         [self openURLsInDefaultBrowser:urls];
 
-        if ([[Preferences standardPreferences] boolForKey:MAPref_MarkReadOnOpen] && !db.readOnly) {
+        if ([[Preferences standardPreferences] boolForKey:MAPref_MarkReadOnOpen]) {
             [self.articleController markReadByArray:articlesWithLinks readFlag:YES];
         }
     }
@@ -175,11 +175,9 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)skipFolder:(id)sender
 {
-    if (!db.readOnly) {
-        [self.articleController markAllFoldersReadByArray:self.foldersTree.selectedFolders];
-        if (db.countOfUnread > 0) {
-            [self.articleController displayNextFolderWithUnread];
-        }
+    [self.articleController markAllFoldersReadByArray:self.foldersTree.selectedFolders];
+    if (db.countOfUnread > 0) {
+        [self.articleController displayNextFolderWithUnread];
     }
 }
 
@@ -188,9 +186,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)markAllRead:(id)sender
 {
-    if (!db.readOnly) {
-        [self.articleController markAllFoldersReadByArray:self.foldersTree.selectedFolders];
-    }
+    [self.articleController markAllFoldersReadByArray:self.foldersTree.selectedFolders];
 }
 
 /* markAllSubscriptionsRead
@@ -198,9 +194,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
  */
 -(IBAction)markAllSubscriptionsRead:(id)sender
 {
-    if (!db.readOnly) {
-        [self.articleController markAllFoldersReadByArray:[self.foldersTree folders:0]];
-    }
+    [self.articleController markAllFoldersReadByArray:[self.foldersTree folders:0]];
 }
 
 /* viewSourceHomePage

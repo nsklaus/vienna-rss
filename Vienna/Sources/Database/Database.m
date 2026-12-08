@@ -28,6 +28,7 @@
 #import "StringExtensions.h"
 #import "Constants.h"
 #import "ArticleRef.h"
+#import "NSFileManager+Paths.h"
 #import "NSNotificationAdditions.h"
 #import "Article.h"
 #import "Folder.h"
@@ -44,10 +45,8 @@
 @property (nonatomic) NSMutableDictionary *foldersDict;
 @property (nonatomic) FMDatabaseQueue *databaseQueue;
 @property (nonatomic) NSMutableDictionary<NSNumber *, CriteriaTree *> *smartfoldersDict;
-@property (readwrite, nonatomic) BOOL readOnly;
 @property (readwrite, nonatomic) NSInteger countOfUnread;
 
-- (NSString *)relocateLockedDatabase:(NSString *)path;
 - (CriteriaTree *)criteriaForFolder:(NSInteger)folderId;
 - (NSArray *)arrayOfSubFolders:(Folder *)folder;
 - (void)createInitialSmartFolder:(NSString *)folderName withCriteria:(Criteria *)criteria;
@@ -97,16 +96,8 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     }
 
     FMDatabaseQueue *databaseQueue = [[FMDatabaseQueue alloc] initWithPath:path];
-    // If we did not succeed getting read/write+create status,
-    // then we need to prompt the user for a different location.
     if (!databaseQueue) {
-        NSString *relocatedPath = [self relocateLockedDatabase:path];
-        if (relocatedPath) {
-            databaseQueue = [[FMDatabaseQueue alloc] initWithPath:relocatedPath];
-            if (!databaseQueue) {
-                return NO;
-            }
-        }
+        return NO;
     }
     self.databaseQueue = databaseQueue;
 
@@ -294,74 +285,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
         return NO;
     }
     return YES;
-}
-
-/* relocateLockedDatabase
- * Tell the user that the database could not be created at the path specified by path
- * and prompt for an alternative location. Opens and returns the new location if we were successful.
- */
--(NSString *)relocateLockedDatabase:(NSString *)path
-{
-    FMDatabase *sqlDatabase = [FMDatabase databaseWithPath:[Database databasePath]];
-
-    NSAlert *alert = [NSAlert new];
-    alert.alertStyle = NSAlertStyleWarning;
-    alert.messageText = NSLocalizedString(@"Cannot create the Vienna database", nil);
-    alert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"A new Vienna database cannot be created at \"%@\" because the folder is probably located on a remote network share and this version of Vienna cannot manage remote databases. Please choose an alternative folder that is located on your local machine.", nil), path];
-    [alert addButtonWithTitle:NSLocalizedString(@"Locate…", @"Title of a button on an alert")];
-    [alert addButtonWithTitle:NSLocalizedStringWithDefaultValue(@"cancel.button",
-                                                                nil,
-                                                                NSBundle.mainBundle,
-                                                                @"Cancel",
-                                                                @"Title of a button on an alert")];
-    NSModalResponse alertResponse = [alert runModal];
-
-    // When the cancel button is pressed.
-    if (alertResponse == NSAlertSecondButtonReturn) {
-        return nil;
-    }
-
-    // When the locate button is pressed.
-    if (alertResponse == NSAlertFirstButtonReturn) {
-        // Delete any existing database.
-        if (sqlDatabase != nil) {
-            [sqlDatabase close];
-            sqlDatabase = nil;
-            [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
-        }
-
-        // Bring up modal UI to select the new location
-        NSOpenPanel * openPanel = [NSOpenPanel openPanel];
-        [openPanel setCanChooseFiles:NO];
-        [openPanel setCanChooseDirectories:YES];
-        if ([openPanel runModal] == NSModalResponseCancel) {
-            return nil;
-        }
-
-        // Make the new database name.
-        NSString * databaseName = path.lastPathComponent;
-        NSString * newPath = [openPanel.URLs[0].path stringByAppendingPathComponent:databaseName];
-
-        // And try to open it.
-        sqlDatabase = [[FMDatabase alloc] initWithPath:newPath];
-        if (!sqlDatabase || ![sqlDatabase open]) {
-            NSAlert *alert = [NSAlert new];
-            alert.alertStyle = NSAlertStyleCritical;
-            alert.messageText = NSLocalizedString(@"Sorry but Vienna was unable to open the database", nil);
-            alert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"The database file (%@) could not be opened for some reason. It may be corrupted or inaccessible. Please delete or rename the database file and restart Vienna.", nil), newPath];
-            [alert runModal];
-
-            sqlDatabase = nil;
-            return nil;
-        }
-
-        // Save this to the preferences
-        [[Preferences standardPreferences] setDefaultDatabase:newPath];
-        [sqlDatabase close];
-        return newPath;
-    }
-    [sqlDatabase close];
-    return nil;
 }
 
 /* createInitialSmartFolder
@@ -570,11 +493,9 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)reindexDatabase
 {
-    if (!self.readOnly) {
-        [self.databaseQueue inDatabase:^(FMDatabase *db) {
-            [db executeUpdate:@"REINDEX"];
-        }];
-    }
+    [self.databaseQueue inDatabase:^(FMDatabase *db) {
+        [db executeUpdate:@"REINDEX"];
+    }];
 }
 
 /* optimizeDatabase
@@ -582,11 +503,9 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)optimizeDatabase
 {
-    if (!self.readOnly) {
-        [self.databaseQueue inDatabase:^(FMDatabase *db) {
-            [db executeUpdate:@"PRAGMA optimize"];
-        }];
-    }
+    [self.databaseQueue inDatabase:^(FMDatabase *db) {
+        [db executeUpdate:@"PRAGMA optimize"];
+    }];
 }
 
 /**
@@ -597,11 +516,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)clearFlag:(NSUInteger)flag forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return;
-    }
-
     Folder * folder = [self folderFromID:folderId];
     if (folder != nil) {
         [folder clearFlag:flag];
@@ -621,11 +535,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)setFlag:(NSUInteger)flag forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return;
-    }
-
     Folder * folder = [self folderFromID:folderId];
     if (folder != nil) {
         [folder setFlag:flag];
@@ -644,10 +553,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)setLastUpdate:(NSDate *)lastUpdate forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return;
-    }
     // If no change to last update, do nothing
     Folder * folder = [self folderFromID:folderId];
     if (folder != nil && (folder.type == VNAFolderTypeRSS)) {
@@ -672,10 +577,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(void)setLastUpdateString:(NSString *)lastUpdateString forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return;
-    }
     // If no change to last update string, do nothing
     Folder * folder = [self folderFromID:folderId];
     if (folder != nil && (folder.type == VNAFolderTypeRSS)) {
@@ -702,11 +603,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)setFeedURL:(NSString *)feed_url forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
-
     Folder * folder = [self folderFromID:folderId];
     if (folder != nil && ![folder.feedURL isEqualToString:feed_url]) {
         folder.feedURL = feed_url;
@@ -764,11 +660,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     // Prime the cache
     [self initFolderArray];
 
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return -1;
-    }
-
     if (!canAppendIndex) {
         folder = [self folderFromName:name];
         if (folder) {
@@ -788,9 +679,8 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     // Here we create the folder anew.
     NSInteger newItemId = [self createFolderOnDatabase:name underParent:parentId withType:type];
     if (newItemId != -1) {
-        // Add this new folder to our internal cache. If this is an RSS or Open Reader
-        // folder, mark it so that somewhere down the line we'll request the
-        // image for the folder.
+        // Add this new folder to our internal cache. If this is an RSS folder,
+        // mark it so that somewhere down the line we'll request its image.
         folder = [[Folder alloc] initWithId:newItemId parentId:parentId name:name type:type];
         if (type == VNAFolderTypeRSS) {
             [folder setFlag:VNAFolderFlagCheckForImage];
@@ -884,26 +774,12 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
         }];
     }
 
-    // If this is an RSS feed, delete from the feeds
-    // and delete raw feed source
+    // If this is an RSS feed, delete it from the feeds
     if (folder.type == VNAFolderTypeRSS) {
         [queue inTransaction:^(FMDatabase *db, BOOL * rollback) {
             [db executeUpdate:@"DELETE FROM rss_folders WHERE folder_id=?", @(folderId)];
             [db executeUpdate:@"DELETE FROM rss_guids WHERE folder_id=?", @(folderId)];
         }];
-
-        NSString * feedSourceFilePath = folder.feedSourceFilePath;
-        if (feedSourceFilePath != nil) {
-            BOOL isDirectory = YES;
-            if ([[NSFileManager defaultManager] fileExistsAtPath:feedSourceFilePath isDirectory:&isDirectory] && !isDirectory) {
-                [[NSFileManager defaultManager] removeItemAtPath:feedSourceFilePath error:NULL];
-            }
-
-            NSString * backupPath = [feedSourceFilePath stringByAppendingPathExtension:@"bak"];
-            if ([[NSFileManager defaultManager] fileExistsAtPath:backupPath isDirectory:&isDirectory] && !isDirectory) {
-                [[NSFileManager defaultManager] removeItemAtPath:backupPath error:NULL];
-            }
-        }
     }
 
     // If we deleted the search folder, null out our cached handle
@@ -936,11 +812,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     NSNumber * numFolder;
     Folder * folder;
     BOOL result;
-
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
 
     // Make sure this is a valid folder
     folder = [self folderFromID:folderId];
@@ -982,11 +853,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)setName:(NSString *)newName forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
-
     // Find our folder element.
     Folder * folder = [self folderFromID:folderId];
     if (!folder) {
@@ -1024,10 +890,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)setDescription:(NSString *)newDescription forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
     // Find our folder element.
     Folder * folder = [self folderFromID:folderId];
     if (!folder) {
@@ -1068,10 +930,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)setHomePage:(NSString *)homePageURL forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
     // Find our folder element.
     Folder * folder = [self folderFromID:folderId];
     if (!folder) {
@@ -1106,11 +964,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)setFolderUsername:(NSInteger)folderId newUsername:(NSString *)name
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
-
     // Find our folder element.
     Folder * folder = [self folderFromID:folderId];
     if (!folder) {
@@ -1140,11 +993,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)setParent:(NSInteger)newParentID forFolder:(NSInteger)folderId
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
-
     Folder * folder = [self folderFromID:folderId];
     if (folder.parentId == newParentID) {
         return NO;
@@ -1282,11 +1130,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 {
     FMDatabaseQueue *queue = self.databaseQueue;
 
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
-
     // Extract the article data from the dictionary.
     NSString * articleBody = article.body;
     NSString * articleTitle = article.title;
@@ -1377,11 +1220,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)updateArticle:(Article *)existingArticle ofFolder:(NSInteger)folderID withArticle:(Article *)articleUpdate
 {
-    // Exit now if we're read-only
-    if (self.readOnly) {
-        return NO;
-    }
-
     FMDatabaseQueue *queue = self.databaseQueue;
 
     // Extract the data from the new state of article
@@ -1753,11 +1591,9 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     }
 
     NSMutableArray * newArray = [NSMutableArray array];
-    if (newArray != nil) {
-        for (Folder * folder in [self.foldersDict objectEnumerator]) {
-            if (folder.parentId == parentId) {
-                [newArray addObject:folder];
-            }
+    for (Folder * folder in [self.foldersDict objectEnumerator]) {
+        if (folder.parentId == parentId) {
+            [newArray addObject:folder];
         }
     }
     return [newArray copy];
@@ -1768,16 +1604,14 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(NSArray *)arrayOfSubFolders:(Folder *)folder {
     NSMutableArray * newArray = [NSMutableArray arrayWithObject:folder];
-    if (newArray != nil) {
-        NSInteger parentId = folder.itemId;
+    NSInteger parentId = folder.itemId;
 
-        for (Folder * item in [self.foldersDict objectEnumerator]) {
-            if (item.parentId == parentId) {
-                if (item.type == VNAFolderTypeGroup) {
-                    [newArray addObjectsFromArray:[self arrayOfSubFolders:item]];
-                } else {
-                    [newArray addObject:item];
-                }
+    for (Folder * item in [self.foldersDict objectEnumerator]) {
+        if (item.parentId == parentId) {
+            if (item.type == VNAFolderTypeGroup) {
+                [newArray addObjectsFromArray:[self arrayOfSubFolders:item]];
+            } else {
+                [newArray addObject:item];
             }
         }
     }
@@ -2245,9 +2079,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
  */
 -(BOOL)addGuidToHistory:(NSString *)guid forFolder:(NSInteger)folderId
 {
-    if (self.readOnly) {
-        return NO;
-    }
     __block BOOL success;
     [self.databaseQueue inDatabase:^(FMDatabase *db) {
         success = [self insertGuid:guid forFolder:folderId inDatabase:db];
@@ -2273,12 +2104,10 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     // database file itself doesn't exist, we want to create it and
     // we can't create it on a non-existent path.
     NSFileManager * fileManager = [NSFileManager defaultManager];
-    NSString * qualifiedDatabaseFileName = [[Preferences standardPreferences] defaultDatabase].stringByExpandingTildeInPath;
-    NSString * databaseFolder = qualifiedDatabaseFileName.stringByDeletingLastPathComponent;
-    BOOL isDir;
+    NSString * databaseFolder = fileManager.vna_applicationSupportDirectory.path;
+    NSString * qualifiedDatabaseFileName = [databaseFolder stringByAppendingPathComponent:@"messages.db"];
 
-
-    if (![fileManager fileExistsAtPath:databaseFolder isDirectory:&isDir]) {
+    if (![fileManager fileExistsAtPath:databaseFolder]) {
         NSError *error;
         if (![fileManager createDirectoryAtPath:databaseFolder withIntermediateDirectories:YES attributes:NULL error:&error]) {
             NSAlert *alert = [NSAlert alertWithError:error];

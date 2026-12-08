@@ -357,15 +357,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     NSString * name = [folder.name hasPrefix:[Database untitledFeedFolderName]] ? folder.feedURL : folder.name;
     ActivityItem *aItem = [[ActivityLog defaultLog] itemByName:name];
 
-    NSString * favIconPath;
-
-    if (folder.type == VNAFolderTypeRSS) {
-        [aItem appendDetail:NSLocalizedString(@"Retrieving folder image", nil)];
-        favIconPath = [NSString stringWithFormat:@"%@/favicon.ico", folder.homePage.vna_trimmed.vna_baseURL];
-    } else {     // Open Reader feed
-        [aItem appendDetail:NSLocalizedString(@"Retrieving folder image for Open Reader Feed", nil)];
-        favIconPath = [NSString stringWithFormat:@"%@/favicon.ico", folder.homePage.vna_trimmed.vna_baseURL];
-    }
+    [aItem appendDetail:NSLocalizedString(@"Retrieving folder image", nil)];
+    NSString * favIconPath = [NSString stringWithFormat:@"%@/favicon.ico", folder.homePage.vna_trimmed.vna_baseURL];
 
     NSMutableURLRequest *myRequest = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:favIconPath]];
     __weak typeof(self)weakSelf = self;
@@ -462,39 +455,35 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
  */
 -(void)refreshFeed:(Folder *)folder fromURL:(NSURL *)url withLog:(ActivityItem *)aItem shouldForceRefresh:(BOOL)force
 {
-    NSMutableURLRequest *myRequest;
-
-    if (folder.type == VNAFolderTypeRSS) {
-        myRequest = [NSMutableURLRequest requestWithURL:url];
-        NSString * theLastUpdateString = folder.lastUpdateString;
-        if (![theLastUpdateString isEqualToString:@""] && !force) {
-            [myRequest setValue:theLastUpdateString forHTTPHeaderField:@"If-Modified-Since"];
-            [myRequest setValue:@"feed" forHTTPHeaderField:@"A-IM"];
-        } else if (force) {
-            // Override the cache policy of the NSURLSession instance to ensure
-            // that cached data is ignored.
-            myRequest.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
-        }
-        [myRequest vna_setUserInfo:@{ @"folder": folder, @"log": aItem, @"type": @(MA_Refresh_Feed) }];
-        [myRequest addValue:
-         @"application/rss+xml,application/rdf+xml,application/atom+xml,text/xml,application/xml,application/xhtml+xml,application/feed+json,application/json;q=0.9,text/html;q=0.8,*/*;q=0.5"
-                      forHTTPHeaderField:@"Accept"];
-        // if authentication infos are present, try basic authentication first
-        if (![folder.username isEqualToString:@""]) {
-            NSString* usernameAndPassword = [NSString vna_toBase64String:[NSString stringWithFormat:@"%@:%@", folder.username, folder.password]];
-            [myRequest setValue:[NSString stringWithFormat:@"Basic %@", usernameAndPassword] forHTTPHeaderField:@"Authorization"];
-        }
-
-
-        __weak typeof(self)weakSelf = self;
-        [self addConnection:myRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-                if (error) {
-                    [weakSelf folderRefreshFailed:myRequest error:error];
-                } else {
-                    [weakSelf folderRefreshCompleted:myRequest response:response data:data];
-                }
-                }];
+    NSMutableURLRequest *myRequest = [NSMutableURLRequest requestWithURL:url];
+    NSString * theLastUpdateString = folder.lastUpdateString;
+    if (![theLastUpdateString isEqualToString:@""] && !force) {
+        [myRequest setValue:theLastUpdateString forHTTPHeaderField:@"If-Modified-Since"];
+        [myRequest setValue:@"feed" forHTTPHeaderField:@"A-IM"];
+    } else if (force) {
+        // Override the cache policy of the NSURLSession instance to ensure
+        // that cached data is ignored.
+        myRequest.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
     }
+    [myRequest vna_setUserInfo:@{ @"folder": folder, @"log": aItem, @"type": @(MA_Refresh_Feed) }];
+    [myRequest addValue:
+     @"application/rss+xml,application/rdf+xml,application/atom+xml,text/xml,application/xml,application/xhtml+xml,application/feed+json,application/json;q=0.9,text/html;q=0.8,*/*;q=0.5"
+                  forHTTPHeaderField:@"Accept"];
+    // if authentication infos are present, try basic authentication first
+    if (![folder.username isEqualToString:@""]) {
+        NSString* usernameAndPassword = [NSString vna_toBase64String:[NSString stringWithFormat:@"%@:%@", folder.username, folder.password]];
+        [myRequest setValue:[NSString stringWithFormat:@"Basic %@", usernameAndPassword] forHTTPHeaderField:@"Authorization"];
+    }
+
+    __weak typeof(self)weakSelf = self;
+    [self addConnection:myRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (error) {
+            [weakSelf folderRefreshFailed:myRequest error:error];
+        } else {
+            [weakSelf folderRefreshCompleted:myRequest response:response data:data];
+        }
+    }];
+
     if (!hasStarted) {
         hasStarted = YES;
         countOfNewArticles = 0;
@@ -703,24 +692,6 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     if (receivedData.length == 0) {
         [self refreshImageForFolderIfNeeded:folder];
         return;
-    }
-
-    Preferences *standardPreferences = [Preferences standardPreferences];
-    if (standardPreferences.shouldSaveFeedSource) {
-        NSString * feedSourcePath = folder.feedSourceFilePath;
-
-        if ([standardPreferences boolForKey:MAPref_ShouldSaveFeedSourceBackup]) {
-            BOOL isDirectory = YES;
-            NSFileManager *defaultManager = [NSFileManager defaultManager];
-            if ([defaultManager fileExistsAtPath:feedSourcePath isDirectory:&isDirectory] && !isDirectory) {
-                NSString * backupPath = [feedSourcePath stringByAppendingPathExtension:@"bak"];
-                if (![defaultManager fileExistsAtPath:backupPath] || [defaultManager removeItemAtPath:backupPath error:NULL]) {  // Remove any old backup first
-                    [defaultManager moveItemAtPath:feedSourcePath toPath:backupPath error:NULL];
-                }
-            }
-        }
-
-        [receivedData writeToFile:feedSourcePath options:NSDataWritingAtomic error:NULL];
     }
 
     id<VNAFeed> newFeed;

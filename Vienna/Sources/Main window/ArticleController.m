@@ -1149,7 +1149,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 - (IBAction)markAsRead:(nullable id)sender
 {
     Article *article = self.selectedArticle;
-    if (article && !Database.sharedManager.readOnly) {
+    if (article) {
         [self markReadByArray:self.markedArticleRange readFlag:YES];
     }
 }
@@ -1160,7 +1160,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 - (IBAction)markAsUnread:(nullable id)sender
 {
     Article *article = self.selectedArticle;
-    if (article && !Database.sharedManager.readOnly) {
+    if (article) {
         [self markReadByArray:self.markedArticleRange readFlag:NO];
     }
 }
@@ -1172,7 +1172,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 - (IBAction)toggleRead:(nullable id)sender
 {
     Article *article = self.selectedArticle;
-    if (article && !Database.sharedManager.readOnly) {
+    if (article) {
         [self markReadByArray:self.markedArticleRange readFlag:!article.isRead];
     }
 }
@@ -1183,7 +1183,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 - (IBAction)toggleFlag:(nullable id)sender
 {
     Article *article = self.selectedArticle;
-    if (article && !Database.sharedManager.readOnly) {
+    if (article) {
         [self markFlaggedByArray:self.markedArticleRange
                          flagged:!article.isFlagged];
     }
@@ -1208,7 +1208,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 - (IBAction)delete:(nullable id)sender
 {
     Database *database = Database.sharedManager;
-    if (!self.selectedArticle || database.readOnly) {
+    if (!self.selectedArticle) {
         return;
     }
     Folder *folder = [database folderFromID:self.currentFolderId];
@@ -1250,7 +1250,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 {
     Database *database = Database.sharedManager;
     Folder *folder = [database folderFromID:self.currentFolderId];
-    if (folder.type == VNAFolderTypeTrash && self.selectedArticle && !database.readOnly) {
+    if (folder.type == VNAFolderTypeTrash && self.selectedArticle) {
         [self markDeletedByArray:self.markedArticleRange deleteFlag:NO];
         [self.view.window.undoManager removeAllActions];
     }
@@ -1494,7 +1494,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
             } else {
                 menuItem.title = NSLocalizedString(@"Mark Flagged", nil);
             }
-            return !Database.sharedManager.readOnly;
+            return YES;
         }
         return NO;
     } else if (action == @selector(toggleRead:)) {
@@ -1505,19 +1505,19 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
             } else {
                 menuItem.title = NSLocalizedStringWithDefaultValue(@"markRead.menuItem", nil, NSBundle.mainBundle, @"Mark Read", @"Title of a menu item");
             }
-            return !Database.sharedManager.readOnly;
+            return YES;
         }
         return NO;
     } else if (action == @selector(markAsRead:)) {
-        return self.selectedArticle && !Database.sharedManager.readOnly;
+        return self.selectedArticle != nil;
     } else if (action == @selector(markAsUnread:)) {
-        return self.selectedArticle && !Database.sharedManager.readOnly;
+        return self.selectedArticle != nil;
     } else if (action == @selector(delete:)) {
-        return self.selectedArticle && !Database.sharedManager.readOnly;
+        return self.selectedArticle != nil;
     } else if (action == @selector(restore:)) {
         Database *database = Database.sharedManager;
         Folder *folder = [database folderFromID:self.foldersTree.actualSelection];
-        return folder.type == VNAFolderTypeTrash && self.selectedArticle && !database.readOnly;
+        return folder.type == VNAFolderTypeTrash && self.selectedArticle;
     } else if (action == @selector(downloadEnclosure:)) {
         if (self.markedArticleRange.count > 1) {
             menuItem.title = NSLocalizedString(@"Download Enclosures", @"Title of a menu item");
@@ -1538,9 +1538,9 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     if (action == @selector(goBack:)) {
         return self.canGoBack;
     } else if (action == @selector(toggleRead:)) {
-        return self.selectedArticle && !Database.sharedManager.readOnly;
+        return self.selectedArticle != nil;
     } else if (item.action == @selector(delete:)) {
-        return self.selectedArticle && !Database.sharedManager.readOnly;
+        return self.selectedArticle != nil;
     }
     return NO;
 }

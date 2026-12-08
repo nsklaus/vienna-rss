@@ -34,16 +34,10 @@
 
 #define VNA_LOG os_log_create("--", "Preferences")
 
-// Initial paths
-static NSString * const MA_Database_Name = @"messages.db";
-static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
-
 // Private methods
 @interface Preferences ()
 
 @property (readonly, nonatomic) NSDictionary *allocFactoryDefaults;
-
--(void)createFeedSourcesFolderIfNecessary;
 
 @end
 
@@ -63,11 +57,8 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     BOOL showFolderImages;
     BOOL showAppInStatusBar;
     BOOL showStatusBar;
-    BOOL shouldSaveFeedSource;
     BOOL markUpdatedAsNew;
     CGFloat textSizeMultiplier;
-    NSString *defaultDatabase;
-    NSString *feedSourcesFolder;
     NSArray *articleSortDescriptors;
     SearchMethod *searchMethod;
     NSUInteger concurrentDownloads;
@@ -98,12 +89,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         [self migrateEncodedPreferences];
         [userPrefs registerDefaults:defaults];
 
-        // Application-specific folder locations
-        defaultDatabase = [userPrefs stringForKey:MAPref_DefaultDatabase];
-        NSFileManager *fileManager = NSFileManager.defaultManager;
-        NSString *appSupportPath = fileManager.vna_applicationSupportDirectory.path;
-        feedSourcesFolder = [appSupportPath stringByAppendingPathComponent:MA_FeedSourcesFolder_Name];
-
         // Load those settings that we cache.
         refreshFrequency = [self integerForKey:MAPref_CheckFrequency];
         filterMode = [self integerForKey:MAPref_FilterMode];
@@ -120,7 +105,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         showFolderImages = [self boolForKey:MAPref_ShowFolderImages];
         showStatusBar = [self boolForKey:MAPref_ShowStatusBar];
         showAppInStatusBar = [self boolForKey:MAPref_ShowAppInStatusBar];
-        shouldSaveFeedSource = [self boolForKey:MAPref_ShouldSaveFeedSource];
         concurrentDownloads = [self integerForKey:MAPref_ConcurrentDownloads];
         _userAgentName = [self stringForKey:MAPref_UserAgentName];
         // if there isn't a choice already set, this saves
@@ -136,10 +120,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
         // evaluation, otherwise an exception is thrown.
         for (NSSortDescriptor *descriptor in articleSortDescriptors) {
             [descriptor allowEvaluation];
-        }
-
-        if (shouldSaveFeedSource) {
-            [self createFeedSourcesFolderIfNecessary];
         }
     }
     return self;
@@ -165,12 +145,9 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     NSNumber * boolNo = @NO;
     NSNumber * boolYes = @YES;
 
-    NSFileManager *fileManager = NSFileManager.defaultManager;
-    NSString *appSupportPath = fileManager.vna_applicationSupportDirectory.path;
     NSSortDescriptor *sortDescriptor = [[NSSortDescriptor alloc] initWithKey:[@"articleData." stringByAppendingString:MA_Field_LastUpdate]
                                                                    ascending:YES];
 
-    defaultValues[MAPref_DefaultDatabase] = [appSupportPath stringByAppendingPathComponent:MA_Database_Name];
     defaultValues[MAPref_CheckForUpdatedArticles] = boolNo;
     defaultValues[MAPref_RejectYouTubeShorts] = boolYes;
     defaultValues[MAPref_MinimumYouTubeVideoLength] = @5;
@@ -197,8 +174,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     defaultValues[MAPref_Layout] = [NSNumber numberWithInt:VNALayoutPreviewBottom];
     defaultValues[MAPref_NewArticlesNotification] = [NSNumber numberWithInt:0];
     defaultValues[MAPref_EmptyTrashNotification] = [NSNumber numberWithInt:VNAEmptyTrashWithWarning];
-    defaultValues[MAPref_ShouldSaveFeedSource] = boolYes;
-    defaultValues[MAPref_ShouldSaveFeedSourceBackup] = boolNo;
     defaultValues[MAPref_ShowDetailsOnFeedCredentialsDialog] = boolNo;
     defaultValues[MAPref_ShowEnclosureBar] = boolYes;
     defaultValues[MAPref_MenuEnableActionImages] = boolNo;
@@ -400,25 +375,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 
 - (void)removeObjectForKey:(NSString *)defaultName {
     [userPrefs removeObjectForKey:defaultName];
-}
-
-/* defaultDatabase
- * Return the path to the default database. (This may not be fully qualified.)
- */
--(NSString *)defaultDatabase
-{
-    return defaultDatabase;
-}
-
-/* setDefaultDatabase
- * Change the path of the default database.
- */
--(void)setDefaultDatabase:(NSString *)newDatabase
-{
-    if (defaultDatabase != newDatabase) {
-        defaultDatabase = newDatabase;
-        [userPrefs setObject:newDatabase forKey:MAPref_DefaultDatabase];
-    }
 }
 
 /* backTrackQueueSize
@@ -882,51 +838,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 -(void)setMenuEnableActionImages:(BOOL)menuEnableActionImages
 {
     [self setBool:menuEnableActionImages forKey:MAPref_MenuEnableActionImages];
-}
-
-/* feedSourcesFolder
- * Return the path to where the raw feed sources are stored.
- */
--(NSString *)feedSourcesFolder
-{
-    return feedSourcesFolder;
-}
-
-/* shouldSaveFeedSource
- * Returns whether to save  the raw feed source XML.
- */
--(BOOL)shouldSaveFeedSource
-{
-    return shouldSaveFeedSource;
-}
-
-/* setShouldSaveFeedSource
- * Specifies whether to save  the raw feed source XML.
- */
--(void)setShouldSaveFeedSource:(BOOL)shouldSave
-{
-    if (shouldSaveFeedSource != shouldSave) {
-        shouldSaveFeedSource = shouldSave;
-        if (shouldSaveFeedSource) {
-            [self createFeedSourcesFolderIfNecessary];
-        }
-        [self setBool:shouldSaveFeedSource forKey:MAPref_ShouldSaveFeedSource];
-        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-    }
-}
-
--(void)createFeedSourcesFolderIfNecessary
-{
-    BOOL isDirectory = NO;
-    if (![[NSFileManager defaultManager] fileExistsAtPath:feedSourcesFolder isDirectory:&isDirectory]) {
-        NSError * error = nil;
-        if (![[NSFileManager defaultManager] createDirectoryAtPath:feedSourcesFolder withIntermediateDirectories:YES attributes:nil error:&error]) {
-            NSLog(@"Could not create feed sources folder at path '%@'. Error: %@", feedSourcesFolder, error.localizedDescription);
-        }
-    } else if (!isDirectory) {
-        // Huh, there's a Sources file there, but it's not a directory.
-        NSLog(@"Could not create feed sources folder, because a non-directory file already exists at path '%@'.", feedSourcesFolder);
-    }
 }
 
 @end

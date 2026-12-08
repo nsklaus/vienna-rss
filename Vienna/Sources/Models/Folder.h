@@ -117,6 +117,5 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
 -(NSArray<ArticleReference *> *)arrayOfUnreadArticlesRefs;
 -(NSComparisonResult)folderNameCompare:(Folder *)otherObject;
 -(NSComparisonResult)folderIDCompare:(Folder *)otherObject;
-@property (readonly, nonatomic) NSString *feedSourceFilePath;
 
 @end
