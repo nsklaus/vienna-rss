@@ -19,7 +19,8 @@ What this fork changes in Vienna, one entry per patch.
   checked columns (Date Published included), not only folder, last update and author.
 - **Unread titles in accent color, read titles dimmed** — read/unread visible at a glance; the
   bold setting now applies to all articles. i like bold.. what can i say.. Selected articles
-  stay readable when the contextual menu is open.
+  stay readable when the contextual menu is open. On a selected row the unread dot and unread
+  titles turn white, read titles a dimmed white.
 - **The filter applies at once** — with Unread (or Flagged) on, an article marked read (or
   unflagged) leaves the list right away, and the next one gets selected.
 - **No empty selection** — a click in the empty area of the article list keeps the selected article.

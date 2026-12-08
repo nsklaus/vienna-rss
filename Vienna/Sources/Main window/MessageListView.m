@@ -21,7 +21,37 @@
 #import "MessageListView.h"
 
 #import "NSResponder+EventHandler.h"
+#import "Article.h"
 #import "TableHeaderCell.h"
+
+/* Image cell whose image turns white on an emphasized selection, like the
+ * text of the selected row; the unread dot would otherwise stay blue on blue. */
+@interface VNASelectionAwareImageCell : NSImageCell
+@end
+
+@implementation VNASelectionAwareImageCell
+
+- (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView
+{
+    NSImage *image = self.image;
+    if (image == nil || !self.isHighlighted || self.backgroundStyle != NSBackgroundStyleEmphasized) {
+        [super drawInteriorWithFrame:cellFrame inView:controlView];
+        return;
+    }
+    NSImage *whiteImage = [NSImage imageWithSize:image.size
+                                         flipped:NO
+                                  drawingHandler:^BOOL(NSRect dstRect) {
+        [image drawInRect:dstRect];
+        [NSColor.alternateSelectedControlTextColor setFill];
+        NSRectFillUsingOperation(dstRect, NSCompositingOperationSourceAtop);
+        return YES;
+    }];
+    self.image = whiteImage;
+    [super drawInteriorWithFrame:cellFrame inView:controlView];
+    self.image = image;
+}
+
+@end
 
 @implementation MessageListView
 
@@ -43,7 +73,9 @@
     }
     tableColumn.headerCell.image = image;
 
-    NSImageCell *imageCell = [[NSImageCell alloc] init];
+    NSImageCell *imageCell = [identifier isEqualToString:MA_Field_Read]
+        ? [[VNASelectionAwareImageCell alloc] init]
+        : [[NSImageCell alloc] init];
     tableColumn.dataCell = imageCell;
 }
 

@@ -13,15 +13,26 @@
 
 // Deal ourselves with drawing the text inside the cell
 - (void)drawInteriorWithFrame:(NSRect)cellFrame inView:(NSView *)controlView {
-    /* if your values can be attributed strings, make them white when selected.
+    /* if your values can be attributed strings, make them white when selected:
+     * dimmed text (read articles) stays dimmed, as a light grey.
      * The cell's own value is left untouched so the normal colors come back
      * as soon as the selection is no longer emphasized (e.g. contextual menu). */
     NSAttributedString *drawnString = self.attributedStringValue;
     if (self.isHighlighted && self.backgroundStyle == NSBackgroundStyleEmphasized) {
+        NSColor *white = NSColor.alternateSelectedControlTextColor;
+        // opaque, so the text stays as crisp as the white one
+        NSColor *dimmedWhite = [NSColor colorWithWhite:0.8 alpha:1.0];
         NSMutableAttributedString *whiteString = drawnString.mutableCopy;
-        [whiteString addAttribute:NSForegroundColorAttributeName
-                            value:NSColor.alternateSelectedControlTextColor
-                            range:NSMakeRange(0, whiteString.length) ];
+        NSRange fullRange = NSMakeRange(0, whiteString.length);
+        [whiteString addAttribute:NSForegroundColorAttributeName value:white range:fullRange];
+        [drawnString enumerateAttribute:NSForegroundColorAttributeName
+                                inRange:fullRange
+                                options:0
+                             usingBlock:^(id color, NSRange range, BOOL *stop) {
+            if ([color isEqual:NSColor.secondaryLabelColor]) {
+                [whiteString addAttribute:NSForegroundColorAttributeName value:dimmedWhite range:range];
+            }
+        }];
         drawnString = whiteString;
     }
 
