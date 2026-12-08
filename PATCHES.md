@@ -9,7 +9,7 @@ What this fork changes in Vienna, one entry per patch.
 - **No YouTube shorts nor upcoming videos** — shorts never arrive; a scheduled live or premiere only
   arrives once it can be watched, dated from its start.
 - **Minimum YouTube video length** — videos shorter than a set length (5 minutes by default) never
-  arrive; Preferences > General has it, along with a checkbox for rejecting shorts.
+  arrive; Preferences > Feeds has it, along with a checkbox for rejecting shorts.
 - **Unknown YouTube videos are put to you** — a video YouTube does not describe (its answer can come
   back empty) is checked again at each refresh; still unknown a day after it was published, Vienna
   shows its title and feed and asks whether to accept or reject it, or to ask again the next day.
@@ -41,7 +41,7 @@ What this fork changes in Vienna, one entry per patch.
 - **Double-click opens the article like ⌘O** — same behavior as Open Article Page.
 - **Double-click acts only on a selected row** — in every list, a double-click in the empty area or
   on a row the first click did not select (as when the window was inactive) does nothing.
-- **Mark read when opening in a browser** — a checkbox in Preferences > Advanced decides it;
+- **Mark read when opening in a browser** — a checkbox in Preferences > Articles decides it;
   upstream tied it to the "After a short delay" setting.
 - **Toggle Read toolbar button** — available in Customize Toolbar; toggles read/unread on the
   selected articles, like ⌘U.
@@ -53,7 +53,7 @@ What this fork changes in Vienna, one entry per patch.
   list instead of its container, which ignored Tab.
 - **Ignore old articles** — Preferences > Feeds sets an age (one week to three months) past which
   new articles never arrive, first subscription included; articles already in the database stay.
-- **Tidier preferences** — five tabs (General, Feeds, Articles, Appearance, Syncing) instead of
+- **Tidier preferences** — four tabs (General, Feeds, Articles, Appearance) instead of
   Advanced; settings grouped under right-aligned labels with separator lines, and the window takes
   the size of the selected tab.
 - **Activity window sorted by name** — the feeds are listed by name from the start, kept in order
