@@ -48,6 +48,7 @@ NSString * const MAPref_ArticleListFont = @"ArticleListFont";
 NSString * const MAPref_CheckForUpdatedArticles = @"CheckForUpdatedArticles";
 NSString * const MAPref_RejectYouTubeShorts = @"RejectYouTubeShorts";
 NSString * const MAPref_MinimumYouTubeVideoLength = @"MinimumYouTubeVideoLength";
+NSString * const MAPref_YouTubeVideosAskLater = @"YouTubeVideosAskLater";
 NSString * const MAPref_ShowUnreadArticlesInBold = @"ShowUnreadArticlesInBold";
 NSString * const MAPref_AlternateArticleListRowColors = @"AlternateArticleListRowColors";
 NSString * const MAPref_MarkReadOnOpen = @"MarkReadOnOpen";

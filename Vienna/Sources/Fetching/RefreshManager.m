@@ -42,6 +42,10 @@
 
 #define VNA_LOG os_log_create("--", "RefreshManager")
 
+// How long a YouTube video that YouTube does not describe is checked again
+// before the user is asked about it, and again after the user asks to wait
+static NSTimeInterval const VNAYouTubeUnknownVideoWait = 24.0 * 60.0 * 60.0;
+
 @interface RefreshManager ()
 
 @property (readwrite, copy) NSString * statusMessage;
@@ -50,6 +54,10 @@
 /// The feeds whose refresh met a temporary redirect: later redirects do not move them.
 @property (nonatomic, readonly) NSMutableSet<NSNumber *> *temporarilyRedirectedFeeds;
 @property (nonatomic, readonly) NSURLSession * urlSession;
+/// The YouTube videos the user is to be asked about, each with its folder and log, in order.
+@property (nonatomic, readonly) NSMutableArray<NSDictionary *> *youTubeVideoQuestions;
+/// Whether a question about a YouTube video is on screen.
+@property (nonatomic) BOOL isAskingAboutYouTubeVideo;
 
 @end
 
@@ -92,6 +100,7 @@
         _queue = dispatch_queue_create("uk.co.opencommunity.vienna2.refresh", NULL);
         _movedFeedURLs = [NSMutableDictionary dictionary];
         _temporarilyRedirectedFeeds = [NSMutableSet set];
+        _youTubeVideoQuestions = [NSMutableArray array];
         hasStarted = NO;
     }
     return self;
@@ -858,9 +867,11 @@
  * A rejected video is never wanted: its guid is recorded without an article, so
  * the feed's item is ignored for good. Shorts are rejected, and videos shorter
  * than the minimum length, when the preferences say so. An upcoming live stream
- * or premiere is left out of the database, so the next refresh sees it as new
- * and checks it again. Any other video is added, dated from its start when it is
- * a live stream or premiere.
+ * or premiere, and a video YouTube does not describe, are left out of the
+ * database, so the next refresh sees them as new and checks them again. A video
+ * YouTube still does not describe a day after it was published is put to the
+ * user. Any other video is added, dated from its start when it is a live stream
+ * or premiere.
  */
 -(void)addYouTubeVideo:(VNAYouTubeVideo *)video withArticle:(Article *)article toFolder:(Folder *)folder withLog:(ActivityItem *)log
 {
@@ -879,6 +890,13 @@
                 return;
             }
             break;
+        case VNAYouTubeVideoKindUnknown:
+            if ([self isTimeToAskAboutYouTubeVideo:article]) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [self askAboutYouTubeVideo:article ofFolder:folder withLog:log];
+                });
+            }
+            // fall through
         case VNAYouTubeVideoKindUpcoming:
             [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Not available yet, skipped: %@",
                                                                          @"Activity log detail for a YouTube video left out of a feed refresh; %@ is the video title"), article.title]];
@@ -899,12 +917,121 @@
     if (video.startDate) {
         article.publicationDate = video.startDate;
     }
+    [self addYouTubeArticle:article toFolder:folder withLog:log];
+}
+
+/* addYouTubeArticle
+ * Add the article of a YouTube video once it is accepted. Runs on the refresh queue.
+ */
+-(void)addYouTubeArticle:(Article *)article toFolder:(Folder *)folder withLog:(ActivityItem *)log
+{
+    Database *dbManager = [Database sharedManager];
     if ([self addArticles:@[article] toFolder:folder guidHistory:[dbManager guidHistoryForFolderId:folder.itemId]] > 0u) {
         [self reportNewArticlesOfFolder:folder withLog:log];
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
         [nc vna_postNotificationOnMainThreadWithName:MA_Notify_ArticleListContentChange object:@(folder.itemId)];
         [nc vna_postNotificationOnMainThreadWithName:MA_Notify_FoldersUpdated object:@(folder.itemId)];
     }
+}
+
+/* isTimeToAskAboutYouTubeVideo
+ * Whether the user is to be asked about a video YouTube does not describe: a day
+ * after it was published, and a day after the user last asked to wait.
+ */
+-(BOOL)isTimeToAskAboutYouTubeVideo:(Article *)article
+{
+    if (article.publicationDate.timeIntervalSinceNow > -VNAYouTubeUnknownVideoWait) {
+        return NO;
+    }
+    NSDictionary *askLater = [[Preferences standardPreferences] objectForKey:MAPref_YouTubeVideosAskLater];
+    NSDate *askDate = askLater[article.guid];
+    return askDate == nil || askDate.timeIntervalSinceNow <= 0;
+}
+
+/* askAboutYouTubeVideo
+ * Queue a question to the user about a video YouTube does not describe, unless
+ * it is already queued. Runs on the main thread.
+ */
+-(void)askAboutYouTubeVideo:(Article *)article ofFolder:(Folder *)folder withLog:(ActivityItem *)log
+{
+    for (NSDictionary *question in self.youTubeVideoQuestions) {
+        if ([((Article *)question[@"article"]).guid isEqualToString:article.guid]) {
+            [self showNextYouTubeVideoQuestion];
+            return;
+        }
+    }
+    [self.youTubeVideoQuestions addObject:@{@"article": article, @"folder": folder, @"log": log}];
+    [self showNextYouTubeVideoQuestion];
+}
+
+/* showNextYouTubeVideoQuestion
+ * Ask the user, in a sheet on the main window, whether to accept or reject the
+ * first queued video, or to be asked again a day later. Runs on the main thread.
+ */
+-(void)showNextYouTubeVideoQuestion
+{
+    NSWindow *window = NSApp.mainWindow;
+    if (self.isAskingAboutYouTubeVideo || self.youTubeVideoQuestions.count == 0 || window == nil) {
+        return;
+    }
+    NSDictionary *question = self.youTubeVideoQuestions.firstObject;
+    Article *article = question[@"article"];
+    Folder *folder = question[@"folder"];
+    ActivityItem *log = question[@"log"];
+
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = NSLocalizedString(@"Accept this YouTube video?",
+                                          @"Title of the alert about a YouTube video that YouTube does not describe");
+    alert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"%@\n%@\n\nYouTube has not said for a day whether this video is a short or how long it lasts.",
+                                                                         @"Text of the alert about a YouTube video; the first %@ is the video title, the second the feed name"),
+                             article.title, folder.name];
+    [alert addButtonWithTitle:NSLocalizedString(@"Accept", @"Title of a button on the alert about a YouTube video")];
+    [alert addButtonWithTitle:NSLocalizedString(@"Reject", @"Title of a button on the alert about a YouTube video")];
+    NSButton *laterButton = [alert addButtonWithTitle:NSLocalizedString(@"Ask Again Tomorrow",
+                                                                         @"Title of a button on the alert about a YouTube video")];
+    laterButton.keyEquivalent = @"\033";
+
+    self.isAskingAboutYouTubeVideo = YES;
+    [alert beginSheetModalForWindow:window completionHandler:^(NSModalResponse returnCode) {
+        Database *dbManager = [Database sharedManager];
+        if (returnCode == NSAlertFirstButtonReturn) {
+            [self setAskLaterDate:nil forYouTubeVideo:article];
+            dispatch_async(self->_queue, ^{
+                if ([dbManager folderFromID:folder.itemId] != nil) {
+                    [self addYouTubeArticle:article toFolder:folder withLog:log];
+                }
+            });
+        } else if (returnCode == NSAlertSecondButtonReturn) {
+            [self setAskLaterDate:nil forYouTubeVideo:article];
+            dispatch_async(self->_queue, ^{
+                if ([dbManager folderFromID:folder.itemId] != nil) {
+                    [dbManager addGuidToHistory:article.guid forFolder:folder.itemId];
+                }
+            });
+        } else {
+            [self setAskLaterDate:[NSDate dateWithTimeIntervalSinceNow:VNAYouTubeUnknownVideoWait] forYouTubeVideo:article];
+        }
+        [self.youTubeVideoQuestions removeObject:question];
+        self.isAskingAboutYouTubeVideo = NO;
+        [self showNextYouTubeVideoQuestion];
+    }];
+}
+
+/* setAskLaterDate
+ * Record when to ask again about a video, or forget it with a nil date. Dates
+ * long past belong to videos gone from their feed, and are dropped.
+ */
+-(void)setAskLaterDate:(NSDate *)date forYouTubeVideo:(Article *)article
+{
+    Preferences *prefs = [Preferences standardPreferences];
+    NSMutableDictionary *askLater = [NSMutableDictionary dictionary];
+    [[prefs objectForKey:MAPref_YouTubeVideosAskLater] enumerateKeysAndObjectsUsingBlock:^(NSString *guid, NSDate *askDate, BOOL *stop) {
+        if (askDate.timeIntervalSinceNow > -7.0 * VNAYouTubeUnknownVideoWait) {
+            askLater[guid] = askDate;
+        }
+    }];
+    askLater[article.guid] = date;
+    [prefs setObject:askLater forKey:MAPref_YouTubeVideosAskLater];
 }
 
 #pragma mark Redirects

@@ -12,7 +12,7 @@ static NSString * const VNAYouTubePlayerURL = @"https://www.youtube.com/youtubei
 
 // The player API wants a client name and version, as YouTube's own web page
 // sends them. When this version gets too old for YouTube, its answers stop
-// carrying the fields read below, and every video is let through.
+// carrying the fields read below, and every video is unknown.
 static NSString * const VNAYouTubeClientName = @"WEB";
 static NSString * const VNAYouTubeClientVersion = @"2.20241126.01.00";
 
@@ -44,13 +44,9 @@ static NSString * const VNAYouTubeClientVersion = @"2.20241126.01.00";
 {
     self = [super init];
     if (self) {
+        _kind = VNAYouTubeVideoKindUnknown;
         id player = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil;
         if ([player isKindOfClass:[NSDictionary class]]) {
-            if ([self boolAtKeyPath:@"microformat.playerMicroformatRenderer.isShortsEligible" ofPlayer:player]) {
-                _kind = VNAYouTubeVideoKindShort;
-            } else if ([self boolAtKeyPath:@"videoDetails.isUpcoming" ofPlayer:player]) {
-                _kind = VNAYouTubeVideoKindUpcoming;
-            }
             id lengthSeconds = [player valueForKeyPath:@"videoDetails.lengthSeconds"];
             if ([lengthSeconds isKindOfClass:[NSString class]] || [lengthSeconds isKindOfClass:[NSNumber class]]) {
                 _duration = MAX([lengthSeconds integerValue], 0);
@@ -59,6 +55,20 @@ static NSString * const VNAYouTubeClientVersion = @"2.20241126.01.00";
                 [player valueForKeyPath:@"microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp"];
             if ([startTimestamp isKindOfClass:[NSString class]]) {
                 _startDate = [[[NSISO8601DateFormatter alloc] init] dateFromString:startTimestamp];
+            }
+
+            // A video still being processed has no details yet, or no length
+            // unless it is a live stream going on: it stays unknown.
+            if ([player valueForKeyPath:@"microformat.playerMicroformatRenderer"] != nil) {
+                if ([self boolAtKeyPath:@"microformat.playerMicroformatRenderer.isShortsEligible" ofPlayer:player]) {
+                    _kind = VNAYouTubeVideoKindShort;
+                } else if ([self boolAtKeyPath:@"videoDetails.isUpcoming" ofPlayer:player]) {
+                    _kind = VNAYouTubeVideoKindUpcoming;
+                } else if (_duration > 0
+                           || [self boolAtKeyPath:@"microformat.playerMicroformatRenderer.liveBroadcastDetails.isLiveNow"
+                                         ofPlayer:player]) {
+                    _kind = VNAYouTubeVideoKindAvailable;
+                }
             }
         }
     }

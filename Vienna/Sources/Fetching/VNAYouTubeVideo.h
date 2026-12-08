@@ -4,7 +4,8 @@
 //
 //  What YouTube says about a video of a feed: whether it is a short, whether
 //  it is a live stream or premiere that has not started yet, when it started,
-//  and how long it lasts. Read from YouTube's player API, which needs no key.
+//  and how long it lasts, or that YouTube does not say yet. Read from YouTube's
+//  player API, which needs no key.
 //
 
 @import Foundation;
@@ -12,9 +13,10 @@
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSInteger, VNAYouTubeVideoKind) {
-    VNAYouTubeVideoKindAvailable = 0, // can be watched, or YouTube could not be read
+    VNAYouTubeVideoKindAvailable = 0, // can be watched
     VNAYouTubeVideoKindShort,
     VNAYouTubeVideoKindUpcoming,
+    VNAYouTubeVideoKindUnknown, // YouTube could not be read, or has not finished processing the video
 };
 
 @interface VNAYouTubeVideo : NSObject
@@ -26,8 +28,8 @@ typedef NS_ENUM(NSInteger, VNAYouTubeVideoKind) {
 /// The request that asks YouTube about the video.
 + (NSURLRequest *)requestForVideoIdentifier:(NSString *)videoIdentifier;
 
-/// Reads YouTube's answer; nil data or an unreadable answer gives an
-/// available video, so that a change on YouTube's side lets videos through.
+/// Reads YouTube's answer. Nil data, an unreadable answer, or an answer without
+/// the video's details or length (a video just uploaded) gives an unknown video.
 - (instancetype)initWithResponseData:(nullable NSData *)data NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
 

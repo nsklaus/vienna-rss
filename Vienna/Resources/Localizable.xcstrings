@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@\n%@\n\nYouTube has not said for a day whether this video is a short or how long it lasts." : {
+      "comment" : "Text of the alert about a YouTube video; the first %@ is the video title, the second the feed name"
+    },
     "(No title)" : {
       "comment" : "Fallback for feed items without a title",
       "localizations" : {
@@ -3254,6 +3257,12 @@
         }
       }
     },
+    "Accept" : {
+      "comment" : "Title of a button on the alert about a YouTube video"
+    },
+    "Accept this YouTube video?" : {
+      "comment" : "Title of the alert about a YouTube video that YouTube does not describe"
+    },
     "action.toolbarItem.label" : {
       "comment" : "Toolbar item label",
       "extractionState" : "extracted_with_value",
@@ -4657,6 +4666,9 @@
           }
         }
       }
+    },
+    "Ask Again Tomorrow" : {
+      "comment" : "Title of a button on the alert about a YouTube video"
     },
     "Author" : {
       "comment" : "Data field name visible in menu/article list/smart folder definition",
@@ -16864,6 +16876,9 @@
           }
         }
       }
+    },
+    "Reject" : {
+      "comment" : "Title of a button on the alert about a YouTube video"
     },
     "Remove From List" : {
       "comment" : "Title of a popup menu item",
