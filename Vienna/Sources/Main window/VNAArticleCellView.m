@@ -42,6 +42,9 @@ static CGFloat const VNAUnreadGutterWidth = 16.0;
         _detailField = [self lineField];
         _summaryField = [self lineField];
         _linkField = [self lineField];
+        _detailField.hidden = YES;
+        _summaryField.hidden = YES;
+        _linkField.hidden = YES;
         _titleField.allowsExpansionToolTips = YES;
         self.textField = _titleField;
 
@@ -113,26 +116,37 @@ static CGFloat const VNAUnreadGutterWidth = 16.0;
 - (void)setDetail:(NSString *)detail
 {
     _detail = [detail copy];
-    [self setString:detail ofLine:_detailField];
+    _detailField.stringValue = detail != nil ? detail : @"";
 }
 
 - (void)setSummary:(NSString *)summary
 {
     _summary = [summary copy];
-    [self setString:summary ofLine:_summaryField];
+    _summaryField.stringValue = summary != nil ? summary : @"";
 }
 
 - (void)setLink:(NSString *)link
 {
     _link = [link copy];
-    [self setString:link ofLine:_linkField];
+    _linkField.stringValue = link != nil ? link : @"";
 }
 
-// An optional line is hidden when it has nothing to show.
-- (void)setString:(NSString *)string ofLine:(NSTextField *)field
+- (void)setShowsDetailLine:(BOOL)showsDetailLine
 {
-    field.stringValue = string != nil ? string : @"";
-    field.hidden = string.length == 0;
+    _showsDetailLine = showsDetailLine;
+    _detailField.hidden = !showsDetailLine;
+}
+
+- (void)setShowsSummaryLine:(BOOL)showsSummaryLine
+{
+    _showsSummaryLine = showsSummaryLine;
+    _summaryField.hidden = !showsSummaryLine;
+}
+
+- (void)setShowsLinkLine:(BOOL)showsLinkLine
+{
+    _showsLinkLine = showsLinkLine;
+    _linkField.hidden = !showsLinkLine;
 }
 
 - (void)setShowsUnreadDot:(BOOL)showsUnreadDot

@@ -62,6 +62,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 -(void)refreshArticleAtCurrentRow;
 -(void)makeRowSelectedAndVisible:(NSInteger)rowIndex;
 -(void)setOrientation:(NSInteger)newLayout;
+-(void)updateArticleListRowHeight;
 
 @property NSView *articleTextView;
 @property (nonatomic) OverlayStatusBar *statusBar;
@@ -275,6 +276,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
  */
 -(void)updateVisibleFields
 {
+	[self updateArticleListRowHeight];
 	[articleList reloadData];
 }
 
@@ -315,6 +317,39 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 	Preferences * prefs = [Preferences standardPreferences];
 	articleListFont = prefs.articleListFont;
 	articleListTitleFont = [prefs boolForKey:MAPref_ShowUnreadArticlesInBold] ? [[NSFontManager sharedFontManager] convertWeight:YES ofFont:articleListFont] : articleListFont;
+	[self updateArticleListRowHeight];
+}
+
+/* setUpCellView
+ * Gives an article row the fonts and lines of the fields shown in the list,
+ * the same for every row.
+ */
+-(void)setUpCellView:(VNAArticleCellView *)cellView
+{
+	Database * db = [Database sharedManager];
+	[cellView setTitleFont:articleListTitleFont otherFont:articleListFont];
+	cellView.showsUnreadDot = [db fieldByName:MA_Field_Read].isVisible;
+	cellView.showsDetailLine = self.detailFields.count > 0;
+	cellView.showsSummaryLine = [db fieldByName:MA_Field_Summary].isVisible;
+	cellView.showsLinkLine = [db fieldByName:MA_Field_Link].isVisible;
+}
+
+/* updateArticleListRowHeight
+ * Every row shows the same lines, so the list measures one and gives its
+ * height to all rows, the empty area below them included.
+ */
+-(void)updateArticleListRowHeight
+{
+	if (articleListFont == nil) {
+		return;
+	}
+	VNAArticleCellView * sizingView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
+	[self setUpCellView:sizingView];
+	sizingView.title = @"X";
+	sizingView.detail = @"X";
+	sizingView.summary = @"X";
+	sizingView.link = @"X";
+	articleList.rowHeight = ceil(sizingView.fittingSize.height);
 }
 
 /* detailFields
@@ -749,8 +784,7 @@ static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"Arti
 		cellView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
 		cellView.identifier = VNAArticleCellViewIdentifier;
 	}
-	[cellView setTitleFont:articleListTitleFont otherFont:articleListFont];
-	cellView.showsUnreadDot = [db fieldByName:MA_Field_Read].isVisible;
+	[self setUpCellView:cellView];
 	cellView.unread = !theArticle.isRead;
 	cellView.revised = theArticle.isRevised;
 	cellView.flagged = [db fieldByName:MA_Field_Flagged].isVisible && theArticle.isFlagged;
