@@ -79,10 +79,10 @@
 -(void)selectFolderAndArticle:(NSInteger)folderId guid:(NSString *)guid;
 -(void)addBacktrack:(NSString *)guid;
 
-- (IBAction)reportLayout:(id)sender;
-- (IBAction)condensedLayout:(id)sender;
+- (IBAction)previewPaneBottom:(id)sender;
+- (IBAction)previewPaneRight:(id)sender;
 
-- (IBAction)toggleColumnVisibility:(NSMenuItem *)sender;
+- (IBAction)toggleFieldVisibility:(NSMenuItem *)sender;
 - (IBAction)changeSortColumn:(NSMenuItem *)sender;
 - (IBAction)changeSortDirection:(NSMenuItem *)sender;
 

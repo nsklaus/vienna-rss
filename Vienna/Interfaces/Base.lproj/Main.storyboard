@@ -344,8 +344,8 @@ CA
                             <menuItem title="View" id="235">
                                 <menu key="submenu" title="View" id="237">
                                     <items>
-                                        <menuItem title="Columns" id="442">
-                                            <menu key="submenu" title="Columns" id="443"/>
+                                        <menuItem title="Show in List" id="442">
+                                            <menu key="submenu" title="Show in List" id="443"/>
                                         </menuItem>
                                         <menuItem title="Sort By" id="387">
                                             <menu key="submenu" title="Sort By" id="388"/>
@@ -367,19 +367,19 @@ CA
                                             </menu>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="498"/>
-                                        <menuItem title="Layout" id="1108">
-                                            <menu key="submenu" title="Layout" id="1109">
+                                        <menuItem title="Preview Pane" id="1108">
+                                            <menu key="submenu" title="Preview Pane" id="1109">
                                                 <items>
-                                                    <menuItem title="Horizontal" keyEquivalent="1" id="1110">
+                                                    <menuItem title="Bottom" keyEquivalent="1" id="1110">
                                                         <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                                         <connections>
-                                                            <action selector="reportLayout:" target="Ady-hI-5gd" id="0Ip-Ms-HlM"/>
+                                                            <action selector="previewPaneBottom:" target="Ady-hI-5gd" id="0Ip-Ms-HlM"/>
                                                         </connections>
                                                     </menuItem>
-                                                    <menuItem title="Vertical" keyEquivalent="2" id="1116">
+                                                    <menuItem title="Right" keyEquivalent="2" id="1116">
                                                         <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
                                                         <connections>
-                                                            <action selector="condensedLayout:" target="Ady-hI-5gd" id="ioq-M7-LK7"/>
+                                                            <action selector="previewPaneRight:" target="Ady-hI-5gd" id="ioq-M7-LK7"/>
                                                         </connections>
                                                     </menuItem>
                                                 </items>
@@ -692,7 +692,7 @@ CA
                 <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
                 <customObject id="Voe-Tx-rLC" customClass="AppController">
                     <connections>
-                        <outlet property="columnsMenu" destination="442" id="1050"/>
+                        <outlet property="showInListMenu" destination="442" id="1050"/>
                         <outlet property="sortByMenu" destination="387" id="1054"/>
                     </connections>
                 </customObject>
@@ -1016,7 +1016,7 @@ CA
                                         <rect key="frame" x="0.0" y="0.0" width="701" height="308"/>
                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                         <subviews>
-                                            <tableView focusRingType="none" verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" autosaveColumns="NO" rowHeight="15" headerView="1386" id="977" customClass="MessageListView">
+                                            <tableView focusRingType="none" verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" alternatingRowBackgroundColors="YES" autosaveColumns="NO" rowHeight="15" usesAutomaticRowHeights="YES" viewBased="YES" id="977" customClass="MessageListView">
                                                 <rect key="frame" x="0.0" y="0.0" width="701" height="285"/>
                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                 <size key="intercellSpacing" width="3" height="2"/>
@@ -1033,10 +1033,6 @@ CA
                                         <rect key="frame" x="195" y="23" width="16" height="9"/>
                                         <autoresizingMask key="autoresizingMask"/>
                                     </scroller>
-                                    <tableHeaderView key="headerView" wantsLayer="YES" id="1386">
-                                        <rect key="frame" x="0.0" y="0.0" width="701" height="23"/>
-                                        <autoresizingMask key="autoresizingMask"/>
-                                    </tableHeaderView>
                                 </scrollView>
                                 <stackView orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="250" verticalStackHuggingPriority="250" fixedFrame="YES" id="rHW-hk-9Of">
                                     <rect key="frame" x="0.0" y="318" width="701" height="311"/>

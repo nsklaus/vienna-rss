@@ -527,14 +527,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                             visible:NO
                               width:152
                customizationOptions:(VNAFieldCustomizationVisibility | VNAFieldCustomizationResizing)],
-        [[Field alloc] initWithName:MA_Field_Headlines
-                               type:VNAFieldTypeString
-                           sqlField:@""
-                        displayName:NSLocalizedString(@"Headlines",
-                                                      @"Pseudo field name visible in article list")
-                            visible:NO
-                              width:100
-               customizationOptions:VNAFieldCustomizationResizing],
         [[Field alloc] initWithName:MA_Field_Enclosure
                                type:VNAFieldTypeString
                            sqlField:@"enclosure"

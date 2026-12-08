@@ -15,12 +15,13 @@ What this fork changes in Vienna, one entry per patch.
 
 - **Allow hiding the preview pane in vertical layout too** — upstream only allowed it in
   horizontal layout.
-- **Every visible column in vertical layout** — the second line of each article shows all the
-  checked columns (Date Published included), not only folder, last update and author.
+- **Article list in rows, like Mail** — one row per article in both layouts, the layout only placing
+  the preview below or beside the list: unread dot, title with the flag and enclosure icons, then a
+  line with the other checked columns (Date Published included), and the summary and link when
+  checked. No column headers; Sort By sorts. The selection colors are the system's. View > Preview
+  Pane (Bottom, Right) replaces Layout, and View > Show in List replaces Columns.
 - **Unread titles in accent color, read titles dimmed** — read/unread visible at a glance; the
-  bold setting now applies to all articles. i like bold.. what can i say.. Selected articles
-  stay readable when the contextual menu is open. On a selected row the unread dot and unread
-  titles turn white, read titles a dimmed white.
+  bold setting now applies to all articles. i like bold.. what can i say..
 - **The filter applies at once** — with Unread (or Flagged) on, an article marked read (or
   unflagged) leaves the list right away, and the next one gets selected.
 - **No empty selection** — a click in the empty area of the article list keeps the selected article.

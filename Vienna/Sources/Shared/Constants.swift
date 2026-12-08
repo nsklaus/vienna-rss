@@ -31,11 +31,11 @@ enum Refresh: Int {
     case sortAndRedraw = 3
 }
 
-/// Layout styles
+/// Position of the preview pane, below or beside the article list
 @objc(VNALayout)
 enum Layout: Int {
-    case report = 1
-    case condensed = 2
+    case previewBottom = 1
+    case previewRight = 2
 }
 
 /// Folders tree sort method

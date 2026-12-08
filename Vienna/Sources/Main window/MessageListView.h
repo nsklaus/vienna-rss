@@ -39,8 +39,6 @@ NS_ASSUME_NONNULL_BEGIN
 // This property overrides a superclass property.
 @property (weak, nullable) id<MessageListViewDelegate> delegate;
 
-- (void)setTableColumnHeaderImage:(NSImage *)image
-          forColumnWithIdentifier:(NSUserInterfaceItemIdentifier)identifier;
 - (NSArray<NSPasteboardItem *> *)sharingItems;
 
 @end

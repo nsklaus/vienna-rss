@@ -292,7 +292,7 @@
  */
 -(NSInteger)autoExpireDuration			{ return [Preferences standardPreferences].autoExpireDuration; }
 -(float)markReadInterval			{ return [Preferences standardPreferences].markReadInterval; }
--(BOOL)readingPaneOnRight			{ return [Preferences standardPreferences].layout == VNALayoutCondensed; }
+-(BOOL)readingPaneOnRight			{ return [Preferences standardPreferences].layout == VNALayoutPreviewRight; }
 -(NSInteger)filterMode					{ return [Preferences standardPreferences].filterMode; }
 -(BOOL)refreshOnStartup				{ return [Preferences standardPreferences].refreshOnStartup; }
 -(BOOL)openLinksInBackground		{ return [Preferences standardPreferences].openLinksInBackground; }

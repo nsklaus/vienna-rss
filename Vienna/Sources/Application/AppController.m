@@ -72,7 +72,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 -(void)setAppStatusBarIcon;
 -(void)showAppInStatusBar;
 -(void)initSortMenu;
--(void)initColumnsMenu;
+-(void)initShowInListMenu;
 -(void)initScriptsMenu;
 -(void)doEditFolder:(Folder *)folder;
 -(BOOL)installFilename:(NSString *)srcFile toPath:(NSString *)path;
@@ -93,7 +93,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 
 @implementation AppController {
     IBOutlet NSMenuItem *sortByMenu;
-    IBOutlet NSMenuItem *columnsMenu;
+    IBOutlet NSMenuItem *showInListMenu;
 
     SmartFolder *smartFolder;
     NewGroupFolder *groupFolder;
@@ -251,7 +251,7 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 
 	// Initialize the Sort By and Columns menu
 	[self initSortMenu];
-	[self initColumnsMenu];
+	[self initShowInListMenu];
 
     // Load the plug-ins into the main menu.
     [self populatePluginsMenu];
@@ -883,23 +883,23 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 	sortByMenu.submenu = sortSubmenu;
 }
 
-/* initColumnsMenu
- * Create the columns popup menu.
+/* initShowInListMenu
+ * Create the Show in List menu: the fields an article row can show.
  */
--(void)initColumnsMenu
+-(void)initShowInListMenu
 {
-	NSMenu * columnsSubMenu = [NSMenu new];
+	NSMenu * showInListSubmenu = [NSMenu new];
 	for (Field *field in db.fields) {
         if (field.customizationOptions & VNAFieldCustomizationVisibility) {
             NSMenuItem *menuItem =
                 [[NSMenuItem alloc] initWithTitle:field.displayName
-                                           action:@selector(toggleColumnVisibility:)
+                                           action:@selector(toggleFieldVisibility:)
                                     keyEquivalent:@""];
             menuItem.representedObject = field;
-            [columnsSubMenu addItem:menuItem];
+            [showInListSubmenu addItem:menuItem];
         }
 	}
-	columnsMenu.submenu = columnsSubMenu;
+	showInListMenu.submenu = showInListSubmenu;
 }
 
 - (void)populatePluginsMenu {

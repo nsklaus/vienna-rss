@@ -18,7 +18,7 @@
 //  limitations under the License.
 //
 
-// Handle the Horizontal (also known as Report) and Vertical (also known as Condensed) layouts
+// The article list, with the article preview below it (horizontal layout) or beside it (vertical layout)
 
 #import "ArticleListView.h"
 #import "Preferences.h"
@@ -36,7 +36,7 @@
 #import "GeneratedAssetSymbols.h"
 #import "AppController.h"
 #import "FilterBarViewController.h"
-#import "VNAVerticallyCenteredTextFieldCell.h"
+#import "VNAArticleCellView.h"
 
 // Shared defaults key
 NSString * const MAPref_ShowEnclosureBar = @"ShowEnclosureBar";
@@ -46,6 +46,8 @@ static CGFloat const VNAMinimumArticleListViewWidth = 200.0;
 
 static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverContext;
 
+static NSUserInterfaceItemIdentifier const VNAArticleCellViewIdentifier = @"ArticleCell";
+
 @interface ArticleListView () <CustomWKHoverUIDelegate>
 
 @property (weak, nonatomic) IBOutlet NSStackView *contentStackView;
@@ -53,19 +55,16 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 
 -(void)initTableView;
 -(void)setTableViewFont;
--(void)showSortDirection;
 -(void)handleReadingPaneChange:(NSNotification *)notification;
 -(BOOL)viewNextUnreadInCurrentFolder:(NSInteger)currentRow;
 -(void)markCurrentRead:(NSTimer *)aTimer;
 -(void)refreshImmediatelyArticleAtCurrentRow;
 -(void)refreshArticleAtCurrentRow;
 -(void)makeRowSelectedAndVisible:(NSInteger)rowIndex;
--(void)updateArticleListRowHeight;
 -(void)setOrientation:(NSInteger)newLayout;
 
 @property NSView *articleTextView;
 @property (nonatomic) OverlayStatusBar *statusBar;
-@property (nonatomic) NSLayoutManager *layoutManager;
 
 @end
 
@@ -74,22 +73,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
     WebKitArticleView *articleText;
     IBOutlet NSSplitView *splitView2;
 
-    NSInteger tableLayout;
     BOOL isAppInitialising;
-    BOOL isChangingOrientation;
-    BOOL isInTableInit;
     BOOL blockSelectionHandler;
 
     NSTimer *markReadTimer;
     NSFont *articleListFont;
-    NSFont *articleListUnreadFont;
-    NSMutableDictionary *reportCellDict;
-    NSMutableDictionary *unreadReportCellDict;
-    NSMutableDictionary *topLineDict;
-    NSMutableDictionary *linkLineDict;
-    NSMutableDictionary *middleLineDict;
-    NSMutableDictionary *bottomLineDict;
-    NSMutableDictionary *unreadTopLineDict;
+    NSFont *articleListTitleFont;
 }
 
 @synthesize filterBarViewController = _filterBarViewController;
@@ -98,11 +87,8 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 {
     self = [super initWithCoder:coder];
     if (self) {
-        isChangingOrientation = NO;
-		isInTableInit = NO;
 		blockSelectionHandler = NO;
 		markReadTimer = nil;
-        _layoutManager = [NSLayoutManager new];
         _filterBarViewController = [VNAFilterBarViewController instantiateFromNib];
     }
     return self;
@@ -146,25 +132,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 
     articleText.listView = self;
 
-	// Create report and condensed view attribute dictionaries
-	NSMutableParagraphStyle * style = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-	style.lineBreakMode = NSLineBreakByTruncatingTail;
-	style.tighteningFactorForTruncation = 0.0;
-	
-    reportCellDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName,
-          NSColor.secondaryLabelColor,
-          NSForegroundColorAttributeName, nil];
-    unreadReportCellDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName, NSColor.controlAccentColor, NSForegroundColorAttributeName, nil];
-
-    unreadTopLineDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName, NSColor.controlAccentColor, NSForegroundColorAttributeName, nil];
-    topLineDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName,
-        NSColor.secondaryLabelColor,
-        NSForegroundColorAttributeName, nil];
-    
-    middleLineDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName, [NSColor systemBlueColor], NSForegroundColorAttributeName, nil];
-    linkLineDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName, [NSColor systemBlueColor], NSForegroundColorAttributeName, nil];
-    bottomLineDict = [[NSMutableDictionary alloc] initWithObjectsAndKeys:style, NSParagraphStyleAttributeName, NSColor.secondaryLabelColor, NSForegroundColorAttributeName, nil];
-
     NSScrollView *articleListScrollView = articleList.enclosingScrollView;
     self.filterBarViewController.filterBarContainer = articleListScrollView;
 
@@ -204,7 +171,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	
 	// Variable initialization here
 	articleListFont = nil;
-	articleListUnreadFont = nil;
+	articleListTitleFont = nil;
 
 	// Initialize the article columns from saved data
 	NSArray * dataArray = [prefs arrayForKey:MAPref_ArticleListColumns];
@@ -233,11 +200,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	// Set the default fonts
 	[self setTableViewFont];
 	
-	// Get the default list of visible columns
-	[self updateVisibleColumns];
-	
-	// In condensed mode, the summary field takes up the whole space.
-	articleList.columnAutoresizingStyle = NSTableViewUniformColumnAutoresizingStyle;
+	// A single column, as wide as the list, holds one article row
+	NSTableColumn * column = [[NSTableColumn alloc] initWithIdentifier:VNAArticleCellViewIdentifier];
+	column.resizingMask = NSTableColumnAutoresizingMask;
+	[articleList addTableColumn:column];
+	articleList.headerView = nil;
+	[articleList sizeLastColumnToFit];
 
 	NSMenu *articleListMenu = [[NSMenu alloc] init];
 
@@ -273,43 +241,10 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 
 	// Set the target for double-click actions
 	articleList.doubleAction = @selector(doubleClickRow:);
-	articleList.action = @selector(singleClickRow:);
     articleList.delegate = self;
     articleList.dataSource = self;
 	articleList.target = self;
     articleList.accessibilityValueDescription = NSLocalizedString(@"Articles", nil);
-}
-
-/* singleClickRow
- * Handle a single click action. If the click was in the read or flagged column then
- * treat it as an action to mark the article read/unread or flagged/unflagged. If
- * the click lands on the enclosure colum, download the associated enclosure.
- */
--(IBAction)singleClickRow:(id)sender
-{
-	NSInteger row = articleList.clickedRow;
-	NSInteger column = articleList.clickedColumn;
-	NSArray * allArticles = self.articleController.allArticles;
-	
-	if (row >= 0 && row < (NSInteger)allArticles.count) {
-		NSArray * columns = articleList.tableColumns;
-		if (column >= 0 && column < (NSInteger)columns.count) {
-			Article * theArticle = allArticles[row];
-			NSString * columnName = ((NSTableColumn *)columns[column]).identifier;
-			if ([columnName isEqualToString:MA_Field_Read]) {
-				[self.articleController markReadByArray:@[theArticle] readFlag:!theArticle.isRead];
-				return;
-			}
-			if ([columnName isEqualToString:MA_Field_Flagged]) {
-				[self.articleController markFlaggedByArray:@[theArticle] flagged:!theArticle.isFlagged];
-				return;
-			}
-			if ([columnName isEqualToString:MA_Field_HasEnclosure]) {
-				// TODO: Do interesting stuff with the enclosure here.
-			}
-			
-		}
-	}
 }
 
 /* doubleClickRow
@@ -335,124 +270,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
     }
 }
 
-/* updateVisibleColumns
- * Iterates through the array of visible columns and makes them
- * visible or invisible as needed.
+/* updateVisibleFields
+ * Redraws the rows after a field was shown or hidden.
  */
--(void)updateVisibleColumns
+-(void)updateVisibleFields
 {
-	NSArray *fields = Database.sharedManager.fields;
-	NSInteger count = fields.count;
-	NSInteger index;
-
-	// Save current selection
-	NSIndexSet * selArray = articleList.selectedRowIndexes;
-	
-	// Mark we're doing an update of the tableview
-	isInTableInit = YES;
-	[articleList setAutosaveName:nil];
-	
-	[self updateArticleListRowHeight];
-	
-	// Create the new columns
-	for (index = 0; index < count; ++index) {
-		Field * field = fields[index];
-		NSString * identifier = field.name;
-		BOOL showField;
-		
-		// Handle which fields can be visible in the condensed (vertical) layout
-		// versus the report (horizontal) layout
-		if (tableLayout == VNALayoutReport) {
-			showField = field.isVisible && ![identifier isEqualToString:MA_Field_Headlines];
-		} else {
-			showField = NO;
-			if ([identifier isEqualToString:MA_Field_Read] || [identifier isEqualToString:MA_Field_Flagged] || [identifier isEqualToString:MA_Field_HasEnclosure]) {
-				showField = field.isVisible;
-			}
-			if ([identifier isEqualToString:MA_Field_Headlines]) {
-				showField = YES;
-			}
-		}
-
-		// Set column hidden or shown
-		NSTableColumn *col = [articleList tableColumnWithIdentifier:identifier];
-		col.hidden = !showField;
-
-		// Add to the end only those columns which should be visible
-		// and aren't created yet
-		if (showField && [articleList columnWithIdentifier:identifier]==-1) {
-			NSTableColumn * column = [[NSTableColumn alloc] initWithIdentifier:identifier];
-			
-			VNAVerticallyCenteredTextFieldCell * cell = [[VNAVerticallyCenteredTextFieldCell alloc] init];
-			column.dataCell = cell;
-
-			BOOL isResizable = field.customizationOptions & VNAFieldCustomizationResizing;
-			column.resizingMask = (isResizable ? NSTableColumnUserResizingMask : NSTableColumnNoResizing);
-			// the headline column is auto-resizable
-			column.resizingMask = column.resizingMask | ([column.identifier isEqualToString:MA_Field_Headlines] ? NSTableColumnAutoresizingMask : 0);
-
-			// Set the header attributes.
-			NSTableHeaderCell * headerCell = column.headerCell;
-			headerCell.title = field.displayName;
-			
-			// Set the other column atributes.
-			[column setEditable:NO];
-			column.minWidth = 10;
-			[articleList addTableColumn:column];
-		}
-
-		// Set column size for visible columns
-		if (showField) {
-			NSTableColumn *column = [articleList tableColumnWithIdentifier:identifier];
-			column.width = field.width;
-		}
-	}
-	
-	// Set the images for specific header columns
-    if (@available(macOS 11, *)) {
-        NSImageSymbolScale scale = NSImageSymbolScaleSmall;
-        NSImageSymbolConfiguration *config = nil;
-        config = [NSImageSymbolConfiguration configurationWithScale:scale];
-        NSImage *readImage = [NSImage imageWithSystemSymbolName:@"circlebadge"
-                                       accessibilityDescription:nil];
-        readImage = [readImage imageWithSymbolConfiguration:config];
-        NSImage *flagImage = [NSImage imageWithSystemSymbolName:@"flag"
-                                       accessibilityDescription:nil];
-        flagImage = [flagImage imageWithSymbolConfiguration:config];
-        NSImage *enclImage = [NSImage imageWithSystemSymbolName:@"paperclip"
-                                       accessibilityDescription:nil];
-        enclImage = [enclImage imageWithSymbolConfiguration:config];
-
-        [articleList setTableColumnHeaderImage:readImage
-                       forColumnWithIdentifier:MA_Field_Read];
-        [articleList setTableColumnHeaderImage:flagImage
-                       forColumnWithIdentifier:MA_Field_Flagged];
-        [articleList setTableColumnHeaderImage:enclImage
-                       forColumnWithIdentifier:MA_Field_HasEnclosure];
-    } else {
-        [articleList setTableColumnHeaderImage:[NSImage imageNamed:ACImageNameUnreadHeader]
-                       forColumnWithIdentifier:MA_Field_Read];
-        [articleList setTableColumnHeaderImage:[NSImage imageNamed:ACImageNameFlaggedHeader]
-                       forColumnWithIdentifier:MA_Field_Flagged];
-        [articleList setTableColumnHeaderImage:[NSImage imageNamed:ACImageNameEnclosureHeader]
-                       forColumnWithIdentifier:MA_Field_HasEnclosure];
-    }
-
-	// Initialise the sort direction
-	[self showSortDirection];	
-	
-	// Put the selection back
-	[articleList selectRowIndexes:selArray byExtendingSelection:NO];
-	
-	if (tableLayout == VNALayoutReport) {
-		articleList.autosaveName = @"Vienna3ReportLayoutColumns";
-	} else {
-		articleList.autosaveName = @"Vienna3CondensedLayoutColumns";
-	}
-	[articleList setAutosaveTableColumns:YES];
-
-	// Done
-	isInTableInit = NO;
+	[articleList reloadData];
 }
 
 /* saveTableSettings
@@ -484,65 +307,19 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 }
 
 /* setTableViewFont
- * Gets the font for the article list and adjusts the table view
- * row height to properly display that font.
+ * Gets the fonts of the article list: the titles are bold when the
+ * preference asks for it, the other lines use the plain font.
  */
 -(void)setTableViewFont
 {
-
 	Preferences * prefs = [Preferences standardPreferences];
 	articleListFont = prefs.articleListFont;
-	articleListUnreadFont = [prefs boolForKey:MAPref_ShowUnreadArticlesInBold] ? [[NSFontManager sharedFontManager] convertWeight:YES ofFont:articleListFont] : articleListFont;
-
-    reportCellDict[NSFontAttributeName] = articleListUnreadFont;
-	unreadReportCellDict[NSFontAttributeName] = articleListUnreadFont;
-
-    topLineDict[NSFontAttributeName] = articleListUnreadFont;
-	unreadTopLineDict[NSFontAttributeName] = articleListUnreadFont;
-	middleLineDict[NSFontAttributeName] = articleListFont;
-	linkLineDict[NSFontAttributeName] = articleListFont;
-	bottomLineDict[NSFontAttributeName] = articleListFont;
-	
-	[self updateArticleListRowHeight];
-}
-
-/* updateArticleListRowHeight
- * Compute the number of rows that the current view requires. For table layout, there's just
- * one line. For condensed layout, the number of lines depends on which fields are visible but
- * there's always a minimum of one line anyway.
- */
--(void)updateArticleListRowHeight
-{
-	Database * db = [Database sharedManager];
-	CGFloat height = [self.layoutManager defaultLineHeightForFont:articleListFont];
-	NSInteger numberOfRowsInCell;
-
-	if (tableLayout == VNALayoutReport) {
-		numberOfRowsInCell = 1;
-	} else {
-		numberOfRowsInCell = 0;
-		if ([db fieldByName:MA_Field_Subject].isVisible) {
-			++numberOfRowsInCell;
-		}
-		if (self.detailFields.count > 0) {
-			++numberOfRowsInCell;
-		}
-		if ([db fieldByName:MA_Field_Link].isVisible) {
-			++numberOfRowsInCell;
-		}
-		if ([db fieldByName:MA_Field_Summary].isVisible) {
-			++numberOfRowsInCell;
-		}
-		if (numberOfRowsInCell == 0) {
-			++numberOfRowsInCell;
-		}
-	}
-	articleList.rowHeight = (height + 2.0f) * (CGFloat)numberOfRowsInCell;
+	articleListTitleFont = [prefs boolForKey:MAPref_ShowUnreadArticlesInBold] ? [[NSFontManager sharedFontManager] convertWeight:YES ofFont:articleListFont] : articleListFont;
 }
 
 /* detailFields
- * The visible fields that the condensed layout shows on its detail line: every
- * column the user can show, except the ones with a line or a column of their own.
+ * The visible fields that an article row shows on its detail line: every
+ * field the user can show, except the ones with a place of their own.
  */
 -(NSArray<Field *> *)detailFields
 {
@@ -582,31 +359,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	}
 	[NSException raise:@"ArticleListView unknown table column identifier exception" format:@"Unknown table column identifier: %@", identifier];
 	return @"";
-}
-
-/* showSortDirection
- * Shows the current sort column and direction in the table.
- */
--(void)showSortDirection
-{
-	NSString * sortColumnIdentifier = self.articleController.sortColumnIdentifier;
-
-    if (!sortColumnIdentifier) {
-        sortColumnIdentifier = [Preferences.standardPreferences stringForKey:MAPref_SortColumn];
-    }
-
-	for (NSTableColumn * column in articleList.tableColumns) {
-		if ([column.identifier isEqualToString:sortColumnIdentifier]) {
-			// These NSImage names are available in AppKit, but not as constants.
-			// https://developer.apple.com/library/archive/releasenotes/AppKit/RN-AppKitOlderNotes/
-			NSImageName imageName = ([Preferences.standardPreferences.articleSortDescriptors[0] ascending]) ? @"NSAscendingSortIndicator" : @"NSDescendingSortIndicator";
-			articleList.highlightedTableColumn = column;
-			[articleList setIndicatorImage:[NSImage imageNamed:imageName] inTableColumn:column];
-		} else {
-			// Remove any existing image in the column header.
-			[articleList setIndicatorImage:nil inTableColumn:column];
-		}
-	}
 }
 
 /* scrollToArticle
@@ -711,8 +463,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 {
 	if (self == self.articleController.mainArticleView) {
 		[self setOrientation:[Preferences standardPreferences].layout];
-		[self updateVisibleColumns];
-		[articleList reloadData];
 	}
 }
 
@@ -727,15 +477,12 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 }
 
 /* setOrientation
- * Adjusts the article view orientation and updates the article list row
- * height to accommodate the summary view
+ * Puts the article preview below the article list or beside it.
  */
 -(void)setOrientation:(NSInteger)newLayout
 {
-	isChangingOrientation = YES;
-	tableLayout = newLayout;
 	splitView2.autosaveName = nil;
-	splitView2.vertical = (newLayout == VNALayoutCondensed);
+	splitView2.vertical = (newLayout == VNALayoutPreviewRight);
 	if (splitView2.vertical) {
 		splitView2.dividerStyle = NSSplitViewDividerStyleThin;
 		splitView2.autosaveName = @"Vienna3SplitView2CondensedLayout";
@@ -744,7 +491,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 		splitView2.autosaveName = @"Vienna3SplitView2ReportLayout";
 	}
 	[splitView2 display];
-	isChangingOrientation = NO;
 }
 
 /* makeRowSelectedAndVisible
@@ -885,7 +631,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
             break;
         case VNARefreshSortAndRedraw:
             [self.articleController sortArticles];
-            [self showSortDirection];
             break;
     }
 
@@ -987,164 +732,42 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 	return self.articleController.allArticles.count;
 }
 
-/* objectValueForTableColumn [datasource]
- * Called by the table view to obtain the object at the specified column and row. This is
- * called often so it needs to be fast.
+/* viewForTableColumn [delegate]
+ * The row of an article, showing the fields the user chose.
  */
--(id)tableView:(NSTableView *)aTableView objectValueForTableColumn:(NSTableColumn *)aTableColumn row:(NSInteger)rowIndex
+-(NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row
 {
-	Database * db = [Database sharedManager];
 	NSArray * allArticles = self.articleController.allArticles;
-	Article * theArticle;
-	
-	if(rowIndex < 0 || rowIndex >= allArticles.count) {
+	if (row < 0 || row >= (NSInteger)allArticles.count) {
 		return nil;
 	}
-	theArticle = allArticles[rowIndex];
-	NSString * identifier = aTableColumn.identifier;
+	Article * theArticle = allArticles[row];
+	Database * db = [Database sharedManager];
 
-	if ([identifier isEqualToString:MA_Field_Read]) {
-		if (theArticle.isRead) {
-			return nil;
-		}
-		if (@available(macOS 11, *)) {
-			NSImage *image;
-			if (theArticle.isRevised) {
-				image = [NSImage imageWithSystemSymbolName:@"circlebadge.2.fill"
-								  accessibilityDescription:nil];
-				NSColor *revisedColor = NSColor.systemGreenColor;
-				if (@available(macOS 12, *)) {
-					NSImageSymbolConfiguration *config =
-						[NSImageSymbolConfiguration
-							configurationWithHierarchicalColor:revisedColor];
-					image = [image imageWithSymbolConfiguration:config];
-				} else {
-					// macOS 11 did not support SF Symbol images with colors.
-					// Instead, the image is redrawn with a different color.
-					// Source: https://stackoverflow.com/a/64049177/6423906
-					image = [NSImage imageWithSize:image.size
-										   flipped:NO
-									drawingHandler:^BOOL(NSRect dstRect) {
-						[revisedColor setFill];
-						NSRectFill(dstRect);
-						[image drawInRect:dstRect
-								 fromRect:NSZeroRect
-								operation:NSCompositingOperationDestinationIn
-								 fraction:1.0];
-						return YES;
-					}];
-				}
-			} else {
-				image = [NSImage imageWithSystemSymbolName:@"circlebadge.fill"
-								  accessibilityDescription:nil];
-			}
-			// Setting the template property to NO enables the tint color.
-			image.template = NO;
-			return image;
-		} else {
-			if (theArticle.isRevised) {
-				return [NSImage imageNamed:ACImageNameRevised];
-			} else {
-				return [NSImage imageNamed:ACImageNameUnread];
-			}
+	VNAArticleCellView * cellView = [tableView makeViewWithIdentifier:VNAArticleCellViewIdentifier owner:self];
+	if (cellView == nil) {
+		cellView = [[VNAArticleCellView alloc] initWithFrame:NSZeroRect];
+		cellView.identifier = VNAArticleCellViewIdentifier;
+	}
+	[cellView setTitleFont:articleListTitleFont otherFont:articleListFont];
+	cellView.showsUnreadDot = [db fieldByName:MA_Field_Read].isVisible;
+	cellView.unread = !theArticle.isRead;
+	cellView.revised = theArticle.isRevised;
+	cellView.flagged = [db fieldByName:MA_Field_Flagged].isVisible && theArticle.isFlagged;
+	cellView.hasEnclosure = [db fieldByName:MA_Field_HasEnclosure].isVisible && theArticle.hasEnclosure;
+	cellView.title = [db fieldByName:MA_Field_Subject].isVisible ? theArticle.title : nil;
+
+	NSMutableArray<NSString *> * details = [NSMutableArray array];
+	for (Field * field in self.detailFields) {
+		NSString * detail = [self stringForField:field.name ofArticle:theArticle];
+		if (!detail.vna_isBlank) {
+			[details addObject:detail];
 		}
 	}
-	if ([identifier isEqualToString:MA_Field_Flagged]) {
-        if (theArticle.isFlagged) {
-            if (@available(macOS 11, *)) {
-                NSImage *image = [NSImage imageWithSystemSymbolName:@"flag.fill"
-                                           accessibilityDescription:nil];
-                // Setting the template property to NO enables the tint color.
-                image.template = NO;
-                return image;
-            } else {
-                return [NSImage imageNamed:ACImageNameFlagged];
-            }
-        }
-        return nil;
-	}
-	if ([identifier isEqualToString:MA_Field_HasEnclosure]) {
-        if (theArticle.hasEnclosure) {
-            if (@available(macOS 11, *)) {
-                NSImage *image = [NSImage imageWithSystemSymbolName:@"paperclip"
-                                           accessibilityDescription:nil];
-                return image;
-            } else {
-                return [NSImage imageNamed:ACImageNameEnclosure];
-            }
-        }
-        return nil;
-	}
-	
-	NSMutableAttributedString * theAttributedString;
-	if ([identifier isEqualToString:MA_Field_Headlines]) {
-		theAttributedString = [[NSMutableAttributedString alloc] initWithString:@""];
-
-		if ([db fieldByName:MA_Field_Subject].isVisible) {
-			NSDictionary * topLineDictPtr;
-
-			if (theArticle.isRead) {
-				topLineDictPtr = topLineDict;
-			} else {
-				topLineDictPtr = unreadTopLineDict;
-			}
-			NSString * topString = [NSString stringWithFormat:@"%@", theArticle.title];
-			NSMutableAttributedString * topAttributedString = [[NSMutableAttributedString alloc] initWithString:topString attributes:topLineDictPtr];
-			[topAttributedString fixFontAttributeInRange:NSMakeRange(0u, topAttributedString.length)];
-
-			[theAttributedString appendAttributedString:topAttributedString];
-		}
-
-		// Add the summary line that appears below the title.
-		if ([db fieldByName:MA_Field_Summary].isVisible) {
-			NSString * summaryString = theArticle.summary;
-			NSInteger maxSummaryLength = MIN([summaryString length], 150);
-			NSString * middleString = [NSString stringWithFormat:@"\n%@", [summaryString substringToIndex:maxSummaryLength]];
-			NSDictionary * middleLineDictPtr = middleLineDict;
-			NSMutableAttributedString * middleAttributedString = [[NSMutableAttributedString alloc] initWithString:middleString attributes:middleLineDictPtr];
-			[middleAttributedString fixFontAttributeInRange:NSMakeRange(0u, middleAttributedString.length)];
-			[theAttributedString appendAttributedString:middleAttributedString];
-		}
-		
-		// Add the link line that appears below the summary and title.
-		if ([db fieldByName:MA_Field_Link].isVisible) {
-			NSString * articleLink = theArticle.link;
-			if (articleLink != nil) {
-				NSString * linkString = [NSString stringWithFormat:@"\n%@", articleLink];
-				NSMutableDictionary * linkLineDictPtr = linkLineDict;
-				NSURL * articleURL = [NSURL URLWithString:articleLink];
-				if (articleURL != nil) {
-					linkLineDictPtr = [linkLineDictPtr mutableCopy];
-					linkLineDictPtr[NSLinkAttributeName] = articleURL;
-				}
-				NSMutableAttributedString * linkAttributedString = [[NSMutableAttributedString alloc] initWithString:linkString attributes:linkLineDictPtr];
-				[linkAttributedString fixFontAttributeInRange:NSMakeRange(0u, linkAttributedString.length)];
-				[theAttributedString appendAttributedString:linkAttributedString];
-			}
-		}
-		
-		// Create the detail line that appears at the bottom.
-		NSDictionary * bottomLineDictPtr = bottomLineDict;
-		NSMutableArray<NSString *> * details = [NSMutableArray array];
-		for (Field * field in self.detailFields) {
-			NSString * detail = [self stringForField:field.name ofArticle:theArticle];
-			if (!detail.vna_isBlank) {
-				[details addObject:detail];
-			}
-		}
-		NSString * summaryString = details.count > 0 ? [@"\n" stringByAppendingString:[details componentsJoinedByString:@" - "]] : @"";
-
-		NSMutableAttributedString * summaryAttributedString = [[NSMutableAttributedString alloc] initWithString:summaryString attributes:bottomLineDictPtr];
-		[summaryAttributedString fixFontAttributeInRange:NSMakeRange(0u, summaryAttributedString.length)];
-		[theAttributedString appendAttributedString:summaryAttributedString];
-		return theAttributedString;
-	}
-	
-	NSString * cellString = [self stringForField:identifier ofArticle:theArticle];
-	theAttributedString = [[NSMutableAttributedString alloc] initWithString:SafeString(cellString) attributes:(theArticle.isRead ? reportCellDict : unreadReportCellDict)];
-	[theAttributedString fixFontAttributeInRange:NSMakeRange(0u, theAttributedString.length)];
-
-    return theAttributedString;
+	cellView.detail = [details componentsJoinedByString:@" - "];
+	cellView.summary = [db fieldByName:MA_Field_Summary].isVisible ? theArticle.summary : nil;
+	cellView.link = [db fieldByName:MA_Field_Link].isVisible ? theArticle.link : nil;
+	return cellView;
 }
 
 /* selectionIndexesForProposedSelection [delegate]
@@ -1176,43 +799,6 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
 
 	if (!blockSelectionHandler) {
 		[self refreshArticleAtCurrentRow];
-	}
-}
-
-/* shouldShowCellExpansionForTableColumn [delegate]
- * Handle expansion tooltip for truncated texts
- */
-- (BOOL)tableView:(NSTableView *)tableView shouldShowCellExpansionForTableColumn:(NSTableColumn *)tableColumn row:(NSInteger)row
-{
-     // prevent overlapping of contextual menu and expansion tooltip
-     return !blockSelectionHandler;
-}
-
-/* didClickTableColumns
- * Handle the user click in the column header to sort by that column.
- */
--(void)tableView:(NSTableView *)tableView didClickTableColumn:(NSTableColumn *)tableColumn
-{
-	NSString * columnName = tableColumn.identifier;
-	[self.articleController sortByIdentifier:columnName];
-	[self showSortDirection];
-}
-
-/* tableViewColumnDidResize
- * This notification is called when the user completes resizing a column. We obtain the
- * new column size and save the settings.
- */
--(void)tableViewColumnDidResize:(NSNotification *)notification
-{
-	if (!isInTableInit && !isAppInitialising && !isChangingOrientation) {
-		NSTableColumn * tableColumn = notification.userInfo[@"NSTableColumn"];
-		Field * field = [[Database sharedManager] fieldByName:tableColumn.identifier];
-		NSInteger oldWidth = [notification.userInfo[@"NSOldWidth"] integerValue];
-		
-		if (oldWidth != tableColumn.width) {
-			field.width = tableColumn.width;
-			[self saveTableSettings];
-		}
 	}
 }
 
@@ -1388,7 +974,7 @@ static void *VNAArticleListViewObserverContext = &VNAArticleListViewObserverCont
     }
     // Select the row under the cursor if it isn't already selected
     if (articleList.numberOfSelectedRows <= 1) {
-        blockSelectionHandler = YES; // to prevent expansion tooltip from overlapping the menu
+        blockSelectionHandler = YES; // the article pane is refreshed once, below
         if (clickedRow != articleList.selectedRow) {
             [articleList selectRowIndexes:[NSIndexSet indexSetWithIndex:clickedRow]
                      byExtendingSelection:NO];

@@ -111,10 +111,6 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 										  @"key": [@"articleData." stringByAppendingString:MA_Field_Author],
 										  @"selector": NSStringFromSelector(@selector(caseInsensitiveCompare:))
 										  },
-								  MA_Field_Headlines: @{
-										  @"key": [@"articleData." stringByAppendingString:MA_Field_Subject],
-										  @"selector": NSStringFromSelector(@selector(vna_caseInsensitiveNumericCompare:))
-										  },
 								  MA_Field_Subject: @{
 										  @"key": [@"articleData." stringByAppendingString:MA_Field_Subject],
 										  @"selector": NSStringFromSelector(@selector(vna_caseInsensitiveNumericCompare:))
@@ -1118,15 +1114,15 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 	return !backtrackArray.atStartOfQueue;
 }
 
-/* toggleColumnVisibility
- * Toggle whether or not a specified column is visible.
+/* toggleFieldVisibility
+ * Show or hide a field in the article rows.
  */
-- (IBAction)toggleColumnVisibility:(NSMenuItem *)sender
+- (IBAction)toggleFieldVisibility:(NSMenuItem *)sender
 {
     if ([sender.representedObject isKindOfClass:[Field class]]) {
         Field *field = sender.representedObject;
         field.visible = !field.isVisible;
-        [self.articleListView updateVisibleColumns];
+        [self.articleListView updateVisibleFields];
         [self.articleListView saveTableSettings];
     }
 }
@@ -1153,21 +1149,21 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     }
 }
 
-/* reportLayout
- * Switch to report layout
+/* previewPaneBottom
+ * Put the preview pane below the article list
  */
-- (IBAction)reportLayout:(id)sender
+- (IBAction)previewPaneBottom:(id)sender
 {
-    [self setLayout:VNALayoutReport];
+    [self setLayout:VNALayoutPreviewBottom];
     [self.mainArticleView refreshFolder:VNARefreshRedrawList];
 }
 
-/* condensedLayout
- * Switch to condensed layout
+/* previewPaneRight
+ * Put the preview pane to the right of the article list
  */
-- (IBAction)condensedLayout:(id)sender
+- (IBAction)previewPaneRight:(id)sender
 {
-    [self setLayout:VNALayoutCondensed];
+    [self setLayout:VNALayoutPreviewRight];
     [self.mainArticleView refreshFolder:VNARefreshRedrawList];
 }
 
@@ -1473,7 +1469,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 - (BOOL)validateMenuItem:(NSMenuItem *)menuItem
 {
     SEL action = menuItem.action;
-    if (action == @selector(toggleColumnVisibility:)) {
+    if (action == @selector(toggleFieldVisibility:)) {
         Field *field = menuItem.representedObject;
         menuItem.state = field.isVisible ? NSControlStateValueOn : NSControlStateValueOff;
         return [mainArticleView isEqual:self.articleListView];
@@ -1493,13 +1489,13 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
             menuItem.state = NSControlStateValueOff;
         }
         return YES;
-    } else if (action == @selector(reportLayout:)) {
+    } else if (action == @selector(previewPaneBottom:)) {
         VNALayout layout = Preferences.standardPreferences.layout;
-        menuItem.state = (layout == VNALayoutReport) ? NSControlStateValueOn : NSControlStateValueOff;
+        menuItem.state = (layout == VNALayoutPreviewBottom) ? NSControlStateValueOn : NSControlStateValueOff;
         return YES;
-    } else if (action == @selector(condensedLayout:)) {
+    } else if (action == @selector(previewPaneRight:)) {
         VNALayout layout = Preferences.standardPreferences.layout;
-        menuItem.state = (layout == VNALayoutCondensed) ? NSControlStateValueOn : NSControlStateValueOff;
+        menuItem.state = (layout == VNALayoutPreviewRight) ? NSControlStateValueOn : NSControlStateValueOff;
         return YES;
     } else if (action == @selector(changeFiltering:)) {
         VNAFilterMode filterMode = Preferences.standardPreferences.filterMode;

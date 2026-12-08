@@ -45,7 +45,7 @@
 
 // Public functions
 - (void)initialiseArticleView;
--(void)updateVisibleColumns;
+-(void)updateVisibleFields;
 -(void)saveTableSettings;
 -(NSView *)previewView;
 

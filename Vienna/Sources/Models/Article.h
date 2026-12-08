@@ -36,7 +36,6 @@ extern NSString * const MA_Field_Deleted;
 extern NSString * const MA_Field_Text;
 extern NSString * const MA_Field_Folder;
 extern NSString * const MA_Field_Parent;
-extern NSString * const MA_Field_Headlines;
 extern NSString * const MA_Field_Summary;
 extern NSString * const MA_Field_PublicationDate;
 extern NSString * const MA_Field_Enclosure;
