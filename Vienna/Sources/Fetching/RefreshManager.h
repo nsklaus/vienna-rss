@@ -44,5 +44,4 @@
 typedef NS_ENUM(int, RefreshTypes) {
 	MA_Refresh_Feed,
 	MA_Refresh_FavIcon,
-	MA_Refresh_OpenReaderFeed,
 };

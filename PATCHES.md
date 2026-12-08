@@ -72,3 +72,5 @@ What this fork changes in Vienna, one entry per patch.
   are added, renamed or moved; View > Order By, the "reset folder sort" AppleScript command and the
   stored manual order are gone (the database drops its columns when upgraded).
 - **macOS 26 or later** — the code paths, images and workarounds kept for older systems are gone.
+- **No Open Reader sync** — the Syncing preferences, the menu item and the synced folders are gone (the
+  database drops them when upgraded).

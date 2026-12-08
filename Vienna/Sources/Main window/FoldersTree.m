@@ -28,7 +28,6 @@
 #import "FeedListConstants.h"
 #import "FolderView.h"
 #import "FeedListCellView.h"
-#import "OpenReader.h"
 #import "Database.h"
 #import "TreeNode.h"
 #import "Folder.h"
@@ -61,7 +60,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 -(void)handleShowFolderImagesChange:(NSNotification *)nc;
 -(void)reloadFolderItem:(id)node reloadChildren:(BOOL)flag;
 -(void)expandToParent:(TreeNode *)node;
--(BOOL)moveFolders:(NSArray *)array withOpenReaderSync:(BOOL)sync;
+-(BOOL)moveFolders:(NSArray *)array;
 
 @end
 
@@ -115,7 +114,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 	[nc addObserver:self selector:@selector(handleFolderAdded:) name:MA_Notify_FolderAdded object:nil];
 	[nc addObserver:self selector:@selector(handleFolderDeleted:) name:VNADatabaseDidDeleteFolderNotification object:nil];
 	[nc addObserver:self selector:@selector(handleShowFolderImagesChange:) name:MA_Notify_ShowFolderImages object:nil];
-    [nc addObserver:self selector:@selector(handleOpenReaderFolderChange:) name:MA_Notify_OpenReaderFolderChange object:nil];
 
     [userDefaults addObserver:self
                    forKeyPath:MAPref_FeedListSizeMode
@@ -145,13 +143,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     [userDefaults removeObserver:self
                       forKeyPath:MAPref_ShowUnreadCounts
                          context:VNAFoldersTreeObserverContext];
-}
-
--(void)handleOpenReaderFolderChange:(NSNotification *)nc
-{
-    // No need to sync with OpenReader server because this is triggered when
-    // folder layout has changed at server level. Making a sync call would be redundant.
-    [self moveFolders:nc.object withOpenReaderSync:NO];
 }
 
 /* reloadDatabase
@@ -255,7 +246,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     } else {
 		node = [self.rootNode nodeFromID:folderId];
     }
-    if (node.folder != nil && (node.folder.type == VNAFolderTypeRSS || node.folder.type == VNAFolderTypeOpenReader)) {
+    if (node.folder != nil && (node.folder.type == VNAFolderTypeRSS)) {
 		[array addObject:node.folder];
     }
 	node = node.firstChild;
@@ -533,7 +524,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 {
     TreeNode * node = [self.outlineView itemAtRow:self.outlineView.selectedRow];
 
-	if (node.folder.type == VNAFolderTypeRSS || node.folder.type == VNAFolderTypeOpenReader) {
+	if (node.folder.type == VNAFolderTypeRSS) {
 		NSString * urlString = node.folder.homePage;
         if (urlString && !urlString.vna_isBlank) {
 			[APPCONTROLLER openURLFromString:urlString];
@@ -699,8 +690,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         [pboardItem setPropertyList:internalDragData forType:VNAPasteboardTypeFolderList];
     }
 
-    if (folder.type == VNAFolderTypeRSS
-        || folder.type == VNAFolderTypeOpenReader)
+    if (folder.type == VNAFolderTypeRSS)
     {
         NSString *feedURL = folder.feedURL;
         NSString *folderTitle = folder.name;
@@ -746,7 +736,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  */
 -(void)moveFoldersUndo:(id)anObject
 {
-	[self moveFolders:(NSArray *)anObject withOpenReaderSync:YES];
+	[self moveFolders:(NSArray *)anObject];
 }
 
 /* moveFolders
@@ -754,7 +744,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
  * a collection of NSNumber pairs: the first number is the ID of the folder to move,
  * the second number is the ID of the parent to which the folder should be moved.
  */
--(BOOL)moveFolders:(NSArray *)array withOpenReaderSync:(BOOL)sync
+-(BOOL)moveFolders:(NSArray *)array
 {
 	NSAssert(([array count] % 2) == 0, @"Incorrect number of items in array passed to moveFolders");
 	NSInteger count = array.count;
@@ -778,18 +768,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 		if (newParentId == oldParentId || ![dbManager setParent:newParentId forFolder:folderId]) {
 			continue;
 		}
-		if (sync && folder.type == VNAFolderTypeOpenReader) {
-			OpenReader * myReader = [OpenReader sharedManager];
-			// remove old label
-			NSString * folderName = [dbManager folderFromID:oldParentId].name;
-			[myReader setFolderLabel:folderName forFeed:folder.remoteId set:FALSE];
-			// add new label
-			folderName = [dbManager folderFromID:newParentId].name;
-			if (folderName) {
-				[myReader setFolderLabel:folderName forFeed:folder.remoteId set:TRUE];
-			}
-		}
-
 		TreeNode * node = [self.rootNode nodeFromID:folderId];
 		[[self.rootNode nodeFromID:oldParentId] removeChild:node andChildren:NO];
 		[[self.rootNode nodeFromID:newParentId] insertChild:node];
@@ -1036,7 +1014,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         }
 
         // Do the move
-        BOOL result = [self moveFolders:array withOpenReaderSync:YES];
+        BOOL result = [self moveFolders:array];
         return result;
     }
     if ([type isEqualToString:VNAPasteboardTypeWebURLsWithTitles]) {
@@ -1288,12 +1266,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         return;
     }
 
-    // remove the prefix marking it is a cloud (Open Reader) feed
-    if (folder.type == VNAFolderTypeOpenReader && [newValue hasPrefix:VNAOpenReaderFolderPrefix]) {
-        NSString *tmpName = [newValue substringFromIndex:VNAOpenReaderFolderPrefix.length];
-        newValue = tmpName;
-    }
-
     newValue = newValue.vna_trimmed;
     Database *dbManager = [Database sharedManager];
     if ([dbManager folderFromName:newValue] != nil) {
@@ -1304,9 +1276,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     }
 
     [dbManager setName:newValue forFolder:folder.itemId];
-    if (folder.type == VNAFolderTypeOpenReader) {
-        [OpenReader.sharedManager setFolderTitle:newValue forFeed:folder.remoteId];
-    }
 }
 
 @end

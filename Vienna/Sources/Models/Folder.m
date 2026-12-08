@@ -74,7 +74,6 @@
 		self.lastUpdateString = @"";
 		self.username = @"";
 		_lastUpdate = [NSDate distantPast];
-		self.remoteId = @"0";
 	}
 	return self;
 }
@@ -146,8 +145,7 @@
             folderImage = [NSImage imageWithSystemSymbolName:@"magnifyingglass"
                                     accessibilityDescription:nil];
             break;
-        case VNAFolderTypeRSS:
-        case VNAFolderTypeOpenReader: {
+        case VNAFolderTypeRSS: {
             NSString *homePageSiteRoot = self.homePage.vna_host.vna_convertStringToValidPath;
             folderImage = [FolderImageCache.defaultCache retrieveImage:homePageSiteRoot];
             folderImage.size = NSMakeSize(16.0, 16.0);
@@ -171,7 +169,6 @@
 -(NSImage *)standardImage {
     switch (self.type) {
         case VNAFolderTypeRSS:
-        case VNAFolderTypeOpenReader:
             return [NSImage imageNamed:ACImageNameRssSquare];
         default:
             return self.image;
@@ -286,22 +283,6 @@
 	[self.attributes setValue:[newURL copy] forKey:@"FeedURL"];
 }
 
-/* remoteId
- * Returns the identifier used by the remote OpenReader server
- */
--(NSString *)remoteId
-{
-	return [self.attributes valueForKey:@"remoteId"];
-}
-
-/* setRemoteId
- * Stores the identifier used by the remote OpenReader server for this feed.
- */
--(void)setRemoteId:(NSString *)newId
-{
-	[self.attributes setValue:[newId copy] forKey:@"remoteId"];
-}
-
 /* name
  * Returns the folder name
  */
@@ -339,18 +320,11 @@
     return self.type == VNAFolderTypeRSS;
 }
 
-/* isOpenReaderFolder
- * Returns YES if this folder is an OpenReader feed folder.
- */
--(BOOL)isOpenReaderFolder {
-    return self.type == VNAFolderTypeOpenReader;
-}
-
 /* isSubscriptionFolder
  * Returns YES if this folder is a subscription folder.
  */
 -(BOOL)isSubscriptionFolder {
-    return self.type == VNAFolderTypeRSS || self.type == VNAFolderTypeOpenReader;
+    return self.type == VNAFolderTypeRSS;
 }
 
 // MARK: - VNAFolderFlag methods
@@ -365,10 +339,6 @@
 
 -(BOOL)isError {
     return (self.nonPersistedFlags & VNAFolderFlagError);
-}
-
--(BOOL)isSyncedOK {
-    return (self.nonPersistedFlags & VNAFolderFlagSyncedOK);
 }
 
 /* setFlag
@@ -704,7 +674,7 @@
 -(NSArray<Article *> *)articlesWithFilter:(NSString *)filterString
 {
 	if ([filterString isEqualToString:@""]
-        && [@[@(VNAFolderTypeGroup), @(VNAFolderTypeRSS), @(VNAFolderTypeOpenReader)] containsObject:@(self.type)]) {
+        && [@[@(VNAFolderTypeGroup), @(VNAFolderTypeRSS)] containsObject:@(self.type)]) {
 		if (self.type == VNAFolderTypeGroup) {
 			NSMutableArray * articles = [NSMutableArray array];
 			NSArray * subFolders = [[Database sharedManager] arrayOfFolders:self.itemId];

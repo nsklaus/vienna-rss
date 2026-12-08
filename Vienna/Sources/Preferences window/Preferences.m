@@ -64,7 +64,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     BOOL showAppInStatusBar;
     BOOL showStatusBar;
     BOOL shouldSaveFeedSource;
-    BOOL syncOpenReader;
     BOOL markUpdatedAsNew;
     CGFloat textSizeMultiplier;
     NSString *defaultDatabase;
@@ -72,9 +71,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     NSArray *articleSortDescriptors;
     SearchMethod *searchMethod;
     NSUInteger concurrentDownloads;
-    NSString *syncServer;
-    NSString *syncScheme;
-    NSString *syncingUser;
 }
 
 /* standardPreferences
@@ -144,14 +140,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
             [descriptor allowEvaluation];
         }
         
-        // Open Reader sync
-        syncOpenReader = [self boolForKey:MAPref_SyncOpenReader];
-		syncServer = [userPrefs stringForKey:MAPref_SyncServer];
-        syncScheme = [userPrefs stringForKey:MAPref_SyncScheme];
-		syncingUser = [userPrefs stringForKey:MAPref_SyncingUser];
-		_syncingAppId = [userPrefs stringForKey:MAPref_SyncingAppId];
-		_syncingAppKey = [userPrefs stringForKey:MAPref_SyncingAppKey];
-				
 		if (shouldSaveFeedSource) {
 			[self createFeedSourcesFolderIfNecessary];
 		}
@@ -230,10 +218,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
                                                                                error:NULL];
 
     defaultValues[MAPref_ConcurrentDownloads] = @(MA_Default_ConcurrentDownloads);
-    defaultValues[MAPref_SyncOpenReader] = boolNo;
-    defaultValues[MAPref_PreferOpenReaderWhenSubscribing] = boolNo;
-    defaultValues[MAPref_SyncingAppId] = @"1000001359";
-    defaultValues[MAPref_SyncingAppKey] = @"rAlfs2ELSuFxZJ5adJAW54qsNbUa45Qn";
     defaultValues[MAPref_UserAgentName] = @"Vienna";
     defaultValues[MAPref_UseRelativeDates] = boolYes;
     defaultValues[MAPref_FeedListSizeMode] = [NSNumber numberWithInteger:VNAFeedListSizeModeSmall];
@@ -949,88 +933,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	} else if (!isDirectory) {
 		// Huh, there's a Sources file there, but it's not a directory.
 		NSLog(@"Could not create feed sources folder, because a non-directory file already exists at path '%@'.", feedSourcesFolder);
-	}
-}
-
-#pragma mark -
-#pragma mark Open Reader syncing
-
--(BOOL)syncOpenReader 
-{
-    return syncOpenReader;
-}
-
--(void)setSyncOpenReader:(BOOL)flag 
-{
-    if (syncOpenReader != flag) {
-		syncOpenReader = flag;
-		[self setBool:syncOpenReader forKey:MAPref_SyncOpenReader];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_SyncOpenReaderChange object:nil];
-	}
-}
-
-/* Getter/setters for preferOpenReaderWhenSubscribing
- * Specifies whether Vienna defaults to Open Reader when entering a new subscription
- */
-- (BOOL)preferOpenReaderWhenSubscribing
-{
-    return [self boolForKey:MAPref_PreferOpenReaderWhenSubscribing];
-}
-
-- (void)setPreferOpenReaderWhenSubscribing:(BOOL)preferOpenReaderWhenSubscribing
-{
-    [self setBool:preferOpenReaderWhenSubscribing
-           forKey:MAPref_PreferOpenReaderWhenSubscribing];
-}
-
--(NSString *)syncServer
-{
-	return syncServer;
-}
-
-/* setSyncServer
- * Changes the server used for synchronization and sends a notification
- */
--(void)setSyncServer:(NSString *)newServer
-{
-	if (![syncServer isEqualToString:newServer]) {
-		syncServer = [newServer copy];
-		[self setString:syncServer forKey:MAPref_SyncServer];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_SyncOpenReaderChange object:nil];
-	}
-}
-
--(NSString *)syncScheme
-{
-    return syncScheme;
-}
-
-/* setSyncServer
- * Changes the scheme used for synchronization and sends a notification
- */
--(void)setSyncScheme:(NSString *)newScheme
-{
-    if (![syncScheme isEqualToString:newScheme]) {
-        syncScheme = [newScheme copy];
-        [self setString:syncScheme forKey:MAPref_SyncScheme];
-        [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_SyncOpenReaderChange object:nil];
-    }
-}
-
--(NSString *)syncingUser
-{
-	return syncingUser;
-}
-
-/* setSyncingUser
- * Changes the user name used for synchronization and sends a notification
- */
--(void)setSyncingUser:(NSString *)newUser
-{
-	if (![syncingUser isEqualToString:newUser]) {
-		syncingUser = [newUser copy];
-		[self setString:syncingUser forKey:MAPref_SyncingUser];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_SyncOpenReaderChange object:nil];
 	}
 }
 

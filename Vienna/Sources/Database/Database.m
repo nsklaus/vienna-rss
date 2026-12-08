@@ -58,7 +58,7 @@
 
 // The current database version number
 static NSInteger const VNAMinimumSupportedDatabaseVersion = 12;
-static NSInteger const VNACurrentDatabaseVersion = 28;
+static NSInteger const VNACurrentDatabaseVersion = 29;
 
 @implementation Database
 
@@ -283,7 +283,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     [db executeUpdate:@"CREATE TABLE folders (folder_id integer primary key, parent_id, foldername, unread_count, last_update, type, flags)"];
     [db executeUpdate:@"CREATE TABLE messages (message_id, folder_id, parent_id, read_flag, marked_flag, deleted_flag, title, sender, link, createddate, date, text, revised_flag, enclosuredownloaded_flag, hasenclosure_flag, enclosure)"];
     [db executeUpdate:@"CREATE TABLE smart_folders (folder_id, search_string)"];
-    [db executeUpdate:@"CREATE TABLE rss_folders (folder_id, feed_url, username, last_update_string, description, home_page, bloglines_id)"];
+    [db executeUpdate:@"CREATE TABLE rss_folders (folder_id, feed_url, username, last_update_string, description, home_page)"];
     [db executeUpdate:@"CREATE TABLE rss_guids (message_id, folder_id)"];
     [db executeUpdate:@"CREATE INDEX messages_folder_idx ON messages (folder_id)"];
     [db executeUpdate:@"CREATE INDEX messages_message_idx ON messages (message_id)"];
@@ -662,7 +662,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     }
 	// If no change to last update, do nothing
 	Folder * folder = [self folderFromID:folderId];
-	if (folder != nil && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader)) {
+	if (folder != nil && (folder.type == VNAFolderTypeRSS)) {
         if ([folder.lastUpdate isEqualToDate:lastUpdate]) {
 			return;
         }
@@ -690,7 +690,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     }
 	// If no change to last update string, do nothing
 	Folder * folder = [self folderFromID:folderId];
-	if (folder != nil && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader)) {
+	if (folder != nil && (folder.type == VNAFolderTypeRSS)) {
 		if ([folder.lastUpdateString isEqualToString:lastUpdateString]) {
 			return;
 		}
@@ -731,78 +731,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 	return YES;
 }
 
-/**
- *  Sets the identifier of the feed to a value which is returned by the OpenReader server.
- *  Identifiers format vary with servers :
- *  - most common form is URL-based :                         feed/https://www.lemonde.fr/rss/une.xml
- *  - TheOldReader identifiers are based on hex data :        feed/5bdadad8c70bc2e3ae000e3a
- *  - FreshRSS ones are based on decimal sequences per user : feed/16
- *
- *  @param remoteId the identifier to set the folder's feed to
- *  @param folderId the ID of the folder whose remote identifier we are setting
- *
- *  @return YES on success
- */
--(BOOL)setRemoteId:(NSString *)remoteId forFolder:(NSInteger)folderId
-{
-	// Exit now if we're read-only
-    if (self.readOnly) {
-		return NO;
-    }
-
-	Folder * folder = [self folderFromID:folderId];
-	if (folder != nil && ![folder.remoteId isEqualToString:remoteId]) {
-		folder.remoteId = remoteId;
-        FMDatabaseQueue *queue = self.databaseQueue;
-        [queue inDatabase:^(FMDatabase *db) {
-            [db executeUpdate:@"UPDATE rss_folders SET bloglines_id=? WHERE folder_id=?", remoteId, @(folderId)];
-        }];
-	}
-	return YES;
-}
-
-/*!
- *  Add an Open Reader RSS Feed folder and return the ID of the new folder.
- *
- *  @param feedName      The name of the RSS folder
- *  @param parentId      The parent folder ID
- *  @param feed_url      The URL of the RSS Feed folder
- *
- *  @return The ID of the new folder
- */
--(NSInteger)addOpenReaderFolder:(NSString *)feedName underParent:(NSInteger)parentId
-        subscriptionURL:(NSString *)feed_url remoteId:(NSString *)remoteId
-{
-    NSInteger folderId =
-        [self addFolder:parentId folderName:feedName type:VNAFolderTypeOpenReader canAppendIndex:YES];
-    if (folderId != -1) {
-        FMDatabaseQueue *queue = self.databaseQueue;
-        __block BOOL success;
-        [queue inDatabase:^(FMDatabase *db) {
-                   success =
-                   [db executeUpdate:
-                   @"INSERT INTO rss_folders (folder_id, description, username, home_page, last_update_string, feed_url, bloglines_id) VALUES (?, ?, '', '', '', ?, ?)",
-                   @(folderId),
-                   feedName, // description
-                   // username
-                   // home_page
-                   // last_update_string
-                   feed_url,
-                   remoteId];
-               }];
-        if (!success) {
-            return -1;
-        }
-
-        // Add this new folder to our internal cache
-        Folder *folder = [self folderFromID:folderId];
-        folder.feedDescription = feedName;
-        folder.feedURL = feed_url;
-        folder.remoteId = remoteId;
-    }
-    return folderId;
-} /* addOpenReaderFolder */
-
 /*!
  *  Add a RSS Feed folder and return the ID of the new folder.
  *
@@ -819,8 +747,8 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
         FMDatabaseQueue *queue = self.databaseQueue;
         __block BOOL success;
         [queue inDatabase:^(FMDatabase *db) {
-            success = [db executeUpdate:@"INSERT INTO rss_folders (folder_id, description, username, home_page, last_update_string, feed_url, bloglines_id) "
-             "VALUES (?, '', '', '', '', ?, 0)",
+            success = [db executeUpdate:@"INSERT INTO rss_folders (folder_id, description, username, home_page, last_update_string, feed_url) "
+             "VALUES (?, '', '', '', '', ?)",
              @(folderId),
              feed_url];
         }];
@@ -876,7 +804,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 		// folder, mark it so that somewhere down the line we'll request the
 		// image for the folder.
 		folder = [[Folder alloc] initWithId:newItemId parentId:parentId name:name type:type];
-		if ((type == VNAFolderTypeRSS)||(type == VNAFolderTypeOpenReader)) {
+		if (type == VNAFolderTypeRSS) {
 			[folder setFlag:VNAFolderFlagCheckForImage];
 		}
 		self.foldersDict[@(newItemId)] = folder;
@@ -904,7 +832,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 	NSTimeInterval interval = lastUpdate.timeIntervalSince1970;
 
 	// Require an image check if we're a subscription folder
-    if ((type == VNAFolderTypeRSS) || (type == VNAFolderTypeOpenReader)) {
+    if (type == VNAFolderTypeRSS) {
 		flags = VNAFolderFlagCheckForImage;
     }
 	// Create the folder in the database. One thing to watch out for here that has
@@ -970,7 +898,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 
 	// If this is an RSS feed, delete from the feeds
 	// and delete raw feed source
-	if (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
+	if (folder.type == VNAFolderTypeRSS) {
         [queue inTransaction:^(FMDatabase *db, BOOL * rollback) {
             [db executeUpdate:@"DELETE FROM rss_folders WHERE folder_id=?", @(folderId)];
             [db executeUpdate:@"DELETE FROM rss_guids WHERE folder_id=?", @(folderId)];
@@ -1246,7 +1174,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 
 	// Adjust the child unread count for the old parent.
 	NSInteger adjustment = 0;
-	if (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
+	if (folder.type == VNAFolderTypeRSS) {
 		adjustment = folder.unreadCount;
 	} else if (folder.groupFolder) {
 		adjustment = folder.childUnreadCount;
@@ -1334,18 +1262,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 	
 	for (folder in [self.foldersDict objectEnumerator]) {
 		if ([folder.feedURL isEqualToString:wantedFeedURL]) {
-			break;
-		}
-	}
-	return folder;
-}
-
--(Folder *)folderFromRemoteId:(NSString *)wantedRemoteId
-{
-	Folder * folder;
-
-	for (folder in [self.foldersDict objectEnumerator]) {
-		if ([folder.remoteId isEqualToString:wantedRemoteId]) {
 			break;
 		}
 	}
@@ -1775,7 +1691,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
                 NSInteger flags = [results stringForColumnIndex:6].integerValue;
                 
                 Folder * folder = [[Folder alloc] initWithId:newItemId parentId:newParentId name:name type:type];
-                if (folder.type != VNAFolderTypeRSS && folder.type != VNAFolderTypeOpenReader) {
+                if (folder.type != VNAFolderTypeRSS) {
                     unreadCount = 0;
                 }
                 folder.unreadCount = unreadCount;
@@ -1799,7 +1715,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
             [results close];
 		
         	// Load all RSS folders and add them to the list.
-			results = [db executeQuery:@"SELECT folder_id, feed_url, username, last_update_string, description, home_page, bloglines_id FROM rss_folders"];
+			results = [db executeQuery:@"SELECT folder_id, feed_url, username, last_update_string, description, home_page FROM rss_folders"];
 			while ([results next]) {
 				NSInteger folderId = [results stringForColumnIndex:0].integerValue;
 				NSString * url = [results stringForColumnIndex:1];
@@ -1807,7 +1723,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 				NSString * lastUpdateString = [results stringForColumnIndex:3];
 				NSString * descriptiontext = [results stringForColumnIndex:4];
 				NSString * linktext = [results stringForColumnIndex:5];
-				NSString * remoteId = [results stringForColumnIndex:6];
 				
 				Folder * folder = [self folderFromID:folderId];
 				folder.feedDescription = descriptiontext;
@@ -1815,7 +1730,6 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
 				folder.feedURL = url;
 				folder.lastUpdateString = lastUpdateString;
 				folder.username = username;
-				folder.remoteId = remoteId;
 			}
 			[results close];
 		}];
@@ -2152,7 +2066,7 @@ NSNotificationName const VNADatabaseDidDeleteFolderNotification = @"Database Did
     // This is a good time to do a quick check to ensure that our
     // own count of unread is in sync with the folders count and fix
     // them if not.
-    if (folder && [filterString isEqualTo:@""] && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader)) {
+    if (folder && [filterString isEqualTo:@""] && (folder.type == VNAFolderTypeRSS)) {
         if (unread_count != folder.unreadCount) {
             NSLog(@"Fixing unread count for %@ (%ld on folder versus %ld in articles)", folder.name, (long)folder.unreadCount, (long)unread_count);
             NSInteger diff = (unread_count - folder.unreadCount);

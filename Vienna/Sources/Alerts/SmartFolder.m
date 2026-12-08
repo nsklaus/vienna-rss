@@ -290,9 +290,7 @@ static NSNibName const VNASmartFolderNibName = @"SearchFolder";
     NSArray *folders = [self.database arrayOfFolders:fromId];
     NSArray *sortedFolders = [folders sortedArrayUsingSelector:@selector(folderNameCompare:)];
     for (Folder *folder in sortedFolders) {
-        if (folder.type == VNAFolderTypeRSS ||
-            folder.type == VNAFolderTypeOpenReader ||
-            folder.type == VNAFolderTypeGroup) {
+        if (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeGroup) {
             NSString *indentSpaces = [@"" stringByPaddingToLength:indentation * VNASubfolderIndentation.length
                                                        withString:VNASubfolderIndentation
                                                   startingAtIndex:0];

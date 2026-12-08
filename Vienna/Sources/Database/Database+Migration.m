@@ -307,6 +307,17 @@
             database.userVersion = (uint32_t)28;
             NSLog(@"Updated database schema to version 28.");
         }
+        case 29: {
+            // There is no Open Reader sync: drop the remote identifier of the
+            // feeds and any folder that was synced.
+            [database executeStatements:@"ALTER TABLE rss_folders DROP COLUMN bloglines_id; "
+                                         "DELETE FROM messages WHERE folder_id IN (SELECT folder_id FROM folders WHERE type = 7); "
+                                         "DELETE FROM rss_folders WHERE folder_id IN (SELECT folder_id FROM folders WHERE type = 7); "
+                                         "DELETE FROM folders WHERE type = 7"];
+
+            database.userVersion = (uint32_t)29;
+            NSLog(@"Updated database schema to version 29.");
+        }
     }
 }
 

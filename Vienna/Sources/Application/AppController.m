@@ -41,7 +41,6 @@
 #import "HelperFunctions.h"
 #import "SearchPanel.h"
 #import "SearchMethod.h"
-#import "OpenReader.h"
 #import "Database.h"
 #import "NSURL+CaminoExtensions.h"
 #import "PluginManager.h"
@@ -223,7 +222,6 @@ static void *VNAAppControllerObserverContext = &VNAAppControllerObserverContext;
 	[nc addObserver:self selector:@selector(handleShowAppInStatusBar:) name:MA_Notify_ShowAppInStatusBarChanged object:nil];
 	[nc addObserver:self selector:@selector(handleUpdateUnreadCount:) name:MA_Notify_FoldersUpdated object:nil];
 	//Open Reader Notifications
-    [nc addObserver:self selector:@selector(handleOpenReaderAuthFailed:) name:MA_Notify_OpenReaderAuthFailed object:nil];
 
 	// Initialize the Sort By and Columns menu
 	[self initSortMenu];
@@ -793,22 +791,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
     });
 }
 
--(void)handleOpenReaderAuthFailed:(NSNotification *)nc
-{
-    if (self.mainWindow.keyWindow) {
-        NSAlert *alert = [NSAlert new];
-        alert.messageText = NSLocalizedString(@"Open Reader Authentication Failed",nil);
-        if (![nc.object isEqualToString:@""]) {
-            alert.informativeText = nc.object;
-        } else {
-            alert.informativeText = NSLocalizedString(@"Make sure the username and password needed to access the Open Reader server are correctly set in Vienna's preferences. Also check your network access.",nil);
-        }
-        [alert beginSheetModalForWindow:self.mainWindow completionHandler:^(NSModalResponse returnCode) {
-            [[OpenReader sharedManager] clearAuthentication];
-        }];
-    }
-}
-
 /* initSortMenu
  * Create the sort popup menu.
  */
@@ -1313,7 +1295,7 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 		[self showUnreadCountOnApplicationIconAndWindowTitle];
 		
 		// Bounce the dock icon for 1 second if the bounce method has been selected.
-		NSInteger newUnread = [RefreshManager sharedManager].countOfNewArticles + [OpenReader sharedManager].countOfNewArticles;
+		NSInteger newUnread = [RefreshManager sharedManager].countOfNewArticles;
 		if (newUnread > 0 && ((prefs.newArticlesNotification & VNANewArticlesNotificationBounce) != 0)) {
 			[NSApp requestUserAttention:NSInformationalRequest];
 		}
@@ -1549,19 +1531,13 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	}
 	
 	// Create the new folder.
-	if ([Preferences standardPreferences].syncOpenReader && [Preferences standardPreferences].preferOpenReaderWhenSubscribing) {	//creates in OpenReader
-		NSString * folderName = [db folderFromID:parentId].name;
-		[[OpenReader sharedManager] subscribeToFeed:urlString withLabel:folderName];
-	} else { //creates locally
-		NSInteger folderId = [db addRSSFolder:[Database untitledFeedFolderName]
-                                  underParent:parentId
-                              subscriptionURL:urlString];
-
-		if (folderId != -1) {
-			Folder *folder = [db folderFromID:folderId];
-			[RefreshManager.sharedManager refreshSubscriptions:@[folder]
-									ignoringSubscriptionStatus:NO];
-		}
+	NSInteger folderId = [db addRSSFolder:[Database untitledFeedFolderName]
+                              underParent:parentId
+                          subscriptionURL:urlString];
+	if (folderId != -1) {
+		Folder *folder = [db folderFromID:folderId];
+		[RefreshManager.sharedManager refreshSubscriptions:@[folder]
+								ignoringSubscriptionStatus:NO];
 	}
 }
 
@@ -1706,9 +1682,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		} else if (folder.type == VNAFolderTypeRSS) {
 			alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to unsubscribe from \"%@\"? This operation will delete all cached articles.", nil), folder.name];
 			alertTitle = NSLocalizedString(@"Delete subscription", nil);
-		} else if (folder.type == VNAFolderTypeOpenReader) {
-			alertBody = [NSString stringWithFormat:NSLocalizedString(@"Unsubscribing from an Open Reader RSS feed will also remove your locally cached articles.", nil), folder.name];
-			alertTitle = NSLocalizedString(@"Delete Open Reader RSS feed", nil);
 		} else if (folder.type == VNAFolderTypeGroup) {
 			alertBody = [NSString stringWithFormat:NSLocalizedString(@"Are you sure you want to delete group folder \"%@\" and all sub folders? This operation cannot be undone.", nil), folder.name];
 			alertTitle = NSLocalizedString(@"Delete group folder", nil);
@@ -1778,11 +1751,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 
 			// Now call the database to delete the folder.
 			[db deleteFolder:folder.itemId];
-            
-			if (folder.type == VNAFolderTypeOpenReader) {
-				NSLog(@"Unsubscribe Open Reader folder");
-				[[OpenReader sharedManager] unsubscribeFromFeedIdentifier:folder.remoteId];
-			}
 		}
 	}
 	
@@ -1835,7 +1803,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 {
 	Article * thisArticle = self.selectedArticle;
 	Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
-	if (thisArticle || folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
+	if (thisArticle || folder.type == VNAFolderTypeRSS) {
 		[self openURLFromString:folder.homePage];
 	}
 }
@@ -1994,9 +1962,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
         return;
     }
 
-    if (Preferences.standardPreferences.syncOpenReader) {
-        [OpenReader.sharedManager loadSubscriptions];
-    }
     [RefreshManager.sharedManager refreshSubscriptions:[self.foldersTree folders:0]
                             ignoringSubscriptionStatus:NO];
 }
@@ -2027,10 +1992,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 -(IBAction)forceRefreshSelectedSubscriptions:(id)sender {
 	NSLog(@"Force Refresh");
 	[[RefreshManager sharedManager] forceRefreshSubscriptionForFolders:self.foldersTree.selectedFolders];
-}
-
--(IBAction)updateRemoteSubscriptions:(id)sender {
-	[[OpenReader sharedManager] loadSubscriptions];
 }
 
 
@@ -2166,13 +2127,13 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	}
 	if (theAction == @selector(getInfo:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		*validateFlag = (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && isMainWindowVisible;
+		*validateFlag = (folder.type == VNAFolderTypeRSS) && isMainWindowVisible;
 		return YES;
 	}
 	if (theAction == @selector(forceRefreshSelectedSubscriptions:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		VNAFolderType folderType = folder.type;
-		*validateFlag = (folderType == VNAFolderTypeRSS || folderType == VNAFolderTypeOpenReader) && isMainWindowVisible;
+		*validateFlag = (folderType == VNAFolderTypeRSS) && isMainWindowVisible;
 		return YES;
 	}
 	if (theAction == @selector(viewNextUnread:)) {
@@ -2181,7 +2142,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	}
     if (theAction == @selector(markAllRead:)) {
         Folder *folder = [db folderFromID:self.foldersTree.actualSelection];
-        if (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
+        if (folder.type == VNAFolderTypeRSS) {
             *validateFlag = folder && folder.unreadCount > 0 && !db.readOnly && isMainWindowVisible;
         } else if (folder.type != VNAFolderTypeTrash) {
             *validateFlag = folder && !db.readOnly && db.countOfUnread > 0 && isMainWindowVisible;
@@ -2243,7 +2204,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 				[menuItem setTitle:NSLocalizedString(@"Unsubscribe from Feed", nil)];
 			}
 		}
-		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && !db.readOnly && isMainWindowVisible;
+		return folder && (folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
 	} else if (theAction == @selector(deleteFolder:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		if (folder.type == VNAFolderTypeSearch) {
@@ -2258,7 +2219,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		return folder && folder.type != VNAFolderTypeTrash && !db.readOnly && isMainWindowVisible;
 	} else if (theAction == @selector(refreshSelectedSubscriptions:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
-		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeGroup || folder.type == VNAFolderTypeOpenReader) && !db.readOnly && isMainWindowVisible;
+		return folder && (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeGroup) && !db.readOnly && isMainWindowVisible;
 	} else if (theAction == @selector(refreshAllFolderIcons:)) {
 		return !self.connecting && !db.readOnly;
 	} else if (theAction == @selector(renameFolder:)) {
@@ -2273,7 +2234,7 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	} else if (theAction == @selector(viewSourceHomePage:)) {
 		Article * thisArticle = self.selectedArticle;
 		Folder * folder = (thisArticle) ? [db folderFromID:thisArticle.folderId] : [db folderFromID:self.foldersTree.actualSelection];
-		return folder && (thisArticle || folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) && (folder.homePage && !folder.homePage.vna_isBlank && isMainWindowVisible);
+		return folder && (thisArticle || folder.type == VNAFolderTypeRSS) && (folder.homePage && !folder.homePage.vna_isBlank && isMainWindowVisible);
 	} else if (theAction == @selector(viewArticlePages:)) {
 		Article * thisArticle = self.selectedArticle;
 		if (thisArticle != nil) {
@@ -2297,8 +2258,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 		return YES;
 	} else if (theAction == @selector(openVienna:)) {
         return self.mainWindow.isKeyWindow == false;
-    } else if (theAction == @selector(updateRemoteSubscriptions:)) {
-        return Preferences.standardPreferences.syncOpenReader;
     }
 
 	return YES;

@@ -38,17 +38,14 @@ extern NSNotificationName const MA_Notify_FolderHomePageChanged; // Unused
 extern NSNotificationName const MA_Notify_FolderNameChanged;
 extern NSNotificationName const MA_Notify_FolderSelectionChange;
 extern NSNotificationName const MA_Notify_FoldersUpdated;
-extern NSNotificationName const MA_Notify_OpenReaderAuthFailed;
 extern NSNotificationName const MA_Notify_GotAuthenticationForFolder;
 extern NSNotificationName const MA_Notify_MinimumFontSizeChange;
-extern NSNotificationName const MA_Notify_OpenReaderFolderChange;
 extern NSNotificationName const MA_Notify_PreferenceChange;
 extern NSNotificationName const MA_Notify_ReadingPaneChange;
 extern NSNotificationName const MA_Notify_RefreshStatus;
 extern NSNotificationName const MA_Notify_ShowAppInStatusBarChanged;
 extern NSNotificationName const MA_Notify_ShowFolderImages;
 extern NSNotificationName const MA_Notify_TextSizeChange;
-extern NSNotificationName const MA_Notify_SyncOpenReaderChange; // Unused
 
 extern NSString * const MAPref_ArticleListFont;
 extern NSString * const MAPref_CheckForUpdatedArticles;
@@ -87,14 +84,7 @@ extern NSString * const MAPref_ShowFilterBar;
 extern NSString * const MAPref_ShouldSaveFeedSource;
 extern NSString * const MAPref_ShouldSaveFeedSourceBackup;
 extern NSString * const MAPref_SearchMethod;
-extern NSString * const MAPref_SyncOpenReader;
-extern NSString * const MAPref_PreferOpenReaderWhenSubscribing;
 extern NSString * const MAPref_ConcurrentDownloads;
-extern NSString * const MAPref_SyncServer;
-extern NSString * const MAPref_SyncScheme;
-extern NSString * const MAPref_SyncingUser;
-extern NSString * const MAPref_SyncingAppId;
-extern NSString * const MAPref_SyncingAppKey;
 extern NSString * const MAPref_UserAgentName;
 extern NSString * const MAPref_UseRelativeDates;
 extern NSString * const MAPref_ShowDetailsOnFeedCredentialsDialog;
@@ -131,5 +121,4 @@ extern AEKeyword const DataItemSourceHomeURL;
 extern AEKeyword const DataItemSourceFeedURL;
 
 // Other string constants for aesthetic use
-extern NSString *const VNAOpenReaderFolderPrefix;
 extern NSString *const VNASubfolderIndentation;

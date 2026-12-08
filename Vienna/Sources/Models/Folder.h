@@ -32,7 +32,6 @@
  - VNAFolderTypeRSS: a folder that contains RSS articles
  - VNAFolderTypeTrash: a folder that contains deleted articles
  - VNAFolderTypeSearch: a folder that contains a search result
- - VNAFolderTypeOpenReader: a folder that is on an OpenReader server
  */
 typedef NS_ENUM(NSInteger, VNAFolderType) {
     VNAFolderTypeRoot       = -1,
@@ -40,8 +39,7 @@ typedef NS_ENUM(NSInteger, VNAFolderType) {
     VNAFolderTypeGroup      = 3,
     VNAFolderTypeRSS        = 4,
     VNAFolderTypeTrash      = 5,
-    VNAFolderTypeSearch     = 6,
-    VNAFolderTypeOpenReader = 7
+    VNAFolderTypeSearch     = 6
 };
 
 /**
@@ -52,8 +50,6 @@ typedef NS_ENUM(NSInteger, VNAFolderType) {
  - VNAFolderFlagError: inform the user that the feed has an error
  - VNAFolderFlagUnsubscribed: currently unsubscribed from the feed
  - VNAFolderFlagUpdating: inform the user that the folder is currently being refreshed
- - VNAFolderFlagSyncedOK: according to available info, no fresher information is available
-                          on the OpenReader server
  - VNAFolderFlagBuggySync: discrepancy has been detected between unread count on folder
                            and unread count on articles. A force refresh may help.
  */
@@ -63,7 +59,6 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
     VNAFolderFlagError           = 1 << 2,
     VNAFolderFlagUnsubscribed    = 1 << 3,
     VNAFolderFlagUpdating        = 1 << 4,
-    VNAFolderFlagSyncedOK        = 1 << 6,
     VNAFolderFlagBuggySync       = 1 << 7
 };
 
@@ -88,7 +83,6 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
 @property (readonly, nonatomic) NSArray<Article *> *articles;
 -(NSArray<Article *> *)articlesWithFilter:(NSString *)filterString;
 @property (nonatomic, readonly) NSInteger itemId;
-@property (nonatomic, copy) NSString *remoteId;
 @property (nonatomic) NSInteger parentId;
 @property (readonly, nonatomic) NSInteger countOfCachedArticles;
 // count of new/updated articles fetched during the last feed refresh
@@ -105,12 +99,10 @@ typedef NS_OPTIONS(NSUInteger, VNAFolderFlag) {
 @property (nonatomic, getter=isGroupFolder, readonly) BOOL groupFolder;
 @property (nonatomic, getter=isSmartFolder, readonly) BOOL smartFolder;
 @property (nonatomic, getter=isRSSFolder, readonly) BOOL RSSFolder;
-@property (nonatomic, getter=isOpenReaderFolder, readonly) BOOL OpenReaderFolder;
 @property (nonatomic, getter=isSubscriptionFolder, readonly) BOOL subscriptionFolder;
 @property (nonatomic, getter=isUnsubscribed, readonly) BOOL unsubscribed;
 @property (nonatomic, getter=isUpdating, readonly) BOOL updating;
 @property (nonatomic, getter=isError, readonly) BOOL error;
-@property (nonatomic, getter=isSyncedOK, readonly) BOOL localSynced;
 -(void)setFlag:(VNAFolderFlag)flagToSet;
 -(void)clearFlag:(VNAFolderFlag)flagToClear;
 -(void)setNonPersistedFlag:(VNAFolderFlag)flagToSet;

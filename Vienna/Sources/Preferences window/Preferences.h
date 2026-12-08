@@ -124,23 +124,6 @@ NS_ASSUME_NONNULL_BEGIN
 // User Agent Name
 @property (nonatomic) NSString *userAgentName;
 
-#pragma mark Open Reader syncing
-
-@property (nonatomic) BOOL syncOpenReader;
-
-@property (nonatomic) BOOL preferOpenReaderWhenSubscribing;
-
-// server used for syncing
-@property (nonatomic, copy) NSString *syncServer;
-@property (nonatomic, copy) NSString *syncScheme;
-
-// username used for syncing
-@property (nonatomic, copy) NSString *syncingUser;
-
-// application ID and key needed by specific OpenReader services
-@property (nonatomic, copy) NSString *syncingAppId;
-@property (nonatomic, copy) NSString *syncingAppKey;
-
 // apply Tahoe menu images
 @property (nonatomic) BOOL menuEnableActionImages;
 

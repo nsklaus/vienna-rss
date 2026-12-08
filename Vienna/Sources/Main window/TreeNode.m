@@ -203,11 +203,7 @@
 {
 	Folder *folder = self.folder;
 	if (folder != nil) {
-		if (folder.type == VNAFolderTypeOpenReader) {
-			return [VNAOpenReaderFolderPrefix stringByAppendingString:folder.name];
-		} else {
-			return folder.name;
-		}
+		return folder.name;
 	} 
 	return @"";
 }

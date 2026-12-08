@@ -88,14 +88,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
  *  @return An RSSFolder that is subscribed to the specified feed URL.
  */
 -(Folder *)folderFromFeedURL:(NSString *)wantedFeedURL;
-/*!
- *  folderFromRemoteId
- *
- *  @param wantedRemoteId The remote identifier the folder is wanted for
- *
- *  @return An OpenReaderFolder that corresponds
- */
--(Folder *)folderFromRemoteId:(NSString *)wantedRemoteId;
 -(Folder *)folderFromName:(NSString *)wantedName;
 /*!
  * folderForPredicateFormat
@@ -114,7 +106,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(BOOL)setDescription:(NSString *)newDescription forFolder:(NSInteger)folderId;
 -(BOOL)setHomePage:(NSString *)homePageURL forFolder:(NSInteger)folderId;
 -(BOOL)setFeedURL:(NSString *)feed_url forFolder:(NSInteger)folderId;
--(BOOL)setRemoteId:(NSString *)remoteId forFolder:(NSInteger)folderId;
 -(BOOL)setFolderUsername:(NSInteger)folderId newUsername:(NSString *)name;
 -(void)purgeDeletedArticles;
 -(void)purgeArticlesOlderThanTag:(NSUInteger)tag;
@@ -130,10 +121,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 // RSS folder functions
 +(NSString *)untitledFeedFolderName;
 -(NSInteger)addRSSFolder:(NSString *)feedName underParent:(NSInteger)parentId subscriptionURL:(NSString *)url;
-
-// Open Reader folder functions
--(NSInteger)addOpenReaderFolder:(NSString *)feedName underParent:(NSInteger)parentId
-        subscriptionURL:(NSString *)url remoteId:(NSString *)remoteId;
 
 // Smart folder functions
 -(NSInteger)addSmartFolder:(NSString *)folderName underParent:(NSInteger)parentId withQuery:(CriteriaTree *)criteriaTree;

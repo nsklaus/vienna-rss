@@ -38,17 +38,14 @@ NSNotificationName const MA_Notify_FolderHomePageChanged = @"MA_Notify_FolderHom
 NSNotificationName const MA_Notify_FolderNameChanged = @"MA_Notify_FolderNameChanged";
 NSNotificationName const MA_Notify_FolderSelectionChange = @"MA_Notify_FolderSelectionChange";
 NSNotificationName const MA_Notify_FoldersUpdated = @"MA_Notify_FoldersUpdated";
-NSNotificationName const MA_Notify_OpenReaderAuthFailed = @"MA_Notify_OpenReaderAuthFailed";
 NSNotificationName const MA_Notify_GotAuthenticationForFolder = @"MA_Notify_GotAuthenticationForFolder";
 NSNotificationName const MA_Notify_MinimumFontSizeChange = @"MA_Notify_MinimumFontSizeChange";
-NSNotificationName const MA_Notify_OpenReaderFolderChange = @"MA_Notify_OpenReaderFolderChange";
 NSNotificationName const MA_Notify_PreferenceChange = @"MA_Notify_PreferenceChange";
 NSNotificationName const MA_Notify_ReadingPaneChange = @"MA_Notify_ReadingPaneChange";
 NSNotificationName const MA_Notify_RefreshStatus = @"MA_Notify_RefreshStatus";
 NSNotificationName const MA_Notify_ShowAppInStatusBarChanged = @"MA_Notify_ShowAppInStatusBarChanged";
 NSNotificationName const MA_Notify_ShowFolderImages = @"MA_Notify_ShowFolderImages";
 NSNotificationName const MA_Notify_TextSizeChange = @"MA_Notify_TextSizeChange";
-NSNotificationName const MA_Notify_SyncOpenReaderChange = @"MA_Notify_SyncOpenReaderChange";
 
 NSString * const MAPref_ArticleListFont = @"ArticleListFont";
 NSString * const MAPref_CheckForUpdatedArticles = @"CheckForUpdatedArticles";
@@ -88,15 +85,8 @@ NSString * const MAPref_ShouldSaveFeedSource = @"ShouldSaveFeedSource";
 NSString * const MAPref_ShouldSaveFeedSourceBackup = @"ShouldSaveFeedSourceBackup";
 NSString * const MAPref_SearchMethod = @"SearchMethod";
 // The old value is used here for backward compatibility.
-NSString * const MAPref_SyncOpenReader = @"SyncGoogleReader";
 // The old value is used here for backward compatibility.
-NSString * const MAPref_PreferOpenReaderWhenSubscribing = @"GoogleNewSubscription";
 NSString * const MAPref_ConcurrentDownloads = @"ConcurrentDownloads";
-NSString * const MAPref_SyncServer = @"SyncServer";
-NSString * const MAPref_SyncScheme = @"SyncScheme";
-NSString * const MAPref_SyncingUser = @"SyncingUser";
-NSString * const MAPref_SyncingAppId = @"SyncingAppId";
-NSString * const MAPref_SyncingAppKey = @"SyncingAppKey";
 NSString * const MAPref_UserAgentName = @"UserAgentName";
 NSString * const MAPref_MenuEnableActionImages = @"NSMenuEnableActionImages";
 NSString * const MAPref_ShowUnreadCounts = @"ShowUnreadCounts";
@@ -131,5 +121,4 @@ NSPasteboardType const VNAPasteboardTypeURLName = @"public.url-name";
 NSPasteboardType const VNAPasteboardTypeWebURLsWithTitles = @"WebURLsWithTitlesPboardType";
 
 // Other string constants for aesthetic use
-NSString *const VNAOpenReaderFolderPrefix = @"☁️ ";
 NSString *const VNASubfolderIndentation = @"  ";

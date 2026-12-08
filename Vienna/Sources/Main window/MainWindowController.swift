@@ -335,11 +335,6 @@ extension MainWindowController: NSWindowDelegate {
         }
 
         observationTokens = [
-            OpenReader.shared.observe(\.statusMessage, options: [.initial, .new]) { [weak self] manager, change in
-                if change.newValue is String {
-                    self?.statusLabel.stringValue = manager.statusMessage
-                }
-            },
             RefreshManager.shared.observe(\.statusMessage, options: [.initial, .new]) { [weak self] manager, change in
                 if change.newValue is String {
                     self?.statusLabel.stringValue = manager.statusMessage

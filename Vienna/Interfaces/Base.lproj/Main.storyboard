@@ -117,11 +117,6 @@ CA
                                                 <action selector="forceRefreshSelectedSubscriptions:" target="Ady-hI-5gd" id="uTz-IA-FY8"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Update Subscriptions From Open Reader" id="1428">
-                                            <connections>
-                                                <action selector="updateRemoteSubscriptions:" target="Ady-hI-5gd" id="BUW-wI-SxZ"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem title="Refresh Folder Images" id="1106">
                                             <connections>
                                                 <action selector="refreshAllFolderIcons:" target="Ady-hI-5gd" id="4aF-u7-VeU"/>

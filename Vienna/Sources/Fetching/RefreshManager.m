@@ -28,7 +28,6 @@
 #import "StringExtensions.h"
 #import "Preferences.h"
 #import "Constants.h"
-#import "OpenReader.h"
 #import "NSNotificationAdditions.h"
 #import "Article.h"
 #import "Folder.h"
@@ -207,10 +206,8 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
         VNAFolderType folderType = folder.type;
         if (folderType == VNAFolderTypeGroup) {
             [self forceRefreshSubscriptionForFolders:[[Database sharedManager] arrayOfFolders:folder.itemId]];
-        } else if (folderType == VNAFolderTypeRSS || folderType == VNAFolderTypeOpenReader) {
-            if (![self isRefreshingFolder:folder ofType:MA_Refresh_Feed] &&
-                ![self isRefreshingFolder:folder ofType:MA_Refresh_OpenReaderFeed])
-            {
+        } else if (folderType == VNAFolderTypeRSS) {
+            if (![self isRefreshingFolder:folder ofType:MA_Refresh_Feed]) {
                 [self pumpSubscriptionRefresh:folder shouldForceRefresh:YES];
             }
         }
@@ -231,28 +228,6 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
             if ((!folder.isUnsubscribed || ignoreSubStatus) && ![self isRefreshingFolder:folder ofType:MA_Refresh_Feed]) {
                 [self pumpSubscriptionRefresh:folder shouldForceRefresh:NO];
             }
-        } else if (folder.isOpenReaderFolder) {
-            if ((!folder.isUnsubscribed || ignoreSubStatus)  && ![self isRefreshingFolder:folder ofType:MA_Refresh_OpenReaderFeed])
-            {
-                // we depend of pieces of info gathered by loadSubscriptions
-                NSOperation * op = [NSBlockOperation blockOperationWithBlock:^(void) {
-                     if (folder.isSyncedOK) { // provide feedback that there is no need to fetch this feed
-                        NSString * name = [folder.name hasPrefix:[Database untitledFeedFolderName]] ? folder.feedURL : folder.name;
-                        ActivityItem * aItem = [[ActivityLog defaultLog] itemByName:name];
-                        [aItem setStatus:NSLocalizedString(@"No new articles available", nil)];
-                        [aItem clearDetails];
-                        [self setFolderErrorFlag:folder flag:NO];
-                        [folder clearNonPersistedFlag:VNAFolderFlagSyncedOK]; // get ready for next request
-                     } else {
-                        [self pumpSubscriptionRefresh:folder shouldForceRefresh:NO];
-                     }
-                }];
-                NSOperation * unreadCountOperation = [OpenReader sharedManager].unreadCountOperation;
-                if (unreadCountOperation != nil && !unreadCountOperation.isFinished) {
-                    [op addDependency:unreadCountOperation];
-                }
-                [[NSOperationQueue mainQueue] addOperation:op];
-            }
         }
     }
 } // refreshSubscriptions
@@ -267,7 +242,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
     for (Folder * folder in foldersArray) {
         if (folder.type == VNAFolderTypeGroup) {
             [self refreshFolderIconCacheForSubscriptions:[[Database sharedManager] arrayOfFolders:folder.itemId]];
-        } else if (folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) {
+        } else if (folder.type == VNAFolderTypeRSS) {
             [self refreshFavIconForFolder:folder];
         }
     }
@@ -284,7 +259,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
 -(void)refreshFavIconForFolder:(Folder *)folder
 {
     // Do nothing if there's no homepage associated with the feed.
-    if ((folder.type == VNAFolderTypeRSS || folder.type == VNAFolderTypeOpenReader) &&
+    if ((folder.type == VNAFolderTypeRSS) &&
         (folder.homePage == nil || folder.homePage.vna_isBlank))
     {
         [[Database sharedManager] clearFlag:VNAFolderFlagCheckForImage forFolder:folder.itemId];
@@ -476,12 +451,7 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
                                                                             object:@(folder.itemId)];
 
     // Additional detail for the log
-    if (folder.type == VNAFolderTypeOpenReader) {
-        [aItem appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Connecting to Open Reader server to retrieve %@", nil),
-                             urlString]];
-    } else {
-        [aItem appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Connecting to %@", nil), urlString]];
-    }
+    [aItem appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Connecting to %@", nil), urlString]];
 
     // Kick off the connection
     [self refreshFeed:folder fromURL:url withLog:aItem shouldForceRefresh:force];
@@ -524,13 +494,10 @@ typedef NS_ENUM (NSInteger, Redirect301Status) {
                     [weakSelf folderRefreshCompleted:myRequest response:response data:data];
                 }
                 }];
-    } else {     // Open Reader feed
-        [[OpenReader sharedManager] refreshFeed:folder withLog:(ActivityItem *)aItem shouldIgnoreArticleLimit:force];
     }
     if (!hasStarted) {
         hasStarted = YES;
         countOfNewArticles = 0;
-        [[OpenReader sharedManager] resetCountOfNewArticles];
         [[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_RefreshStatus object:nil];
     }
 } // refreshFeed

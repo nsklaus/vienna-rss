@@ -107,16 +107,6 @@
 	self.urlField.stringValue = folder.feedURL;
 	self.username.stringValue = folder.username;
 	self.password.stringValue = folder.password;
-	// for Open Reader feeds, URL may not be changed and no authentication is supported
-	if (folder.type == VNAFolderTypeOpenReader) {
-		//[urlField setSelectable:NO];
-		[self.urlField setEditable:NO];
-		self.urlField.textColor = [NSColor disabledControlTextColor];
-		[self.username setEditable:NO];
-		self.username.textColor = [NSColor disabledControlTextColor];
-		[self.password setEditable:NO];
-		self.password.textColor = [NSColor disabledControlTextColor];
-	}
 	self.folderDescription.stringValue = folder.feedDescription;
 	self.folderSize.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u articles", nil), (unsigned int)MAX(0, [folder countOfCachedArticles])];
 	self.folderUnread.stringValue = [NSString stringWithFormat:NSLocalizedString(@"%u unread", nil), (unsigned int)folder.unreadCount];

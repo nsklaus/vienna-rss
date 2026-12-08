@@ -28,7 +28,6 @@
 #import "Constants.h"
 #import "Database.h"
 #import "ArticleRef.h"
-#import "OpenReader.h"
 #import "ArticleListView.h"
 #import "FoldersTree.h"
 #import "Article.h"
@@ -771,10 +770,6 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 -(void)innerMarkFlaggedByArray:(NSArray *)articleArray flagged:(BOOL)flagged
 {
 	for (Article * theArticle in articleArray) {
-		Folder *myFolder = [[Database sharedManager] folderFromID:theArticle.folderId];
-		if (myFolder.type == VNAFolderTypeOpenReader) {
-			[[OpenReader sharedManager] markStarred:theArticle starredFlag:flagged];
-		}
 		[[Database sharedManager] markArticleFlagged:theArticle.folderId
                                                 guid:theArticle.guid
                                            isFlagged:flagged];
@@ -916,12 +911,8 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 	for (Article * theArticle in articleArray) {
 		NSInteger folderId = theArticle.folderId;
 		if (theArticle.isRead != readFlag) {
-			if ([[Database sharedManager] folderFromID:folderId].type == VNAFolderTypeOpenReader) {
-				[[OpenReader sharedManager] markRead:theArticle readFlag:readFlag];
-			} else {
-				[[Database sharedManager] markArticleRead:folderId guid:theArticle.guid isRead:readFlag];
-				theArticle.read = readFlag;
-			}
+			[[Database sharedManager] markArticleRead:folderId guid:theArticle.guid isRead:readFlag];
+			theArticle.read = readFlag;
 		}
 	}
 }
@@ -937,14 +928,8 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 		NSInteger folderId = articleRef.folderId;
 		Folder * folder = [db folderFromID:folderId];
         Article * article = [folder articleFromGuid:articleRef.guid];
-		if (folder.type == VNAFolderTypeOpenReader){
-			if (article != nil) {
-                [[OpenReader sharedManager] markRead:article readFlag:readFlag];
-			}
-		} else {
-			[db markArticleRead:folderId guid:articleRef.guid isRead:readFlag];
-            article.read = readFlag;
-		}
+		[db markArticleRead:folderId guid:articleRef.guid isRead:readFlag];
+		article.read = readFlag;
 	}
 }
 
@@ -994,9 +979,6 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 		} else if (folder.type == VNAFolderTypeRSS) {
 			[refArray addObjectsFromArray:[folder arrayOfUnreadArticlesRefs]];
 			[[Database sharedManager] markFolderRead:folderId];
-		} else if (folder.type == VNAFolderTypeOpenReader) {
-			[refArray addObjectsFromArray:[folder arrayOfUnreadArticlesRefs]];
-			[[OpenReader sharedManager] markAllReadInFolder:folder];
 		} else {
             // For smart folders, we only mark read articles which should be visible with current filter.
             // We also need to be careful to mark articles read, both in their original folders and in current view
@@ -1035,14 +1017,8 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 		NSString * theGuid = ref.guid;
 		Folder * folder = [dbManager folderFromID:folderId];
         Article * article = [folder articleFromGuid:theGuid];
-        if (folder.type == VNAFolderTypeOpenReader) {
-        	if (article != nil) {
-			    [[OpenReader sharedManager] markRead:article readFlag:readFlag];
-			}
-        } else {
-			[dbManager markArticleRead:folderId guid:theGuid isRead:readFlag];
-            article.read = readFlag;
-		}
+		[dbManager markArticleRead:folderId guid:theGuid isRead:readFlag];
+		article.read = readFlag;
 	}
 
     // Refresh current view, which might involve some smart folder. The whole folder
@@ -1288,7 +1264,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 {
     NSInteger folderId = ((NSNumber *)nc.object).integerValue;
     Folder * currentFolder = [[Database sharedManager] folderFromID:currentFolderId];
-    if ((folderId == currentFolderId) || (currentFolder.type != VNAFolderTypeRSS && currentFolder.type != VNAFolderTypeOpenReader)) {
+    if ((folderId == currentFolderId) || (currentFolder.type != VNAFolderTypeRSS)) {
         [mainArticleView refreshFolder:VNARefreshRedrawList];
     }
 }
@@ -1302,7 +1278,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
 {
     NSInteger folderId = ((NSNumber *)note.object).integerValue;
     Folder * currentFolder = [[Database sharedManager] folderFromID:currentFolderId];
-    if ((folderId == currentFolderId) || (currentFolder.type != VNAFolderTypeRSS && currentFolder.type != VNAFolderTypeOpenReader)) {
+    if ((folderId == currentFolderId) || (currentFolder.type != VNAFolderTypeRSS)) {
         // With automatic refresh and automatic mark read,
         // the article you're current reading can disappear.
         // For example, if you're reading in the Unread Articles smart folder.
@@ -1537,9 +1513,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     } else if (action == @selector(markAsUnread:)) {
         return self.selectedArticle && !Database.sharedManager.readOnly;
     } else if (action == @selector(delete:)) {
-        Database *database = Database.sharedManager;
-        Folder *folder = [database folderFromID:self.foldersTree.actualSelection];
-        return folder.type != VNAFolderTypeOpenReader && self.selectedArticle && !database.readOnly;
+        return self.selectedArticle && !Database.sharedManager.readOnly;
     } else if (action == @selector(restore:)) {
         Database *database = Database.sharedManager;
         Folder *folder = [database folderFromID:self.foldersTree.actualSelection];
@@ -1566,9 +1540,7 @@ static void *VNAArticleControllerObserverContext = &VNAArticleControllerObserver
     } else if (action == @selector(toggleRead:)) {
         return self.selectedArticle && !Database.sharedManager.readOnly;
     } else if (item.action == @selector(delete:)) {
-        Database *database = Database.sharedManager;
-        Folder *folder = [database folderFromID:self.foldersTree.actualSelection];
-        return folder.type != VNAFolderTypeOpenReader && self.selectedArticle && !database.readOnly;
+        return self.selectedArticle && !Database.sharedManager.readOnly;
     }
     return NO;
 }
