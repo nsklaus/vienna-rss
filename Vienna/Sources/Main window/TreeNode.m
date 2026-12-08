@@ -19,7 +19,6 @@
 //
 
 #import "TreeNode.h"
-#import "Preferences.h"
 #import "Folder.h"
 #import "Vienna-Swift.h"
 
@@ -53,44 +52,21 @@
 }
 
 /* insertChild
- * Add the specified node to the our list of children. The position at which the new child
- * is added depends on the type of the folder associated with the node and thus this code
- * is tightly coupled with the folder view and database. Specifically:
- *
- * 1. The folder type value dictates the order of each type relative to each other.
- * 2. Within a specified type, all folders are organised by the active sort method.
- *
- * This function does not fail. It is assumed that the child can always be inserted into
- * place one way or the other.
+ * Add the specified node to the our list of children, at its place in the order
+ * of folderNameCompare: (folder type first, then name).
  */
--(void)insertChild:(TreeNode *)child atIndex:(NSInteger)insertIndex
+-(void)insertChild:(TreeNode *)child
 {
     NSAssert(self.nodeId == VNAFolderTypeRoot || self.folder.type == VNAFolderTypeGroup,
              @"Trying to add children to a node that should not have children");
     if (!children) {
         children = [[NSMutableArray alloc] init];
     }
-	NSUInteger count = children.count;
-	NSInteger sortMethod = [Preferences standardPreferences].foldersTreeSortMethod;
-
-	if (sortMethod != VNAFolderSortManual) {
-		insertIndex = 0;
-
-		while (insertIndex < count) {
-			TreeNode * theChild = children[insertIndex];
-			if (sortMethod == VNAFolderSortByName) {
-				if ([child folderNameCompare:theChild] == NSOrderedAscending) {
-					break;
-				}
-			} else {
-				NSAssert1(TRUE, @"Unsupported folder sort method in addChild: %ld", (long)sortMethod);
-			}
-			++insertIndex;
-		}
-	} else if ((insertIndex < 0) || (insertIndex > count)) {
-		insertIndex = count;
+	NSUInteger insertIndex = 0;
+	while (insertIndex < children.count
+		   && [child folderNameCompare:children[insertIndex]] != NSOrderedAscending) {
+		++insertIndex;
 	}
-	
 	child.parentNode = self;
 	[children insertObject:child atIndex:insertIndex];
 }
@@ -108,23 +84,11 @@
 }
 
 /* sortChildren
- * Sort the children of this node.
+ * Sort the children of this node, after one of them was renamed.
  */
--(void)sortChildren:(NSInteger)sortMethod
+-(void)sortChildren
 {
-	switch (sortMethod) {
-	case VNAFolderSortManual:
-		// Do nothing
-		break;
-
-	case VNAFolderSortByName:
-		[children sortUsingSelector:@selector(folderNameCompare:)];
-		break;
-		
-	default:
-		NSAssert1(TRUE, @"Unsupported folder sort method in sortChildren: %ld", (long)sortMethod);
-		break;
-	}
+	[children sortUsingSelector:@selector(folderNameCompare:)];
 }
 
 /* folderNameCompare

@@ -98,7 +98,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (null_resettable, nonatomic, copy) NSArray *articleSortDescriptors;
 
 // Automatically sort folders tree
-@property (nonatomic) NSInteger foldersTreeSortMethod;
 
 // Do we show an icon in the status bar?
 @property (nonatomic) BOOL showAppInStatusBar;

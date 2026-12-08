@@ -29,10 +29,6 @@ What this fork changes in Vienna, one entry per patch.
   the last one selected instead of stacking them all; commands still apply to the whole selection.
 - **Images fit the preview pane** — they shrink when the pane is too narrow or too short, and never
   grow past their own size; the header above them is counted, however many lines the title takes.
-- **Folder order no longer gets scrambled** — upstream issue #1824: when the stored manual order
-  was found inconsistent at launch, Vienna fell back to a random order and saved it. Order
-  changes are now written in a single transaction, and an inconsistent order is repaired
-  (valid part kept, missing folders appended) instead of being thrown away.
 - **Remove single-key shortcuts** — every shortcut uses a modifier key, like standard macOS apps;
   arrows expand/collapse folders, Tab cycles panes, an article always stays selected.
 - **Menu shortcuts** — ⌘U toggles read/unread, ⇧⌘U next unread,
@@ -64,8 +60,12 @@ What this fork changes in Vienna, one entry per patch.
 - **No internal browser** — no tabs, no address bar: the preview is a plain web view, and every link
   opens in the default browser.
 - **No JavaScript** — always off for article content; the setting and `script.js` styles are gone.
-- **No Unified layout** — only the Horizontal and Vertical layouts remain.
+- **No Unified layout** — the article list always comes with its preview pane, at the bottom or
+  on the right.
 - **Default style only** — the other styles, the Style menu and the toolbar button are gone.
 - **No built-in help** — the Help menu only keeps the link to the web site.
 - **No updater** — Sparkle is gone, with the Check for Updates menu item and the Updates preferences;
   the fork never downloads anything from upstream.
+- **No manual folder order** — the sidebar is always sorted by name, kept in order as subscriptions
+  are added, renamed or moved; View > Order By, the "reset folder sort" AppleScript command and the
+  stored manual order are gone (the database drops its columns when upgraded).

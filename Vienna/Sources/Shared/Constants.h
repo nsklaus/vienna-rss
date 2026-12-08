@@ -26,7 +26,6 @@ extern NSNotificationName const MA_Notify_ArticleListContentChange;
 extern NSNotificationName const MA_Notify_ArticleListFontChange;
 extern NSNotificationName const MA_Notify_ArticleListStateChange;
 extern NSNotificationName const MA_Notify_ArticleViewChange;
-extern NSNotificationName const MA_Notify_AutoSortFoldersTreeChange;
 extern NSNotificationName const MA_Notify_CancelAuthenticationForFolder;
 extern NSNotificationName const MA_Notify_CheckFrequencyChange;
 extern NSNotificationName const MA_Notify_ConcurrentDownloadsChange;
@@ -52,7 +51,6 @@ extern NSNotificationName const MA_Notify_TextSizeChange;
 extern NSNotificationName const MA_Notify_SyncOpenReaderChange; // Unused
 
 extern NSString * const MAPref_ArticleListFont;
-extern NSString * const MAPref_AutoSortFoldersTree;
 extern NSString * const MAPref_CheckForUpdatedArticles;
 extern NSString * const MAPref_RejectYouTubeShorts;
 extern NSString * const MAPref_MinimumYouTubeVideoLength; // in minutes, 0 for none

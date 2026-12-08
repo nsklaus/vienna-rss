@@ -287,9 +287,6 @@
 			<responds-to command="refresh subscription">
 				<cocoa method="handleRefreshSubscription:"/>
 			</responds-to>
-			<responds-to command="reset folder sort">
-				<cocoa method="resetFolderSort:"/>
-			</responds-to>
 			<element type="folder" access="r">
 				<cocoa key="folders"/>
 			</element>
@@ -428,9 +425,6 @@
 			<parameter type="folder" name="for" code="flnn" description="Specify the name of the folder to be refreshed">
 				<cocoa key="Folder"/>
 			</parameter>
-		</command>
-		<command name="reset folder sort" code="VnnaVnFS" description="Reset the folder sort order">
-			<cocoa name="ResetFolderSort"/>
 		</command>
 	</suite>
 </dictionary>

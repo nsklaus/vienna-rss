@@ -350,22 +350,6 @@ CA
                                         <menuItem title="Sort By" id="387">
                                             <menu key="submenu" title="Sort By" id="388"/>
                                         </menuItem>
-                                        <menuItem title="Order By" id="1336">
-                                            <menu key="submenu" title="Order By" id="1337">
-                                                <items>
-                                                    <menuItem title="Manual" id="1338">
-                                                        <connections>
-                                                            <action selector="keepFoldersArranged:" target="Ady-hI-5gd" id="fOL-nO-i8j"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Name" tag="1" id="1339">
-                                                        <connections>
-                                                            <action selector="keepFoldersArranged:" target="Ady-hI-5gd" id="9xB-So-Nix"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                </items>
-                                            </menu>
-                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="498"/>
                                         <menuItem title="Preview Pane" id="1108">
                                             <menu key="submenu" title="Preview Pane" id="1109">

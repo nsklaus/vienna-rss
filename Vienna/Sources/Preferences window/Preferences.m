@@ -57,7 +57,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
     NSInteger filterMode;
     NSInteger layout;
     NSInteger newArticlesNotification;
-    NSInteger foldersTreeSortMethod;
     BOOL refreshOnStartup;
     BOOL enableMinimumFontSize;
     BOOL openLinksInBackground;
@@ -111,7 +110,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 		feedSourcesFolder = [appSupportPath stringByAppendingPathComponent:MA_FeedSourcesFolder_Name];
 		
 		// Load those settings that we cache.
-		foldersTreeSortMethod = [self integerForKey:MAPref_AutoSortFoldersTree];
 		refreshFrequency = [self integerForKey:MAPref_CheckFrequency];
 		filterMode = [self integerForKey:MAPref_FilterMode];
 		layout = [self integerForKey:MAPref_Layout];
@@ -199,7 +197,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
 	defaultValues[MAPref_MarkReadInterval] = @((float)MA_Default_Read_Interval);
 	defaultValues[MAPref_ActiveTextSizeMultiplier] = @1.0;
 	defaultValues[MAPref_BacktrackQueueSize] = @(MA_Default_BackTrackQueueSize);
-	defaultValues[MAPref_AutoSortFoldersTree] = [NSNumber numberWithInt:VNAFolderSortManual];
 	defaultValues[MAPref_ShowFolderImages] = boolYes;
 	defaultValues[MAPref_OpenLinksInBackground] = boolYes;
 	defaultValues[MAPref_ShowAppInStatusBar] = boolNo;
@@ -814,26 +811,6 @@ static NSString * const MA_FeedSourcesFolder_Name = @"Sources";
                                                                 error:NULL];
         [self setObject:archive forKey:MAPref_ArticleListSortOrders];
 		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_PreferenceChange object:nil];
-	}
-}
-
-/* foldersTreeSortMethod
- * Returns the method by which the folders tree is sorted. See MA_FolderSort_xxx for the possible values.
- */
--(NSInteger)foldersTreeSortMethod
-{
-	return foldersTreeSortMethod;
-}
-
-/* setFoldersTreeSortMethod
- * Sets the method by which the folders tree is sorted.
- */
--(void)setFoldersTreeSortMethod:(NSInteger)newMethod
-{
-	if (foldersTreeSortMethod != newMethod) {
-		foldersTreeSortMethod = newMethod;
-		[self setInteger:newMethod forKey:MAPref_AutoSortFoldersTree];
-		[[NSNotificationCenter defaultCenter] postNotificationName:MA_Notify_AutoSortFoldersTreeChange object:nil];
 	}
 }
 

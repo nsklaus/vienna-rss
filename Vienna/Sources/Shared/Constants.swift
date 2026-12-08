@@ -38,13 +38,6 @@ enum Layout: Int {
     case previewRight = 2
 }
 
-/// Folders tree sort method
-@objc(VNAFolderSort)
-enum FolderSort: Int {
-    case manual = 0
-    case byName = 1
-}
-
 /// Empty trash option on quitting
 @objc(VNAEmptyTrash)
 enum EmptyTrash: Int {

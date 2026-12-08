@@ -19,7 +19,6 @@
 
 #import "Database+Migration.h"
 
-#import "Preferences.h"
 #import "Vienna-Swift.h"
 
 @implementation Database (Migration)
@@ -63,9 +62,6 @@
                                      "ADD COLUMN first_child"];
             [database executeUpdate:@"UPDATE folders SET first_child = 0"];
 
-            Preferences *preferences = [Preferences standardPreferences];
-            [preferences setFoldersTreeSortMethod:VNAFolderSortByName];
-
             FMResultSet *results = [database executeQuery:@"SELECT folder_id, "
                                                            "parent_id "
                                                            "FROM folders"];
@@ -85,14 +81,9 @@
         }
         case 15: {
             // Move the folders tree sort method preference to the database, so
-            // that it can survive deletion of the preferences file. Do not
-            // disturb the manual sort order, if it exists.
+            // that it can survive deletion of the preferences file.
 
             [database executeUpdate:@"ALTER TABLE info ADD COLUMN folder_sort"];
-            Preferences *preferences = [Preferences standardPreferences];
-            NSInteger oldSortMethod = preferences.foldersTreeSortMethod;
-            [database executeUpdate:@"UPDATE info SET folder_sort = ?",
-                                    @(oldSortMethod)];
             database.userVersion = (uint32_t)15;
 
             NSLog(@"Updated database schema to version 15.");
@@ -304,6 +295,17 @@
             }
             database.userVersion = (uint32_t)27;
             NSLog(@"Updated database schema to version 27.");
+        }
+        case 28: {
+            // The folders are always sorted by name: drop the columns of the
+            // manual sort order and of the sort method.
+            [database executeStatements:@"ALTER TABLE info DROP COLUMN first_folder; "
+                                         "ALTER TABLE info DROP COLUMN folder_sort; "
+                                         "ALTER TABLE folders DROP COLUMN next_sibling; "
+                                         "ALTER TABLE folders DROP COLUMN first_child"];
+
+            database.userVersion = (uint32_t)28;
+            NSLog(@"Updated database schema to version 28.");
         }
     }
 }

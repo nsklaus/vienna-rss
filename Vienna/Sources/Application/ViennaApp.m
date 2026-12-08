@@ -198,20 +198,10 @@
 
 	NSInteger parentId = folder ? ((folder.type == VNAFolderTypeGroup) ? folder.itemId : folder.parentId) : VNAFolderTypeRoot;
 
-	[(AppController*)self.delegate createNewSubscription:args[@"URL"] underFolder:parentId afterChild:-1];
+	[(AppController*)self.delegate createNewSubscription:args[@"URL"] underFolder:parentId];
 	return nil;
 }
 
-/* resetFolderSort
- * Reset the folder sort order.
- */
--(id)resetFolderSort:(NSScriptCommand *)cmd
-{
-	Preferences * prefs = [Preferences standardPreferences];
-	[prefs setFoldersTreeSortMethod:VNAFolderSortByName];
-	[prefs setFoldersTreeSortMethod:VNAFolderSortManual];
-	return nil;
-}
 
 - (NSString *)applicationVersion
 {

@@ -1244,7 +1244,7 @@ typedef NS_ENUM (NSInteger, OpenReaderStatus) {
         }
     }
 
-    [db addOpenReaderFolder:rssTitle underParent:underFolder afterChild:-1 subscriptionURL:feedURL remoteId:feedID];
+    [db addOpenReaderFolder:rssTitle underParent:underFolder subscriptionURL:feedURL remoteId:feedID];
 }
 
 -(void)createFolders:(NSMutableArray *)params
@@ -1262,7 +1262,7 @@ typedef NS_ENUM (NSInteger, OpenReaderStatus) {
     if (!folder) {
         NSInteger newFolderId;
         newFolderId =
-            [dbManager addFolder:parentNumber.integerValue afterChild:-1 folderName:folderName type:VNAFolderTypeGroup canAppendIndex:NO];
+            [dbManager addFolder:parentNumber.integerValue folderName:folderName type:VNAFolderTypeGroup canAppendIndex:NO];
         parentNumber = @(newFolderId);
     } else {
         parentNumber = @(folder.itemId);

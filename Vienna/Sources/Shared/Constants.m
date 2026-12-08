@@ -26,7 +26,6 @@ NSNotificationName const MA_Notify_ArticleListContentChange = @"MA_Notify_Articl
 NSNotificationName const MA_Notify_ArticleListFontChange = @"MA_Notify_ArticleListFontChange";
 NSNotificationName const MA_Notify_ArticleListStateChange = @"MA_Notify_ArticleListStateChange";
 NSNotificationName const MA_Notify_ArticleViewChange = @"MA_Notify_ArticleViewChange";
-NSNotificationName const MA_Notify_AutoSortFoldersTreeChange = @"MA_Notify_AutoSortFoldersTreeChange";
 NSNotificationName const MA_Notify_CancelAuthenticationForFolder = @"MA_Notify_CancelAuthenticationForFolder";
 NSNotificationName const MA_Notify_CheckFrequencyChange = @"MA_Notify_CheckFrequencyChange";
 NSNotificationName const MA_Notify_ConcurrentDownloadsChange = @"MA_Notify_ConcurrentDownloadsChange";
@@ -52,7 +51,6 @@ NSNotificationName const MA_Notify_TextSizeChange = @"MA_Notify_TextSizeChange";
 NSNotificationName const MA_Notify_SyncOpenReaderChange = @"MA_Notify_SyncOpenReaderChange";
 
 NSString * const MAPref_ArticleListFont = @"ArticleListFont";
-NSString * const MAPref_AutoSortFoldersTree = @"AutomaticallySortFoldersTree";
 NSString * const MAPref_CheckForUpdatedArticles = @"CheckForUpdatedArticles";
 NSString * const MAPref_RejectYouTubeShorts = @"RejectYouTubeShorts";
 NSString * const MAPref_MinimumYouTubeVideoLength = @"MinimumYouTubeVideoLength";

@@ -75,7 +75,6 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(Field *)fieldByName:(NSString *)name;
 
 // Folder functions
-@property (nonatomic, readonly) NSInteger firstFolderId;
 @property (nonatomic, readonly) NSInteger trashFolderId;
 @property (nonatomic, readonly) NSInteger searchFolderId;
 -(NSArray *)arrayOfAllFolders;
@@ -109,7 +108,7 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
  */
 - (Folder *)folderForPredicateFormat:(NSString *)predicateFormat;
 -(NSString *)sqlScopeForFolder:(Folder *)folder flags:(VNAQueryScope)scopeFlags field:(NSString *)field;
--(NSInteger)addFolder:(NSInteger)parentId afterChild:(NSInteger)predecessorId folderName:(NSString *)name type:(NSInteger)type canAppendIndex:(BOOL)canAppendIndex;
+-(NSInteger)addFolder:(NSInteger)parentId folderName:(NSString *)name type:(NSInteger)type canAppendIndex:(BOOL)canAppendIndex;
 -(BOOL)deleteFolder:(NSInteger)folderId;
 -(BOOL)setName:(NSString *)newName forFolder:(NSInteger)folderId;
 -(BOOL)setDescription:(NSString *)newDescription forFolder:(NSInteger)folderId;
@@ -126,22 +125,14 @@ extern NSNotificationName const VNADatabaseDidDeleteFolderNotification;
 -(void)setLastUpdate:(NSDate *)lastUpdate forFolder:(NSInteger)folderId;
 -(void)setLastUpdateString:(NSString *)lastUpdateString forFolder:(NSInteger)folderId;
 -(BOOL)setParent:(NSInteger)newParentID forFolder:(NSInteger)folderId;
--(BOOL)setFirstChild:(NSInteger)childId forFolder:(NSInteger)folderId;
--(BOOL)setNextSibling:(NSUInteger)nextSiblingId forFolder:(NSInteger)folderId;
-// Between these calls, changes made by setParent:, setFirstChild: and setNextSibling:
-// are only applied to the cache, then written together in a single transaction
-// so that an interruption can not leave a half-updated folder order. Calls can be nested.
--(void)beginFolderOrderChanges;
--(BOOL)commitFolderOrderChanges;
 -(NSArray *)minimalCacheForFolder:(NSInteger)folderId;
--(void)handleAutoSortFoldersTreeChange:(NSNotification *)notification;
 
 // RSS folder functions
 +(NSString *)untitledFeedFolderName;
--(NSInteger)addRSSFolder:(NSString *)feedName underParent:(NSInteger)parentId afterChild:(NSInteger)predecessorId subscriptionURL:(NSString *)url;
+-(NSInteger)addRSSFolder:(NSString *)feedName underParent:(NSInteger)parentId subscriptionURL:(NSString *)url;
 
 // Open Reader folder functions
--(NSInteger)addOpenReaderFolder:(NSString *)feedName underParent:(NSInteger)parentId afterChild:(NSInteger)predecessorId
+-(NSInteger)addOpenReaderFolder:(NSString *)feedName underParent:(NSInteger)parentId
         subscriptionURL:(NSString *)url remoteId:(NSString *)remoteId;
 
 // Smart folder functions

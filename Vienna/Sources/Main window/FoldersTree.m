@@ -53,9 +53,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 -(void)unarchiveState:(NSArray *)stateArray;
 -(void)reloadDatabase:(NSArray *)stateArray;
 -(void)loadTree:(NSArray *)listOfFolders rootNode:(TreeNode *)node;
--(void)setManualSortOrderForNode:(TreeNode *)node;
 -(void)handleDoubleClick:(id)sender;
--(void)handleAutoSortFoldersTreeChange:(NSNotification *)nc;
 -(void)handleFolderAdded:(NSNotification *)nc;
 -(void)handleFolderNameChange:(NSNotification *)nc;
 -(void)handleFolderUpdate:(NSNotification *)nc;
@@ -117,7 +115,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 	[nc addObserver:self selector:@selector(handleFolderAdded:) name:MA_Notify_FolderAdded object:nil];
 	[nc addObserver:self selector:@selector(handleFolderDeleted:) name:VNADatabaseDidDeleteFolderNotification object:nil];
 	[nc addObserver:self selector:@selector(handleShowFolderImagesChange:) name:MA_Notify_ShowFolderImages object:nil];
-	[nc addObserver:self selector:@selector(handleAutoSortFoldersTreeChange:) name:MA_Notify_AutoSortFoldersTreeChange object:nil];
     [nc addObserver:self selector:@selector(handleOpenReaderFolderChange:) name:MA_Notify_OpenReaderFolderChange object:nil];
 
     [userDefaults addObserver:self
@@ -163,9 +160,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 -(void)reloadDatabase:(NSArray *)stateArray
 {
     [self.rootNode removeChildren];
-    [[Database sharedManager] beginFolderOrderChanges];
     [self loadTree:[[Database sharedManager] arrayOfFolders:VNAFolderTypeRoot] rootNode:self.rootNode];
-    [[Database sharedManager] commitFolderOrderChanges];
     [self.outlineView reloadData];
     [self unarchiveState:stateArray];
 }
@@ -232,75 +227,16 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 }
 
 /* loadTree
- * Recursive routine that populates the folder list
+ * Recursive routine that populates the folder list, each level sorted by name.
  */
 -(void)loadTree:(NSArray *)listOfFolders rootNode:(TreeNode *)node
 {
-	Folder * folder;
-	if ([Preferences standardPreferences].foldersTreeSortMethod != VNAFolderSortManual) {
-		// make sure chaining is coherent…
-		NSInteger siblingsCount = listOfFolders.count;
-		[[Database sharedManager] setFirstChild:((Folder *)listOfFolders[0]).itemId forFolder:node.nodeId];
-		for (NSInteger i=0 ; i < siblingsCount-1 ; i++) {
-			NSInteger current = ((Folder *)listOfFolders[i]).itemId;
-			NSInteger next = ((Folder *)listOfFolders[i+1]).itemId;
-			[[Database sharedManager] setNextSibling:next forFolder:current];
-		}
-		[[Database sharedManager] setNextSibling:0 forFolder:((Folder *)listOfFolders[siblingsCount-1]).itemId];
-		// …then attach the different nodes
-		for (folder in listOfFolders) {
-			NSInteger itemId = folder.itemId;
-			NSArray * listOfSubFolders = [[[Database sharedManager] arrayOfFolders:itemId] sortedArrayUsingSelector:@selector(folderNameCompare:)];
-			NSInteger count = listOfSubFolders.count;
-			TreeNode *subNode = [[TreeNode alloc] initWithFolder:folder];
-			[node insertChild:subNode atIndex:-1];
-			if (count) {
-				[self loadTree:listOfSubFolders rootNode:subNode];
-			}
-
-		}
-	} else {
-		// Follow the chain of siblings stored in the database. If it is broken
-		// (unknown, repeated or missing link), keep its valid part, append the
-		// folders left out and store the repaired chain.
-		Database * dbManager = [Database sharedManager];
-		NSMutableDictionary<NSNumber *, Folder *> * remainingFolders =
-			[NSMutableDictionary dictionaryWithObjects:listOfFolders forKeys:[listOfFolders valueForKey:@"itemId"]];
-		NSMutableArray<Folder *> * orderedFolders = [NSMutableArray arrayWithCapacity:listOfFolders.count];
-		NSInteger nextChildId = (node == self.rootNode) ? dbManager.firstFolderId : node.folder.firstChildId;
-		while (nextChildId != 0) {
-			folder = remainingFolders[@(nextChildId)];
-			if (folder == nil) {
-				NSLog(@"Unexpected child with id %ld in the chain of folder with id %ld", (long)nextChildId, (long)node.nodeId);
-				break;
-			}
-			[orderedFolders addObject:folder];
-			[remainingFolders removeObjectForKey:@(nextChildId)];
-			nextChildId = folder.nextSiblingId;
-		}
-		BOOL chainIsBroken = (nextChildId != 0) || (remainingFolders.count > 0);
-		for (NSNumber * folderId in [remainingFolders.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
-			NSLog(@"Appending folder with id %@ missing from the chain of folder with id %ld", folderId, (long)node.nodeId);
-			[orderedFolders addObject:remainingFolders[folderId]];
-		}
-		if (chainIsBroken) {
-			[dbManager setFirstChild:orderedFolders.firstObject.itemId forFolder:node.nodeId];
-			for (NSUInteger index = 0; index < orderedFolders.count; ++index) {
-				NSInteger nextSiblingId = (index + 1 < orderedFolders.count) ? orderedFolders[index + 1].itemId : 0;
-				[dbManager setNextSibling:nextSiblingId forFolder:orderedFolders[index].itemId];
-			}
-		}
-
-		for (folder in orderedFolders) {
-			TreeNode *subNode = [[TreeNode alloc] initWithFolder:folder];
-			[node insertChild:subNode atIndex:-1];
-			NSArray * listOfSubFolders = [dbManager arrayOfFolders:folder.itemId];
-			if (listOfSubFolders.count) {
-				[self loadTree:listOfSubFolders rootNode:subNode];
-			} else if (folder.firstChildId != 0) {
-				NSLog(@"Clearing stale first child of empty folder with id %ld", (long)folder.itemId);
-				[dbManager setFirstChild:0 forFolder:folder.itemId];
-			}
+	for (Folder * folder in listOfFolders) {
+		TreeNode *subNode = [[TreeNode alloc] initWithFolder:folder];
+		[node insertChild:subNode];
+		NSArray * listOfSubFolders = [[Database sharedManager] arrayOfFolders:folder.itemId];
+		if (listOfSubFolders.count) {
+			[self loadTree:listOfSubFolders rootNode:subNode];
 		}
 	}
 }
@@ -582,53 +518,6 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     return [selectedFolders copy];
 }
 
-/* setManualSortOrderForNode
- * Writes the order of the current folder hierarchy to the database.
- */
--(void)setManualSortOrderForNode:(TreeNode *)node
-{
-    if (node == nil) {
-		return;
-    }
-	NSInteger folderId = node.nodeId;
-    Database *dbManager = [Database sharedManager];
-	[dbManager beginFolderOrderChanges];
-	
-	NSInteger count = node.countOfChildren;
-	if (count > 0) {
-        [dbManager setFirstChild:[node childByIndex:0].nodeId forFolder:folderId];
-		[self setManualSortOrderForNode:[node childByIndex:0]];
-		NSInteger index;
-		for (index = 1; index < count; ++index) {
-			[dbManager setNextSibling:[node childByIndex:index].nodeId forFolder:[node childByIndex:index - 1].nodeId];
-			[self setManualSortOrderForNode:[node childByIndex:index]];
-		}
-		[dbManager setNextSibling:0 forFolder:[node childByIndex:index - 1].nodeId];
-	} else {
-		[dbManager setFirstChild:0 forFolder:folderId];
-    }
-	[dbManager commitFolderOrderChanges];
-}
-
-/* handleAutoSortFoldersTreeChange
- * Respond to the notification when the preference is changed for automatically or manually sorting the folders tree.
- */
--(void)handleAutoSortFoldersTreeChange:(NSNotification *)nc
-{
-	NSInteger selectedFolderId = self.actualSelection;
-	
-	if ([Preferences standardPreferences].foldersTreeSortMethod == VNAFolderSortManual) {
-        [self setManualSortOrderForNode:self.rootNode];
-	}
-	
-	self.blockSelectionHandler = YES;
-	[self reloadDatabase:[[Preferences standardPreferences] arrayForKey:MAPref_FolderStates]];
-	self.blockSelectionHandler = NO;
-	
-	// Make sure selected folder is visible
-	[self selectFolder:selectedFolderId];
-}
-
 /* handleShowFolderImagesChange
  * Respond to the notification sent when the option to show folder images is changed.
  */
@@ -704,9 +593,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 
 	BOOL moveSelection = (folderId == self.actualSelection);
 
-	if ([Preferences standardPreferences].foldersTreeSortMethod == VNAFolderSortByName) {
-		[parentNode sortChildren:VNAFolderSortByName];
-	}
+	[parentNode sortChildren];
 
 	[self reloadFolderItem:parentNode reloadChildren:YES];
 	if (moveSelection) {
@@ -746,20 +633,9 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 	NSInteger parentId = newFolder.parentId;
 	TreeNode * node = (parentId == VNAFolderTypeRoot) ? self.rootNode : [self.rootNode nodeFromID:parentId];
 	
-	NSInteger childIndex = -1;
-	if ([Preferences standardPreferences].foldersTreeSortMethod == VNAFolderSortManual) {
-		NSInteger nextSiblingId = newFolder.nextSiblingId;
-		if (nextSiblingId > 0) {
-			TreeNode * nextSibling = [node nodeFromID:nextSiblingId];
-			if (nextSibling != nil) {
-				childIndex = [node indexOfChild:nextSibling];
-			}
-		}
-	}
-	
     if (![self.rootNode nodeFromID:newFolder.itemId]) {
         TreeNode *newNode = [[TreeNode alloc] initWithFolder:newFolder];
-        [node insertChild:newNode atIndex:childIndex];
+        [node insertChild:newNode];
     }
 	[self reloadFolderItem:node reloadChildren:YES];
 	[self selectFolder:newFolder.itemId];
@@ -875,13 +751,12 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 
 /* moveFolders
  * Reparent folders using the information in the specified array. The array consists of
- * a collection of NSNumber triples: the first number is the ID of the folder to move,
- * the second number is the ID of the parent to which the folder should be moved,
- * the third number is the ID of the folder's new predecessor sibling.
+ * a collection of NSNumber pairs: the first number is the ID of the folder to move,
+ * the second number is the ID of the parent to which the folder should be moved.
  */
 -(BOOL)moveFolders:(NSArray *)array withOpenReaderSync:(BOOL)sync
 {
-	NSAssert(([array count] % 3) == 0, @"Incorrect number of items in array passed to moveFolders");
+	NSAssert(([array count] % 2) == 0, @"Incorrect number of items in array passed to moveFolders");
 	NSInteger count = array.count;
 	__block NSInteger index = 0;
 
@@ -892,94 +767,37 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 	// we have to watch for is to make sure that we don't re-parent to a subordinate
 	// folder.
 	Database * dbManager = [Database sharedManager];
-	BOOL autoSort = [Preferences standardPreferences].foldersTreeSortMethod != VNAFolderSortManual;
 
-	[dbManager beginFolderOrderChanges];
 	while (index < count) {
 		NSInteger folderId = [array[index++] integerValue];
 		NSInteger newParentId = [array[index++] integerValue];
-		NSInteger newPredecessorId = [array[index++] integerValue];
 		Folder * folder = [dbManager folderFromID:folderId];
 		NSInteger oldParentId = folder.parentId;
 
+		// The folders are sorted by name: moving under the same parent changes nothing.
+		if (newParentId == oldParentId || ![dbManager setParent:newParentId forFolder:folderId]) {
+			continue;
+		}
+		if (sync && folder.type == VNAFolderTypeOpenReader) {
+			OpenReader * myReader = [OpenReader sharedManager];
+			// remove old label
+			NSString * folderName = [dbManager folderFromID:oldParentId].name;
+			[myReader setFolderLabel:folderName forFeed:folder.remoteId set:FALSE];
+			// add new label
+			folderName = [dbManager folderFromID:newParentId].name;
+			if (folderName) {
+				[myReader setFolderLabel:folderName forFeed:folder.remoteId set:TRUE];
+			}
+		}
+
 		TreeNode * node = [self.rootNode nodeFromID:folderId];
-		TreeNode * oldParent = [self.rootNode nodeFromID:oldParentId];
-		NSInteger oldChildIndex = [oldParent indexOfChild:node];
-		NSInteger oldPredecessorId = (oldChildIndex > 0) ? [oldParent childByIndex:(oldChildIndex - 1)].nodeId : 0;
-		TreeNode * newParent = [self.rootNode nodeFromID:newParentId];
-		TreeNode * newPredecessor = [newParent nodeFromID:newPredecessorId];
-		if ((newPredecessor == nil) || (newPredecessor == newParent)) {
-			newPredecessorId = 0;
-		}
-		NSInteger newChildIndex = (newPredecessorId > 0) ? ([newParent indexOfChild:newPredecessor] + 1) : 0;
-
-		if (newParentId == oldParentId) {
-			// With automatic sorting, moving under the same parent is impossible.
-			if (autoSort) {
-				continue;
-			}
-			// No need to move if destination is the same as origin.
-			if (newPredecessorId == oldPredecessorId) {
-				continue;
-			}
-			// Adjust the index for the removal of the old child.
-			if (newChildIndex > oldChildIndex) {
-				--newChildIndex;
-			}
-
-		} else {
-			if ([dbManager setParent:newParentId forFolder:folderId]) {
-				if (sync && folder.type == VNAFolderTypeOpenReader) {
-					OpenReader * myReader = [OpenReader sharedManager];
-					// remove old label
-					NSString * folderName = [dbManager folderFromID:oldParentId].name;
-					[myReader setFolderLabel:folderName forFeed:folder.remoteId set:FALSE];
-					// add new label
-					folderName = [dbManager folderFromID:newParentId].name;
-					if (folderName) {
-						[myReader setFolderLabel:folderName forFeed:folder.remoteId set:TRUE];
-					}
-				}
-			} else {
-				continue;
-			}
-		}
-
-		if (!autoSort) {
-			if (oldPredecessorId > 0) {
-				if (![dbManager setNextSibling:folder.nextSiblingId forFolder:oldPredecessorId]) {
-					continue;
-				}
-			} else {
-				if (![dbManager setFirstChild:folder.nextSiblingId forFolder:oldParentId]) {
-					continue;
-				}
-			}
-			if (newPredecessorId > 0) {
-				if (![dbManager setNextSibling:[dbManager folderFromID:newPredecessorId].nextSiblingId
-									 forFolder:folderId]) {
-					continue;
-				}
-				[dbManager setNextSibling:folderId forFolder:newPredecessorId];
-			} else {
-				NSInteger oldFirstChildId = (newParent == self.rootNode) ? dbManager.firstFolderId
-																		 : newParent.folder.firstChildId;
-				if (![dbManager setNextSibling:oldFirstChildId forFolder:folderId]) {
-					continue;
-				}
-				[dbManager setFirstChild:folderId forFolder:newParentId];
-			}
-		}
-
-		[oldParent removeChild:node andChildren:NO];
-		[newParent insertChild:node atIndex:newChildIndex];
+		[[self.rootNode nodeFromID:oldParentId] removeChild:node andChildren:NO];
+		[[self.rootNode nodeFromID:newParentId] insertChild:node];
 
 		// Put at beginning of undoArray in order to undo moves in reverse order.
 		[undoArray insertObject:@(folderId) atIndex:0u];
 		[undoArray insertObject:@(oldParentId) atIndex:1u];
-		[undoArray insertObject:@(oldPredecessorId) atIndex:2u];
 	}
-	[dbManager commitFolderOrderChanges];
 
 	// If undo array is empty, then nothing has been moved.
 	if (undoArray.count == 0u) {
@@ -996,7 +814,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 
 	// If any parent was a collapsed group, expand it now
 	for (index = 0; index < count; index += 2) {
-		NSInteger newParentId = [array[++index] integerValue];
+		NSInteger newParentId = [array[index + 1] integerValue];
 		if (newParentId != VNAFolderTypeRoot) {
 			TreeNode * parentNode = [self.rootNode nodeFromID:newParentId];
 			if (![self.outlineView isItemExpanded:parentNode] && [self.outlineView isExpandable:parentNode]) {
@@ -1010,7 +828,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
 	NSMutableIndexSet * selIndexSet = [[NSMutableIndexSet alloc] init];
 	NSInteger selRowIndex = 9999;
 	for (index = 0; index < count; index += 2) {
-		NSInteger folderId = [array[index++] integerValue];
+		NSInteger folderId = [array[index] integerValue];
 		NSInteger rowIndex = [self.outlineView rowForItem:[self.rootNode nodeFromID:folderId]];
 		selRowIndex = MIN(selRowIndex, rowIndex);
 		[selIndexSet addIndex:rowIndex];
@@ -1151,26 +969,25 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
     if (index == NSOutlineViewDropOnItemIndex) {
         return NSDragOperationNone;
     }
-    return NSDragOperationGeneric;
+    // The folders are sorted by name: a drop between two of them goes to their
+    // parent, which is shown as the target.
+    [olv setDropItem:item dropChildIndex:NSOutlineViewDropOnItemIndex];
+    return dragType;
 }
 
 /* acceptDrop
- * Accept a drop on or between nodes either from within the folder view or from outside.
+ * Accept a drop on a group or on the root, either from within the folder view or from outside.
  */
 - (BOOL)outlineView:(NSOutlineView *)outlineView
          acceptDrop:(id<NSDraggingInfo>)info
                item:(id)item
          childIndex:(NSInteger)index
 {
-    __block NSInteger childIndex = index;
     NSPasteboard *pb = [info draggingPasteboard];
     NSString *type = [pb availableTypeFromArray:@[VNAPasteboardTypeFolderList, VNAPasteboardTypeWebURLsWithTitles, NSPasteboardTypeURL, NSPasteboardTypeString]];
     TreeNode *node = item ? (TreeNode *)item : self.rootNode;
 
     NSInteger parentId = node.nodeId;
-    if (childIndex < 0) {
-        childIndex = 0;
-    }
 
     // Check the type
     if ([type isEqualToString:NSPasteboardTypeURL] || [type isEqualToString:NSPasteboardTypeString]) {
@@ -1178,8 +995,7 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         // not our call to make though.
         NSURL *targetURL = [NSURL URLWithString:[pb stringForType:type]];
         targetURL = [[[SubscriptionModel alloc] init] verifiedFeedURLFromURL:targetURL];
-        NSInteger predecessorId = (childIndex > 0) ? [node childByIndex:(childIndex - 1)].nodeId : 0;
-        [APPCONTROLLER createNewSubscription:targetURL.absoluteString underFolder:parentId afterChild:predecessorId];
+        [APPCONTROLLER createNewSubscription:targetURL.absoluteString underFolder:parentId];
         return YES;
     }
     if ([type isEqualToString:VNAPasteboardTypeFolderList]) {
@@ -1201,11 +1017,10 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
         }
 
         NSInteger index;
-        NSInteger predecessorId = (childIndex > 0) ? [node childByIndex:(childIndex - 1)].nodeId : 0;
 
-        // Create an NSArray of triples (folderId, newParentId, predecessorId) that will be passed to moveFolders
+        // Create an NSArray of pairs (folderId, newParentId) that will be passed to moveFolders
         // to do the actual move.
-        NSMutableArray *array = [[NSMutableArray alloc] initWithCapacity:count * 3];
+        NSMutableArray *array = [[NSMutableArray alloc] initWithCapacity:count * 2];
         NSInteger trashFolderId = db.trashFolderId;
         for (index = 0; index < count; ++index) {
             NSInteger folderId = [arrayOfSources[index] integerValue];
@@ -1213,13 +1028,11 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
             // Don't allow the trash folder to move under a group folder, because the group folder could get deleted.
             // Also, don't allow perverse moves.  We should probably do additional checking: not only whether the new parent
             // is the folder itself but also whether the new parent is a subfolder.
-            if (((folderId == trashFolderId) && (node != self.rootNode)) || (folderId == parentId) || (folderId == predecessorId)) {
+            if (((folderId == trashFolderId) && (node != self.rootNode)) || (folderId == parentId)) {
                 continue;
             }
             [array addObject:@(folderId)];
             [array addObject:@(parentId)];
-            [array addObject:@(predecessorId)];
-            predecessorId = folderId;
         }
 
         // Do the move
@@ -1249,12 +1062,10 @@ static void *VNAFoldersTreeObserverContext = &VNAFoldersTreeObserverContext;
             }
 
             if (targetURL && ![dbManager folderFromFeedURL:feedURL]) {
-                NSInteger predecessorId = (childIndex > 0) ? [node childByIndex:(childIndex - 1)].nodeId : 0;
-                NSInteger newFolderId = [dbManager addRSSFolder:feedTitle underParent:parentId afterChild:predecessorId subscriptionURL:feedURL];
+                NSInteger newFolderId = [dbManager addRSSFolder:feedTitle underParent:parentId subscriptionURL:feedURL];
                 if (newFolderId > 0) {
                     folderToSelect = newFolderId;
                 }
-                ++childIndex;
             }
         }
 

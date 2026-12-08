@@ -95,7 +95,7 @@
 			// This is a new group so try to create it. If there's an error then default to adding
 			// the sub-group items under the parent.
 			if (feedText != nil) {
-				NSInteger folderId = [dbManager addFolder:parentId afterChild:-1
+				NSInteger folderId = [dbManager addFolder:parentId
                                          folderName:feedText type:VNAFolderTypeGroup
                                      canAppendIndex:NO];
                 if (folderId == -1) {
@@ -110,7 +110,7 @@
 			if ((folder = [dbManager folderFromFeedURL:feedURL]) != nil) {
 				folderId = folder.itemId;
 			} else {
-				folderId = [dbManager addRSSFolder:feedText underParent:parentId afterChild:-1 subscriptionURL:feedURL];
+				folderId = [dbManager addRSSFolder:feedText underParent:parentId subscriptionURL:feedURL];
 				++countImported;
 			}
             if (feedDescription != nil) {

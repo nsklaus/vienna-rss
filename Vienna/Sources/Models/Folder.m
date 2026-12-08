@@ -59,8 +59,6 @@
 	if ((self = [super init]) != nil) {
 		_itemId = newId;
 		_parentId = newIdParent;
-		_firstChildId = 0;
-		_nextSiblingId = 0;
 		unreadCount = 0;
 		childUnreadCount = 0;
 		_type = newType;

@@ -66,7 +66,6 @@
 	
 	// Create the new folder in the database
 	NSInteger newFolderId = [[Database sharedManager] addFolder:parentId
-													 afterChild:-1
 													 folderName:folderNameString
 														   type:VNAFolderTypeGroup
 												 canAppendIndex:NO];

@@ -70,7 +70,6 @@
 -(IBAction)unsubscribeFeed:(id)sender;
 -(IBAction)setFocusToSearchField:(id)sender;
 -(IBAction)localPerformFindPanelAction:(id)sender;
--(IBAction)keepFoldersArranged:(id)sender;
 -(IBAction)exportSubscriptions:(id)sender;
 -(IBAction)importSubscriptions:(id)sender;
 - (IBAction)searchUsingTreeFilter:(id)sender;
@@ -83,7 +82,7 @@
 -(void)handleRSSLink:(NSString *)linkPath;
 -(void)selectFolder:(NSInteger)folderId;
 -(void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url;
--(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId afterChild:(NSInteger)predecessorId;
+-(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId;
 -(void)markSelectedFoldersRead:(NSArray *)arrayOfFolders;
 -(void)doSafeInitialisation;
 -(void)clearUndoStack;

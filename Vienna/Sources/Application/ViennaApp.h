@@ -52,9 +52,6 @@
 // Empty trash
 -(id)handleEmptyTrash:(NSScriptCommand *)cmd;
 
-// Reset folder sort order
--(id)resetFolderSort:(NSScriptCommand *)cmd;
-
 // General read-only properties.
 @property (readonly, nonatomic) NSString *applicationVersion;
 @property (readonly, nonatomic) NSArray *folders;

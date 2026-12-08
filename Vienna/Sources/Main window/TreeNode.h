@@ -35,10 +35,10 @@
 @property (readonly, nonatomic) TreeNode *parentNode;
 @property (nonatomic, readonly) TreeNode *nextSibling;
 @property (nonatomic, readonly) TreeNode *firstChild;
--(void)insertChild:(TreeNode *)child atIndex:(NSInteger)insertIndex;
+-(void)insertChild:(TreeNode *)child;
 -(void)removeChildren;
 -(void)removeChild:(TreeNode *)child andChildren:(BOOL)removeChildrenFlag;
--(void)sortChildren:(NSInteger)sortMethod;
+-(void)sortChildren;
 @property (readonly, nonatomic) NSString *nodeName;
 -(TreeNode *)childByName:(NSString *)childName;
 -(TreeNode *)childByIndex:(NSInteger)index;

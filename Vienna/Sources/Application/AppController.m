@@ -726,13 +726,6 @@ withReplyEvent:(NSAppleEventDescriptor *)replyEvent
 	[self.mainWindow makeKeyAndOrderFront:self];
 }
 
-/* keepFoldersArranged
- * Toggle the arrangement of the folders list.
- */
--(IBAction)keepFoldersArranged:(id)sender
-{
-	[Preferences standardPreferences].foldersTreeSortMethod = [sender tag];
-}
 
 
 /* exportSubscriptions
@@ -1569,21 +1562,16 @@ static NSView *VNAFirstFocusableView(NSView *view)
 }
 
 -(void)createSubscriptionInCurrentLocationForUrl:(NSURL *)url {
-    NSInteger currentFolderId = self.foldersTree.actualSelection;
     NSInteger parentFolderId = self.foldersTree.groupParentSelection;
-    Folder * currentFolder = [db folderFromID:currentFolderId];
-    if (parentFolderId == VNAFolderTypeRoot && currentFolder.type != VNAFolderTypeRSS && currentFolder.type != VNAFolderTypeOpenReader) {
-        currentFolderId = -1;
-    }
     SubscriptionModel *subscription = [[SubscriptionModel alloc] init];
     NSString * verifiedURLString = [subscription verifiedFeedURLFromURL:url].absoluteString;
-    [self createNewSubscription:verifiedURLString underFolder:parentFolderId afterChild:currentFolderId];
+    [self createNewSubscription:verifiedURLString underFolder:parentFolderId];
 }
 
 /* createNewSubscription
  * Create a new subscription for the specified URL under the given parent folder.
  */
--(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId afterChild:(NSInteger)predecessorId
+-(void)createNewSubscription:(NSString *)urlString underFolder:(NSInteger)parentId
 {
 	// Replace feed:// with http:// if necessary
 	if ([urlString hasPrefix:@"feed://"]) {
@@ -1606,7 +1594,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	} else { //creates locally
 		NSInteger folderId = [db addRSSFolder:[Database untitledFeedFolderName]
                                   underParent:parentId
-                                   afterChild:predecessorId
                               subscriptionURL:urlString];
 
 		if (folderId != -1) {
@@ -2345,10 +2332,6 @@ static NSView *VNAFirstFocusableView(NSView *view)
 	} else if (theAction == @selector(editFolder:)) {
 		Folder * folder = [db folderFromID:self.foldersTree.actualSelection];
 		return folder && (folder.type == VNAFolderTypeSmart || folder.type == VNAFolderTypeRSS) && !db.readOnly && isMainWindowVisible;
-	} else if (theAction == @selector(keepFoldersArranged:)) {
-		Preferences * prefs = [Preferences standardPreferences];
-		menuItem.state = (prefs.self.foldersTreeSortMethod == menuItem.tag) ? NSControlStateValueOn : NSControlStateValueOff;
-		return isMainWindowVisible;
 	} else if (theAction == @selector(setFocusToSearchField:)) {
 		return isMainWindowVisible;
 	} else if (theAction == @selector(setSearchMethod:)) {
