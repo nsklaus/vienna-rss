@@ -58,6 +58,8 @@ What this fork changes in Vienna, one entry per patch.
   the size of the selected tab.
 - **Activity window sorted by name** — the feeds are listed by name from the start, kept in order
   as they refresh; a click on the Status header sorts by status.
+- **Refresh spinner only while refreshing** — selecting a folder no longer shows the spinner on its
+  row while its articles load.
 - **Roomier subscription sheets** — New Subscription and Edit Subscription are 500 points wide and
   can be resized; their URL field uses the normal text size instead of the small one.
 
