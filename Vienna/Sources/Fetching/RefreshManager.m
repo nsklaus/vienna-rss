@@ -774,16 +774,25 @@ static NSTimeInterval const VNAYouTubeUnknownVideoWait = 24.0 * 60.0 * 60.0;
     }
 
 
-    // Here's where we add the articles to the database. A YouTube video seen for
-    // the first time is held back until YouTube confirms it is not a short and can
-    // be watched.
+    // Here's where we add the articles to the database. A new article older than
+    // the preferences' limit is left out, without recording its guid: a larger
+    // limit later lets it in; an article without a publication date always
+    // passes. A YouTube video seen for the first time is held back until YouTube
+    // confirms it is not a short and can be watched.
     if (articleArray.count > 0u) {
         [folder resetArticleStatuses];
         NSArray *guidHistory = [dbManager guidHistoryForFolderId:folderId];
+        NSDate *oldestDate = [Preferences dateBeforeDuration:[[Preferences standardPreferences] integerForKey:MAPref_IgnoreArticlesOlderThan]];
         NSMutableArray *articlesToAdd = [NSMutableArray array];
         for (Article * article in articleArray) {
+            BOOL isNew = ![guidHistory containsObject:article.guid];
+            NSDate *publicationDate = article.publicationDate;
+            if (isNew && oldestDate && publicationDate.timeIntervalSince1970 != 0
+                && [publicationDate compare:oldestDate] == NSOrderedAscending) {
+                continue;
+            }
             NSString *videoIdentifier = [VNAYouTubeVideo videoIdentifierForGUID:article.guid];
-            if (videoIdentifier && ![guidHistory containsObject:article.guid]) {
+            if (videoIdentifier && isNew) {
                 [self checkYouTubeVideo:videoIdentifier forArticle:article ofFolder:folder withLog:connectorItem];
             } else {
                 [articlesToAdd addObject:article];
@@ -869,7 +878,7 @@ static NSTimeInterval const VNAYouTubeUnknownVideoWait = 24.0 * 60.0 * 60.0;
  * than the minimum length, when the preferences say so. An upcoming live stream
  * or premiere, and a video YouTube does not describe, are left out of the
  * database, so the next refresh sees them as new and checks them again. A video
- * YouTube still does not describe a day after it was published is put to the
+ * YouTube still does not describe a day after it first did not is put to the
  * user. Any other video is added, dated from its start when it is a live stream
  * or premiere.
  */
@@ -890,12 +899,11 @@ static NSTimeInterval const VNAYouTubeUnknownVideoWait = 24.0 * 60.0 * 60.0;
                 return;
             }
             break;
-        case VNAYouTubeVideoKindUnknown:
-            if ([self isTimeToAskAboutYouTubeVideo:article]) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    [self askAboutYouTubeVideo:article ofFolder:folder withLog:log];
-                });
-            }
+        case VNAYouTubeVideoKindUnknown: {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self askAboutYouTubeVideo:article ofFolder:folder withLog:log];
+            });
+        }
             // fall through
         case VNAYouTubeVideoKindUpcoming:
             [log appendDetail:[NSString stringWithFormat:NSLocalizedString(@"Not available yet, skipped: %@",
@@ -934,26 +942,21 @@ static NSTimeInterval const VNAYouTubeUnknownVideoWait = 24.0 * 60.0 * 60.0;
     }
 }
 
-/* isTimeToAskAboutYouTubeVideo
- * Whether the user is to be asked about a video YouTube does not describe: a day
- * after it was published, and a day after the user last asked to wait.
- */
--(BOOL)isTimeToAskAboutYouTubeVideo:(Article *)article
-{
-    if (article.publicationDate.timeIntervalSinceNow > -VNAYouTubeUnknownVideoWait) {
-        return NO;
-    }
-    NSDictionary *askLater = [[Preferences standardPreferences] objectForKey:MAPref_YouTubeVideosAskLater];
-    NSDate *askDate = askLater[article.guid];
-    return askDate == nil || askDate.timeIntervalSinceNow <= 0;
-}
-
 /* askAboutYouTubeVideo
  * Queue a question to the user about a video YouTube does not describe, unless
- * it is already queued. Runs on the main thread.
+ * it is already queued: a day after YouTube first did not describe it, and a day
+ * after the user last asked to wait. Runs on the main thread.
  */
 -(void)askAboutYouTubeVideo:(Article *)article ofFolder:(Folder *)folder withLog:(ActivityItem *)log
 {
+    NSDate *askDate = [[Preferences standardPreferences] objectForKey:MAPref_YouTubeVideosAskLater][article.guid];
+    if (askDate == nil) {
+        [self setAskLaterDate:[NSDate dateWithTimeIntervalSinceNow:VNAYouTubeUnknownVideoWait] forYouTubeVideo:article];
+        return;
+    }
+    if (askDate.timeIntervalSinceNow > 0) {
+        return;
+    }
     for (NSDictionary *question in self.youTubeVideoQuestions) {
         if ([((Article *)question[@"article"]).guid isEqualToString:article.guid]) {
             [self showNextYouTubeVideoQuestion];
@@ -1018,7 +1021,7 @@ static NSTimeInterval const VNAYouTubeUnknownVideoWait = 24.0 * 60.0 * 60.0;
 }
 
 /* setAskLaterDate
- * Record when to ask again about a video, or forget it with a nil date. Dates
+ * Record when to ask the user about a video, or forget it with a nil date. Dates
  * long past belong to videos gone from their feed, and are dropped.
  */
 -(void)setAskLaterDate:(NSDate *)date forYouTubeVideo:(Article *)article

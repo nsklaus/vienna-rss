@@ -11,8 +11,9 @@ What this fork changes in Vienna, one entry per patch.
 - **Minimum YouTube video length** — videos shorter than a set length (5 minutes by default) never
   arrive; Preferences > Feeds has it, along with a checkbox for rejecting shorts.
 - **Unknown YouTube videos are put to you** — a video YouTube does not describe (its answer can come
-  back empty) is checked again at each refresh; still unknown a day after it was published, Vienna
-  shows its title and feed and asks whether to accept or reject it, or to ask again the next day.
+  back empty) is checked again at each refresh; still unknown a day after its first empty answer,
+  Vienna shows its title and feed and asks whether to accept or reject it, or to ask again the next
+  day.
 
 ## Reading
 
